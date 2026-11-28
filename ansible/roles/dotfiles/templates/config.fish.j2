@@ -1,5 +1,7 @@
 set -gx EDITOR micro
 
+fish_add_path --global --path {{ user_bin_path }}
+
 if status is-interactive
     abbr -a up "{{ dotfiles_update_cmd }}"
     abbr -a upclean "{{ dotfiles_update_clean_cmd }}"
