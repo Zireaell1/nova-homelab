@@ -54,6 +54,12 @@ HealthTimeout=10s
 HealthRetries=3
 HealthStartPeriod=60s
 
+Notify=healthy
+HealthStartupCmd=["/bin/promtool", "check", "healthy", "--url=http://127.0.0.1:9090"]
+HealthStartupInterval=5s
+HealthStartupTimeout=5s
+HealthStartupSuccess=1
+
 [Service]
 Restart=always
 RestartSec=10

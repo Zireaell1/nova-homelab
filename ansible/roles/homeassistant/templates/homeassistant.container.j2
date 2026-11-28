@@ -2,6 +2,8 @@
 Description=HomeAssistant
 Documentation=https://www.home-assistant.io/
 
+After=mosquitto.service openrgb.service
+
 RequiresMountsFor={{ stacks_path }}/homeassistant/config
 
 [Container]

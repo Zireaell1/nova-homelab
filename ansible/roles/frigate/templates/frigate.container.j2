@@ -2,6 +2,8 @@
 Description=Frigate
 Documentation=https://docs.frigate.video/
 
+After=mosquitto.service
+
 RequiresMountsFor={{ stacks_path }}/frigate/config
 RequiresMountsFor={{ frigate_storage_path }}
 

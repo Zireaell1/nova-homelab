@@ -41,6 +41,12 @@ HealthTimeout=10s
 HealthRetries=3
 HealthStartPeriod=30s
 
+Notify=healthy
+HealthStartupCmd=["grep", "-qE", ":075B [0-9A-F]+:0000 0A", "/proc/net/tcp", "/proc/net/tcp6"]
+HealthStartupInterval=2s
+HealthStartupTimeout=5s
+HealthStartupSuccess=1
+
 [Service]
 Restart=always
 RestartSec=10

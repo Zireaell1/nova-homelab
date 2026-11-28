@@ -2,6 +2,8 @@
 Description=Zigbee2MQTT
 Documentation=https://www.zigbee2mqtt.io/
 
+After=mosquitto.service
+
 RequiresMountsFor={{ stacks_path }}/zigbee2mqtt/data
 RequiresMountsFor={{ stacks_path }}/zigbee2mqtt/config
 

@@ -42,6 +42,12 @@ HealthTimeout=10s
 HealthRetries=3
 HealthStartPeriod=120s
 
+Notify=healthy
+HealthStartupCmd=["/usr/bin/loki", "-health", "-health.url=http://127.0.0.1:3100/ready"]
+HealthStartupInterval=5s
+HealthStartupTimeout=5s
+HealthStartupSuccess=1
+
 [Service]
 Restart=always
 RestartSec=10

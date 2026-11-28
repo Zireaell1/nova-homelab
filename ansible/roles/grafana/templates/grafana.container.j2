@@ -2,6 +2,8 @@
 Description=Grafana
 Documentation=https://grafana.com/docs/grafana/latest/
 
+After=prometheus.service loki.service
+
 RequiresMountsFor={{ monitoring_path }}/grafana/data
 
 [Container]
