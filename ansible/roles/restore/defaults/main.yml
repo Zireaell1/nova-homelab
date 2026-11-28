@@ -1,0 +1,6 @@
+---
+restore_tool_path: "{{ user_bin_path }}/homelab-restore"
+restore_root: "{{ backup_mount }}/restore"
+restore_unit: homelab-restore
+restore_cache: "{{ user_home }}/.cache/homelab-restore"
+restore_systemd_run: systemd-run

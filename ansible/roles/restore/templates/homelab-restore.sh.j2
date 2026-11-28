@@ -1,0 +1,218 @@
+#!/usr/bin/env bash
+#
+# {{ ansible_managed | default('Managed by Ansible (nova-homelab)') }}
+#
+# Restore from the homelab backup into a new folder, on Nova, as {{ homelab_user }} (like the backup:
+# every container maps its user to {{ homelab_user }}, so the files are theirs).
+#
+#   homelab-restore --list [--repo b2]          snapshots, free space, the targets
+#   homelab-restore vaultwarden                 one target, latest snapshot, local repository
+#   homelab-restore --repo b2 --snapshot <id> immich restic
+#   homelab-restore                             every target
+#   ... --wait                                  stay until it has finished (default: start it and return)
+#
+# The restore itself runs as the user unit {{ restore_unit }}.service, so
+# it keeps going when the SSH session that started it closes.
+# Follow it: journalctl --user -u {{ restore_unit }} -f
+#
+# ==============================================================================
+# Commands used in this script:
+#
+# * flock -n -s <backup lock>  : Refuses while the nightly backup runs (it holds that lock).
+# * restic snapshots --no-lock : Lists snapshots, and resolves "latest" to one snapshot ID.
+# * systemd-run --user --unit=: Starts this script again (--run) as the restore unit.
+# * restic restore --no-lock <id> --target <dir> --include <path>... --exclude-xattr security.selinux
+#                              : The restore. --no-lock writes nothing into the repository; SELinux
+#                                labels are left out (restorecon after copying back).
+#
+# Nothing secret is copied: restic and rclone read the password file and rclone config the
+# nightly backup already uses. Generated from backup_targets by Ansible (restore role).
+# ==============================================================================
+
+set -euo pipefail
+
+BACKUP_MOUNT={{ backup_mount | quote }}
+RESTORE_ROOT={{ restore_root | quote }}
+LOCAL_REPO={{ local_backup_path | quote }}
+B2_REPO={{ ('rclone:' ~ backup_rclone_target ~ '/homelab') | quote }}
+BACKUP_LOCK={{ (podman_user_env.XDG_RUNTIME_DIR ~ '/homelab-backup.lock') | quote }}
+UNIT={{ restore_unit | quote }}
+SYSTEMD_RUN={{ restore_systemd_run | quote }}
+SELF={{ restore_tool_path | quote }}
+OWNER_UID={{ homelab_uid | quote }}
+
+export RESTIC_PASSWORD_FILE={{ backup_restic_password_file | quote }}
+export RCLONE_CONFIG={{ (user_config_path ~ '/rclone/rclone.conf') | quote }}
+export RESTIC_CACHE_DIR={{ restore_cache | quote }}
+
+# One line per path: "<target> <path>".
+TARGET_PATHS=(
+{% for t in backup_targets %}
+{% for p in t.paths %}
+  {{ (t.name ~ ' ' ~ p) | quote }}
+{% endfor %}
+{% endfor %}
+)
+TARGETS=({% for t in backup_targets %} {{ t.name | quote }}{% endfor %} )
+
+# Restored with every restore, from the same snapshot.
+MARKERS=(
+  {{ backup_canary_file | quote }}
+  {{ ((backup_canary_file | dirname) ~ '/versions.txt') | quote }}
+)
+
+die() { echo "homelab-restore: $*" >&2; exit 1; }
+
+user_systemd() { XDG_RUNTIME_DIR="/run/user/$(id -u)" "$@"; }
+
+usage() {
+    sed -n '/^#   homelab-restore --list/,/^#   \.\.\./s/^#   //p' "$0"
+    echo "Targets: ${TARGETS[*]}"
+}
+
+# ------------------------------------------------------------------------------
+# --run DEST SNAPSHOT PATH...: the restore itself, as the unit (started below by systemd-run).
+# ------------------------------------------------------------------------------
+finish() {
+    local rc=$?
+    {
+        echo "finished:  $(date '+%F %T') (exit ${rc})"
+        echo "size:      $(du -sh "$RUN_DEST" 2>/dev/null | cut -f1)"
+    } >> "$RUN_DEST/RESTORE-INFO.txt"
+    if [ "$rc" -eq 0 ]; then
+        echo "Restore done: ${RUN_DEST}"
+    else
+        echo "Restore FAILED (exit ${rc}): ${RUN_DEST} holds what came back before the error."
+    fi
+}
+
+run() {
+    local snapshot="$2" includes=() p
+    RUN_DEST="$1"
+    shift 2
+    for p in "$@"; do includes+=(--include "$p"); done
+    trap finish EXIT
+
+    echo "started:   $(date '+%F %T')" >> "$RUN_DEST/RESTORE-INFO.txt"
+    echo "Restoring snapshot ${snapshot:0:8} into ${RUN_DEST}..."
+    restic restore --no-lock "$snapshot" --target "$RUN_DEST" "${includes[@]}" --exclude-xattr 'security.selinux'
+}
+
+# ------------------------------------------------------------------------------
+# Arguments
+# ------------------------------------------------------------------------------
+repo=local
+snapshot=latest
+list=0
+wait=0
+force=0
+selected=()
+
+if [ "${1:-}" = "--run" ]; then
+    shift
+    run "$@"
+    exit
+fi
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --repo) repo="${2:?--repo needs local or b2}"; shift ;;
+        --snapshot) snapshot="${2:?--snapshot needs an ID}"; shift ;;
+        --list) list=1 ;;
+        --wait) wait=1 ;;
+        --force) force=1 ;;
+        -h | --help) usage; exit 0 ;;
+        -*) usage >&2; die "unknown option $1" ;;
+        *) IFS=, read -ra names <<< "$1"; selected+=("${names[@]}") ;;
+    esac
+    shift
+done
+
+[ "$(id -u)" = "$OWNER_UID" ] || die "run it as {{ homelab_user }} (uid ${OWNER_UID}), without sudo"
+case "$repo" in
+    local) export RESTIC_REPOSITORY="$LOCAL_REPO" ;;
+    b2) export RESTIC_REPOSITORY="$B2_REPO" ;;
+    *) die "--repo is local or b2, not ${repo}" ;;
+esac
+[ "{% raw %}${#selected[@]}{% endraw %}" -gt 0 ] || selected=("${TARGETS[@]}")
+for name in "${selected[@]}"; do
+    [[ " ${TARGETS[*]} " == *" $name "* ]] || die "unknown target ${name}; targets: ${TARGETS[*]}"
+done
+
+mountpoint -q "$BACKUP_MOUNT" || die "${BACKUP_MOUNT} is not mounted"
+# Only test the lock when it exists (flock would create it).
+if [ "$force" -eq 0 ] && [ -e "$BACKUP_LOCK" ] && ! flock -n -s "$BACKUP_LOCK" true; then
+    die "the nightly backup is running (it holds ${BACKUP_LOCK}); wait for it, or --force"
+fi
+
+if [ "$list" -eq 1 ]; then
+    restic snapshots --no-lock --compact
+    echo "Free on ${BACKUP_MOUNT}: $(df -h --output=avail "$BACKUP_MOUNT" | tail -n 1 | tr -d ' ')"
+    echo "Targets: ${TARGETS[*]}"
+    exit 0
+fi
+
+state=$(user_systemd systemctl --user show --property=ActiveState "${UNIT}.service" 2>/dev/null || true)
+case "$state" in
+    *=active | *=activating | *=deactivating) die "a restore is still running: journalctl --user -u ${UNIT} -f (or stop it: systemctl --user stop ${UNIT})" ;;
+esac
+
+# ------------------------------------------------------------------------------
+# Prepare: resolve the snapshot (so "latest" means one snapshot), the folder, RESTORE-INFO.txt
+# ------------------------------------------------------------------------------
+read -r snap_id snap_short snap_time < <(
+    restic snapshots --no-lock --json "$snapshot" | python3 -I -c '
+import json, sys
+s = json.load(sys.stdin)
+if s:
+    print(s[0]["id"], s[0]["short_id"], s[0]["time"][:19].replace("T", "_"))'
+) || true
+[ -n "${snap_id:-}" ] || die "no snapshot ${snapshot} in the ${repo} repository"
+
+paths=()
+for entry in "${TARGET_PATHS[@]}"; do
+    [[ " ${selected[*]} " == *" ${entry%% *} "* ]] && paths+=("${entry#* }")
+done
+
+install -d -m 0700 "$RESTORE_ROOT" 2>/dev/null \
+    || die "cannot use ${RESTORE_ROOT} (left root-owned by an older restore?): sudo chown -R $(id -un): ${RESTORE_ROOT}"
+dest="$RESTORE_ROOT/$(date +%Y%m%d-%H%M%S)"
+mkdir -m 0700 "$dest" || die "${dest} already exists; run again in a second"
+
+cat > "$dest/RESTORE-INFO.txt" <<EOF
+restored:  $(basename "$dest")
+snapshot:  ${snapshot}
+repo:      ${repo} (${RESTIC_REPOSITORY})
+targets:   ${selected[*]}
+paths:     ${paths[*]}
+from:      ${snap_short} ${snap_time/_/ }
+markers:   canary.txt = the backup run's start (epoch), versions.txt = containers and images at that time
+unit:      ${UNIT}.service (journalctl --user -u ${UNIT})
+EOF
+chmod 0600 "$dest/RESTORE-INFO.txt"
+
+# ------------------------------------------------------------------------------
+# Start the unit
+# ------------------------------------------------------------------------------
+run_args=(--user --unit="$UNIT" --collect --quiet --property=Type=exec --property=Nice=10
+    --setenv=RESTIC_REPOSITORY="$RESTIC_REPOSITORY" --setenv=RESTIC_PASSWORD_FILE="$RESTIC_PASSWORD_FILE"
+    --setenv=RCLONE_CONFIG="$RCLONE_CONFIG" --setenv=RESTIC_CACHE_DIR="$RESTIC_CACHE_DIR")
+[ "$wait" -eq 1 ] && run_args+=(--wait)
+if ! user_systemd "$SYSTEMD_RUN" "${run_args[@]}" "$SELF" --run "$dest" "$snap_id" "${paths[@]}" "${MARKERS[@]}"; then
+    [ "$wait" -eq 1 ] || die "could not start ${UNIT}.service (systemctl --user status ${UNIT})"
+fi
+
+if [ "$wait" -eq 0 ]; then
+    echo "Restoring ${selected[*]} from ${repo} snapshot ${snap_short} into ${dest}, as ${UNIT}.service."
+    echo "Follow: journalctl --user -u ${UNIT} -f   Done when RESTORE-INFO.txt has a finished: line."
+else
+    rc=$(sed -n 's/^finished: .*(exit \([0-9]*\))$/\1/p' "$dest/RESTORE-INFO.txt")
+    if [ "${rc:-1}" -ne 0 ]; then
+        echo "Restore FAILED (exit ${rc:-unknown}): journalctl --user -u ${UNIT}; ${dest} holds what came back." >&2
+        exit 1
+    fi
+    echo "Restored ${selected[*]} from ${repo} snapshot ${snap_short} into ${dest} ($(du -sh "$dest" | cut -f1))."
+fi
+echo "Paths keep their Nova layout below it; only you can read it (0700)."
+echo "Copy back with the service stopped (cp -a), then restorecon -RF."
+echo "Remove it when done: rm -rf ${dest}"

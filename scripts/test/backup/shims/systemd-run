@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Test stand-in for `systemd-run --user` where no user systemd runs (a container, a sandbox): runs
+# the command here, in the foreground, with the unit's --setenv= variables, the way the transient
+# unit would. Every call is logged to systemd-run.log.
+set -euo pipefail
+# Into the work directory (this stand-in lives in its bin/).
+printf '%s %s\n' "$(date +%s.%N)" "$*" >> "$(dirname "$0")/../systemd-run.log"
+
+envs=()
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --user | --unit=* | --collect | --wait | --quiet | --property=*) ;; # nothing to emulate
+        --setenv=*) envs+=("${1#--setenv=}") ;;
+        -*) echo "systemd-run stand-in: unsupported option $1" >&2; exit 2 ;;
+        *) break ;;
+    esac
+    shift
+done
+
+env "${envs[@]}" "$@"

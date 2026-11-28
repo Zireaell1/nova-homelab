@@ -129,5 +129,11 @@ jobs:
           unzip -q -o -j "rclone-v${E2E_RCLONE_VERSION}-linux-amd64.zip" "rclone-v${E2E_RCLONE_VERSION}-linux-amd64/rclone"
           sudo install -m 0755 rclone /usr/local/bin/rclone
 
+      - name: Start a user systemd for the restore unit
+        run: |
+          sudo loginctl enable-linger "$USER"
+          for _ in $(seq 1 30); do [ -S "/run/user/$(id -u)/bus" ] && break; sleep 1; done
+          ls -l "/run/user/$(id -u)/bus"
+
       - name: Back up, verify and restore for real
         run: scripts/test/backup/e2e.sh

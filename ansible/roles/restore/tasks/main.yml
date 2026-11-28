@@ -1,0 +1,17 @@
+---
+- name: Verify the user bin directory
+  ansible.builtin.file:
+    path: "{{ user_bin_path }}"
+    state: directory
+    owner: "{{ homelab_user }}"
+    group: "{{ homelab_user }}"
+    mode: "0755"
+
+- name: Install homelab-restore
+  ansible.builtin.template:
+    src: homelab-restore.sh.j2
+    dest: "{{ restore_tool_path }}"
+    owner: "{{ homelab_user }}"
+    group: "{{ homelab_user }}"
+    mode: "0700"
+    validate: "bash -n %s"

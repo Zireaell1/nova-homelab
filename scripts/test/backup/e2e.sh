@@ -3,9 +3,12 @@
 # End-to-end test of the nightly backup, from snapshot to restore.
 #
 # Renders the backup role's real scripts, runs them with real restic and rclone against a temp
-# directory ("B2" is a plain local folder), then restores with the real restore_nova.yml and
-# compares every restored file with its source (content, mode, size). systemctl, podman and
-# mountpoint are stand-ins from shims/: nothing on the machine running the test is touched.
+# directory ("B2" is a plain local folder), then restores with the real restore_nova.yml (which
+# installs and runs homelab-restore) and compares every restored file with its source (content,
+# mode, size). systemctl, podman and mountpoint are stand-ins from shims/: nothing on the machine
+# running the test is touched. Everything runs as the user running the test (no root, as on
+# Nova); the restore runs as the real transient user unit where a user manager runs (CI), else
+# through shims/systemd-run.
 # restic is the real one, behind a shim that can kill a run halfway (scenario 10).
 #
 #   scripts/test/backup/e2e.sh            # needs restic, rclone, jq, flock, ansible-playbook
@@ -22,8 +25,6 @@ export E2E_WORK="$WORK"
 
 PASS=0
 FAIL=0
-AS_ROOT=()
-MOUNTED=0
 
 cleanup() {
     local log
@@ -35,11 +36,10 @@ cleanup() {
             echo "::endgroup::"
         done
     fi
-    [ "$MOUNTED" -eq 1 ] && "${AS_ROOT[@]}" umount "$WORK/mnt"
     if [ "${E2E_KEEP:-0}" = "1" ] || [ "$FAIL" -gt 0 ]; then
         echo "# work directory kept: $WORK"
     else
-        "${AS_ROOT[@]}" rm -rf "$WORK"
+        rm -rf "$WORK"
     fi
 }
 trap cleanup EXIT
@@ -61,7 +61,7 @@ metric() {
 playbook() {
     (cd "$WORK" && ANSIBLE_ROLES_PATH="$ROOT/ansible/roles" ANSIBLE_STDOUT_CALLBACK=default \
         ANSIBLE_LOCALHOST_WARNING=false ANSIBLE_INVENTORY_UNPARSED_WARNING=false \
-        ansible-playbook -i "$WORK/inventory" -e "work=$WORK" -e "@$HERE/vars.yml" "$@")
+        ansible-playbook -i "$WORK/inventory" -e "work=$WORK" -e "homelab_user=$(id -un)" -e "homelab_uid=$(id -u)" -e "@$HERE/vars.yml" "$@")
 }
 
 render() {
@@ -99,6 +99,8 @@ downtime_close() {
     [ "$2" -ge 0 ] && [ "$1" -ge $(($2 - 1)) ] && [ "$1" -le $(($2 + 1)) ]
 }
 
+latest_restore() { find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | sort | tail -n 1; }
+
 # restore_and_compare REPO TARGETS PATH...: make restore_nova (TARGETS empty = all), then compare
 # what came back with the source PATHs; every other target path must not have come back.
 restore_and_compare() {
@@ -106,20 +108,19 @@ restore_and_compare() {
     shift 2
     label="restore ${targets:-all} from $repo"
     sleep 1 # restore folders are named by the second
-    before=$("${AS_ROOT[@]}" find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | wc -l)
-    if [ "${#AS_ROOT[@]}" -eq 0 ]; then
-        echo "skip $label (restore_nova needs root: run as root or with passwordless sudo)"
-        return
-    fi
-    playbook "$ROOT/ansible/playbooks/restore_nova.yml" -e "ansible_become=$BECOME" \
-        -e "restore_repo=$repo" -e "restore_targets=$targets" > "$WORK/restore-$repo.log" 2>&1 \
+    before=$(find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | wc -l)
+    playbook "$ROOT/ansible/playbooks/restore_nova.yml" \
+        -e "restore_repo=$repo" -e "restore_targets=$targets" -e restore_wait=true "${RESTORE_RUNNER[@]}" \
+        > "$WORK/restore-$repo.log" 2>&1 \
         || { bad "$label ran (see restore-$repo.log)"; return; }
     ok "$label ran"
+    check "$label: RESTORE-INFO.txt says it finished with exit 0" \
+        grep -q "^finished: .*(exit 0)$" "$(latest_restore)/RESTORE-INFO.txt"
     check "$label made one new folder" \
-        test "$("${AS_ROOT[@]}" find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | wc -l)" -eq $((before + 1))
-    dest=$("${AS_ROOT[@]}" find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | sort | tail -n 1)
+        test "$(find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | wc -l)" -eq $((before + 1))
+    dest=$(find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | sort | tail -n 1)
     python3 "$HERE/tree_digest.py" "${EXCLUDES[@]}" "$@" > "$WORK/expected.txt"
-    "${AS_ROOT[@]}" python3 "$HERE/tree_digest.py" --root "$dest" "${EXCLUDES[@]}" "$@" > "$WORK/restored.txt"
+    python3 "$HERE/tree_digest.py" --root "$dest" "${EXCLUDES[@]}" "$@" > "$WORK/restored.txt"
     if diff -u "$WORK/expected.txt" "$WORK/restored.txt" > "$WORK/diff.txt"; then
         ok "$label: every file identical to its source (content, size, mode)"
     else
@@ -128,42 +129,29 @@ restore_and_compare() {
     fi
     for p in "${PATHS[@]}"; do
         case " $* " in *" $p "*) continue ;; esac
-        check "$label: $(basename "$p") (not asked for) is absent" "${AS_ROOT[@]}" test ! -e "$dest$p"
+        check "$label: $(basename "$p") (not asked for) is absent" test ! -e "$dest$p"
     done
     for p in "${EXCLUDED_SAMPLES[@]}"; do
         case "$p" in "$D/homeassistant/"*) [[ " $* " == *" $D/homeassistant "* ]] || continue ;;
                      "$D/vaultwarden/"*) [[ " $* " == *" $D/vaultwarden "* ]] || continue ;; esac
-        check "$label: excluded ${p#"$D"/} is absent" "${AS_ROOT[@]}" test ! -e "$dest$p"
+        check "$label: excluded ${p#"$D"/} is absent" test ! -e "$dest$p"
     done
-    check "$label: RESTORE-INFO.txt written" "${AS_ROOT[@]}" test -s "$dest/RESTORE-INFO.txt"
+    check "$label: RESTORE-INFO.txt written" test -s "$dest/RESTORE-INFO.txt"
 
     # The markers come back with every restore, from the same snapshot as the data.
     local repo_url="$WORK/repo" snap
     [ "$repo" = "b2" ] && repo_url="rclone:$WORK/b2/homelab"
     snap=$(restic -r "$repo_url" snapshots --json latest 2>/dev/null | jq -r '.[0].short_id')
     check "$label: canary.txt restored, the snapshot's own" \
-        test "$("${AS_ROOT[@]}" cat "$dest$WORK/backups/canary.txt" 2>/dev/null)" \
+        test "$(cat "$dest$WORK/backups/canary.txt" 2>/dev/null)" \
              = "$(restic -r "$repo_url" dump latest "$WORK/backups/canary.txt" 2>/dev/null)"
-    check "$label: versions.txt restored" "${AS_ROOT[@]}" grep -q "e2e-container" "$dest$WORK/backups/versions.txt"
-    check "$label: RESTORE-INFO.txt names snapshot $snap" "${AS_ROOT[@]}" grep -q "^from: *$snap " "$dest/RESTORE-INFO.txt"
+    check "$label: versions.txt restored" grep -q "e2e-container" "$dest$WORK/backups/versions.txt"
+    check "$label: RESTORE-INFO.txt names snapshot $snap" grep -q "^from: *$snap " "$dest/RESTORE-INFO.txt"
 }
 
 # ------------------------------------------------------------------------------
 # Setup
 # ------------------------------------------------------------------------------
-# The restore runs as root (as on Nova: restore_nova.yml keeps owners and makes the folder root-only).
-# Root: directly. Otherwise passwordless sudo, or the restore steps are skipped.
-if [ "$(id -u)" -eq 0 ]; then
-    AS_ROOT=(env)
-    BECOME=false
-elif sudo -n true 2>/dev/null; then
-    AS_ROOT=(sudo -n)
-    BECOME=true
-else
-    AS_ROOT=()
-    BECOME=false
-fi
-
 for tool in restic rclone jq flock python3 ansible-playbook; do
     command -v "$tool" > /dev/null || { echo "missing: $tool"; exit 2; }
 done
@@ -176,9 +164,17 @@ chmod +x "$WORK"/bin/*
 export PATH="$WORK/bin:$PATH"
 export XDG_RUNTIME_DIR="$WORK/run"
 
-if [ "${#AS_ROOT[@]}" -gt 0 ] && "${AS_ROOT[@]}" mount --bind "$WORK/mnt" "$WORK/mnt" 2>/dev/null; then
-    MOUNTED=1
+# The restore runs as a transient user unit. With a user manager running (CI enables linger) it is
+# the real one; without (a container, a sandbox) the stand-in from shims/ runs it in the foreground.
+RESTORE_RUNNER=()
+USER_SYSTEMD=0
+if [ -S "/run/user/$(id -u)/bus" ]; then
+    USER_SYSTEMD=1
+else
+    RESTORE_RUNNER=(-e "restore_systemd_run=$WORK/bin/systemd-run")
+    echo "# no user systemd running: the restore unit is emulated (shims/systemd-run)"
 fi
+
 printf 'localhost ansible_connection=local ansible_python_interpreter=%s\nnova ansible_connection=local ansible_python_interpreter=%s\n' \
     "$(command -v python3)" "$(command -v python3)" > "$WORK/inventory"
 
@@ -355,6 +351,12 @@ exec 8> "$WORK/run/homelab-backup.lock"
 flock -n 8
 backup run9.log
 check "exits 0 without doing anything" bash -c "[ $RC -eq 0 ] && grep -q 'holds the lock' '$WORK/run9.log'"
+BEFORE_RESTORES=$(find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | wc -l)
+check "homelab-restore refuses while the backup holds the lock" \
+    bash -c "! '$WORK/bin/homelab-restore' --wait vaultwarden > '$WORK/restore9.log' 2>&1 && grep -q 'nightly backup is running' '$WORK/restore9.log'"
+check "...and made no folder" \
+    test "$(find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | wc -l)" -eq "$BEFORE_RESTORES"
+check "...unless --force" "$WORK/bin/homelab-restore" --force --wait vaultwarden > "$WORK/restore9b.log" 2>&1
 exec 8>&-
 
 # ------------------------------------------------------------------------------
@@ -417,6 +419,43 @@ restore_and_compare b2 "" "${PATHS[@]}"
 rclone copy "$WORK/b2/homelab/$PACK_REL" "$(dirname "$PACK")" 2>/dev/null
 backup run12b.log
 check "pack copied back from B2 with rclone: the next night is clean" test "$RC" -eq 0
+
+# ------------------------------------------------------------------------------
+section "13. homelab-restore on its own (as on Nova, without the repo)"
+# ------------------------------------------------------------------------------
+TOOL="$WORK/bin/homelab-restore"
+check "--list shows the snapshots and the targets" \
+    bash -c "'$TOOL' --list > '$WORK/restore13.log' 2>&1 && grep -q '$(latest)' '$WORK/restore13.log' && grep -q '^Targets: homeassistant vaultwarden immich restic$' '$WORK/restore13.log'"
+check "--list --repo b2 reads the B2 copy" "$TOOL" --list --repo b2 > "$WORK/restore13b.log" 2>&1
+BEFORE_RESTORES=$(find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | wc -l)
+check "an unknown target is refused" \
+    bash -c "! '$TOOL' nosuch > '$WORK/restore13c.log' 2>&1 && grep -q 'unknown target nosuch' '$WORK/restore13c.log'"
+check "an unknown snapshot is refused" \
+    bash -c "! '$TOOL' --snapshot deadbeef vaultwarden > '$WORK/restore13d.log' 2>&1"
+check "...and neither made a folder" \
+    test "$(find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | wc -l)" -eq "$BEFORE_RESTORES"
+sleep 1
+check "a,b as one argument and --wait: restores, exit 0" \
+    "$TOOL" --wait vaultwarden,restic > "$WORK/restore13e.log" 2>&1
+DEST=$(latest_restore)
+check "...both targets came back" test -d "$DEST$D/vaultwarden" -a -d "$DEST$D/git"
+check "...nothing else did" test ! -e "$DEST$D/homeassistant"
+check "...RESTORE-INFO.txt has started, finished (exit 0) and size" \
+    bash -c "cat '$DEST/RESTORE-INFO.txt' | grep -c -E '^(started|finished|size): ' | grep -qx 3"
+check "...the folder is yours only (0700)" test "$(stat -c %a "$DEST")" = 700
+check "...the restic cache went to restore_cache" test -d "$WORK/restore-cache"
+if [ "$USER_SYSTEMD" -eq 0 ]; then
+    sleep 1
+    check "without --wait it starts the unit and returns" \
+        bash -c "'$TOOL' vaultwarden > '$WORK/restore13f.log' 2>&1 && grep -q 'Follow: journalctl --user -u homelab-restore -f' '$WORK/restore13f.log'"
+    check "...as homelab-restore, with the same command (systemd-run.log)" \
+        bash -c "tail -n 1 '$WORK/systemd-run.log' | grep -q -- '--user --unit=homelab-restore .* --run $WORK/mnt/restore/'"
+fi
+# The same tool rendered for another owner: sudo (root) or a second account is refused.
+sed 's/^OWNER_UID=.*/OWNER_UID=99999/' "$TOOL" > "$WORK/bin/homelab-restore-other"
+chmod 0700 "$WORK/bin/homelab-restore-other"
+check "it refuses to run as another user (sudo)" \
+    bash -c "! '$WORK/bin/homelab-restore-other' --list > '$WORK/restore13g.log' 2>&1 && grep -q 'without sudo' '$WORK/restore13g.log'"
 
 # ------------------------------------------------------------------------------
 echo

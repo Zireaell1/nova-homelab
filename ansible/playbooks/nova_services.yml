@@ -89,3 +89,6 @@
     # =====================================================
     - role: backup
       tags: ["backup", "maintenance"]
+
+    - role: restore
+      tags: ["restore", "backup", "maintenance"]

@@ -1,0 +1,27 @@
+---
+argument_specs:
+  main:
+    short_description: homelab-restore, the restore command on Nova
+    description:
+      - Installs one script, generated from backup_targets, that
+        restores a snapshot into a new folder under restore_root as the transient user unit
+        homelab-restore.service. It reads the password file and rclone config the backup role deploys.
+    options:
+      restore_tool_path:
+        type: path
+        default: "{{ user_bin_path }}/homelab-restore"
+      restore_root:
+        type: path
+        default: "{{ backup_mount }}/restore"
+        description: Every restore gets its own <restore_root>/<time> (0700).
+      restore_unit:
+        type: str
+        default: homelab-restore
+      restore_cache:
+        type: path
+        default: "{{ user_home }}/.cache/homelab-restore"
+        description: restic's cache (encrypted metadata) for restores, kept between them.
+      restore_systemd_run:
+        type: str
+        default: systemd-run
+        description: The e2e test sets a stand-in where no user systemd runs.
