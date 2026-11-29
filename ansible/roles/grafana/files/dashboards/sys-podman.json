@@ -24,6 +24,31 @@
                         "version": "v0"
                     }
                 }
+            },
+            {
+                "kind": "AnnotationQuery",
+                "spec": {
+                    "enable": true,
+                    "hide": false,
+                    "iconColor": "red",
+                    "legacyOptions": {
+                        "titleFormat": "Host rebooted"
+                    },
+                    "name": "reboot",
+                    "query": {
+                        "datasource": {
+                            "name": "prometheus-datasource"
+                        },
+                        "group": "prometheus",
+                        "kind": "DataQuery",
+                        "spec": {
+                            "expr": "changes(node_boot_time_seconds{instance=\"$host\"}[$__interval]) > 0",
+                            "interval": "1m",
+                            "refId": "Anno"
+                        },
+                        "version": "v0"
+                    }
+                }
             }
         ],
         "cursorSync": "Off",

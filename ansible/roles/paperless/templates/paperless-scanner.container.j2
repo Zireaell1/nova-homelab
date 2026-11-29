@@ -41,7 +41,7 @@ Environment=TZ={{ timezone }}
 
 EnvironmentFile={{ stacks_path }}/paperless/paperless-scanner.env
 
-HealthCmd=["python3", "-I", "/app/paperless_scanner.py", "--healthcheck"]
+HealthCmd=["sh", "-c", "test -n \"$(find /tmp/paperless-scanner.alive -mmin -5 2>/dev/null)\""]
 HealthInterval=60s
 HealthTimeout=10s
 HealthRetries=3

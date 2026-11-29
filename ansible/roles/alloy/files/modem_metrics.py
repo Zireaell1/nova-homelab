@@ -785,6 +785,11 @@ def main() -> None:
             "Whether the last poll read the modem (0 while paused)",
             1 if ok else 0,
         )
+        p.add(
+            "collector_success",
+            "Whether the collector works: the last poll read the modem or polling is paused (1), or not (0)",
+            1 if ok or until else 0,
+        )
         p.add("last_poll_timestamp_seconds", "Unix time of the last loop", started)
         p.add(
             "poll_duration_seconds",

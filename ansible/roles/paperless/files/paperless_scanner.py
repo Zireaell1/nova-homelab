@@ -1,7 +1,6 @@
 """eSCL (AirScan) document feeder -> Paperless consume folder.
 
 Usage: python3 -I paperless_scanner.py            (the watcher; settings come from the environment)
-       python3 -I paperless_scanner.py --healthcheck
 
 The printer cannot push scans to a network folder, so this pulls them: it polls the scanner's
 status and, when paper appears in the document feeder and the device stays idle for
@@ -33,7 +32,6 @@ import http.client
 import os
 import signal
 import ssl
-import sys
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -62,7 +60,6 @@ BUSY_RETRIES = 30
 UNREACHABLE_POLL_SECONDS = 15
 # How often one stack is offered to a scanner that refuses the job.
 START_ATTEMPTS = 3
-HEALTH_MAX_AGE = 300
 
 NS_SCAN = "http://schemas.hp.com/imaging/escl/2011/05/03"
 NS_PWG = "http://www.pwg.org/schemas/2010/12/sm"
@@ -539,17 +536,7 @@ def watch() -> None:
         time.sleep(POLL_SECONDS)
 
 
-def healthcheck() -> int:
-    try:
-        age = time.time() - os.stat(HEARTBEAT_FILE).st_mtime
-    except OSError:
-        return 1
-    return 0 if age < HEALTH_MAX_AGE else 1
-
-
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--healthcheck"]:
-        sys.exit(healthcheck())
     try:
         watch()
     except Stop:

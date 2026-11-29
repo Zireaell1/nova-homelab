@@ -39,6 +39,8 @@ def unit_of(pid) -> str:
     try:
         with open(f"/proc/{int(pid)}/cgroup") as fh:
             path = fh.read()
+    except FileNotFoundError, ProcessLookupError:
+        return "exited"
     except OSError, ValueError:
         return "unknown"
     units = [

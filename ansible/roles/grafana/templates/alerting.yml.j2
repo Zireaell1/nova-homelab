@@ -1362,6 +1362,38 @@ groups:
             receiver: Discord
             repeat_interval: 12h
 
+        - uid: frigate_detector_missing
+          title: Frigate Detector Missing
+          condition: A
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: "{{ grafana_prometheus_datasource_name }}"
+              model:
+                editorMode: code
+                expr: absent(frigate_detector_inference_speed_seconds) and on() (up{job="frigate"} == 1)
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+          noDataState: OK
+          execErrState: Error
+          for: 15m
+          isPaused: false
+          labels:
+            severity: warning
+          annotations:
+            summary: "Frigate answers, but reports no object detector."
+            impact: "Nothing is detected (no events, no recordings triggered by objects), and Frigate Detector Slow can't see it: it needs the metric to exist."
+            action: "Frigate → System → detectors · `podman logs frigate 2>&1 | grep -i -E 'openvino|npu|detector'` · `ls -l /dev/accel/accel0` on Nova"
+          notification_settings:
+            receiver: Discord
+            repeat_interval: 12h
+
         - uid: systemd_unit_failed
           title: Systemd Unit Failed
           condition: A
