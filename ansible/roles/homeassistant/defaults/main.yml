@@ -8,4 +8,4 @@ homeassistant_image: "ghcr.io/home-assistant/home-assistant"
 homeassistant_version: "2026.11.1"
 
 # renovate: datasource=github-releases depName=home-assistant/android
-homeassistant_android_version: "2026.10.1"
+homeassistant_android_version: "2026.11.1"
