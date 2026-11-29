@@ -8,4 +8,4 @@ shell_packages:
 shell_login_shell: "/usr/bin/fish"
 
 # renovate: datasource=github-releases depName=zellij-org/zellij
-shell_zellij_version: "0.45.1"
+shell_zellij_version: "0.46.0"
