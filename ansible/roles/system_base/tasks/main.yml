@@ -82,3 +82,7 @@
     - render
     - dialout
     - rgb
+
+- name: Set the host timezone
+  community.general.timezone:
+    name: "{{ timezone }}"

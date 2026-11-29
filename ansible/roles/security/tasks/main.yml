@@ -1,4 +1,9 @@
 ---
+- name: SELinux enforcing with the targeted policy
+  ansible.posix.selinux:
+    policy: targeted
+    state: enforcing
+
 - name: Software install
   ansible.builtin.dnf:
     name:
