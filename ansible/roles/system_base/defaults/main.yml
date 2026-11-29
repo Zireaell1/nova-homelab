@@ -9,7 +9,10 @@ system_base_masked_units:
   - avahi-daemon.service
   - fwupd-refresh.timer
 
-# Removed outright (a dry run on 2026-10-31 showed nothing kept depends on them).
+system_base_user_installed:
+  - bluez
+  - rpm-plugin-systemd-inhibit
+
 system_base_removed_packages:
   - at
   - gssproxy
@@ -33,3 +36,11 @@ system_base_removed_packages:
   - abrt-dbus
   - sssd-kcm
   - kexec-tools
+  - nfs-common-utils
+  - nfs-client-utils
+  - nfsv3-client-utils
+  - nfsv4-client-utils
+  - abrt-cli
+  - opensc
+  - pcsc-lite-ccid
+  - udisks2-iscsi

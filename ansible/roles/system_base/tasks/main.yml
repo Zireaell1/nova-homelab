@@ -8,6 +8,29 @@
     mode: "0640"
   notify: Restart fwupd
 
+- name: Read which of the kept packages are installed
+  ansible.builtin.command:
+    argv: "{{ ['dnf', 'repoquery', '--installed', '--qf', '%{name}\n'] + system_base_user_installed }}"
+  register: system_base_kept_installed
+  changed_when: false
+  check_mode: false
+
+- name: Read which of them are marked as installed by the user
+  ansible.builtin.command:
+    argv: "{{ ['dnf', 'repoquery', '--installed', '--userinstalled', '--qf', '%{name}\n'] + system_base_user_installed }}"
+  register: system_base_kept_userinstalled
+  changed_when: false
+  check_mode: false
+
+- name: Mark the kept packages as installed by the user (autoremove leaves them)
+  ansible.builtin.command:
+    argv: "{{ ['dnf', 'mark', 'user'] + system_base_to_mark }}"
+  vars:
+    system_base_to_mark: >-
+      {{ system_base_kept_installed.stdout_lines | difference(system_base_kept_userinstalled.stdout_lines) }}
+  when: system_base_to_mark | length > 0
+  changed_when: true
+
 - name: Remove packages this server doesn't use
   ansible.builtin.dnf:
     name: "{{ system_base_removed_packages }}"
@@ -37,6 +60,7 @@
     name:
       - restic
       - bluez
+      - rpm-plugin-systemd-inhibit
       - cockpit
       - cockpit-storaged
       - cockpit-networkmanager
