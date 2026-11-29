@@ -5,4 +5,4 @@ mosquitto_memory_limit: "500m"
 mosquitto_image: "docker.io/library/eclipse-mosquitto"
 
 # renovate: datasource=docker depName=docker.io/library/eclipse-mosquitto
-mosquitto_version: "2.1.2-alpine"
+mosquitto_version: "2.1.4-alpine"
