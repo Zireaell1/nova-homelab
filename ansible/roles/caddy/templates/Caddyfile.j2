@@ -91,6 +91,13 @@ http:// {
 	log
 }
 
+http://{{ vault_primary_ip }}, http://{{ vault_tailscale_ip }} {
+	bind fd/3 {
+		protocols h1
+	}
+	respond "{{ nova_hostname }} is up. Services are at https://<service>.<your domain>; if names don't resolve, check Pi-hole (DNS runs on this box)." 200
+}
+
 # ===============================================================================
 # Metrics
 # ===============================================================================
