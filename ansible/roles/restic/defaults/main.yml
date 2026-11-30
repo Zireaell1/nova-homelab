@@ -5,4 +5,4 @@ restic_memory_limit: "2g"
 restic_image: "docker.io/restic/rest-server"
 
 # renovate: datasource=docker depName=docker.io/restic/rest-server
-restic_version: "0.14.0"
+restic_version: "0.15.0"
