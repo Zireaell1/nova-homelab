@@ -16,6 +16,7 @@ UserNS=keep-id:uid=0,gid=0
 # --- Security / Capabilities ---
 DropCapability=all
 NoNewPrivileges=true
+ReadOnly=true
 DNS=none
 
 # --- Resource Limits ---
@@ -34,7 +35,7 @@ Environment=TZ={{ timezone }}
 
 Environment=OPTIONS="--private-repos --prometheus --prometheus-no-auth --proxy-auth-username Remote-User"
 
-HealthCmd=["wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8000/metrics"]
+HealthCmd=["wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8000/healthz"]
 HealthInterval=60s
 HealthTimeout=10s
 HealthRetries=3
