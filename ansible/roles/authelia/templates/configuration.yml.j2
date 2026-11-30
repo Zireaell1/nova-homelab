@@ -134,6 +134,11 @@ access_control:
       subject:
         - ['group:admin']
 
+    - domain: '{{ service_endpoints['vaultwarden']['subdomain'] }}.{{ vault_domain }}'
+      policy: 'deny'
+      resources:
+        - '^/admin.*'
+
     # Vaultwarden needs to be bypassed because of mobile app
     - domain: '{{ service_endpoints['vaultwarden']['subdomain'] }}.{{ vault_domain }}'
       policy: 'bypass'
