@@ -101,22 +101,6 @@
     mode: "0755"
   register: rpi_base_watchdog_script
 
-# The watchdog used to run from a per-minute timer; it's a loop service now.
-- name: Stop and disable the old wifi watchdog timer
-  ansible.builtin.systemd:
-    name: wifi-watchdog.timer
-    state: stopped
-    enabled: false
-  register: rpi_base_old_watchdog_timer
-  failed_when:
-    - rpi_base_old_watchdog_timer is failed
-    - "'Could not find the requested service' not in (rpi_base_old_watchdog_timer.msg | default(''))"
-
-- name: Remove the old wifi watchdog timer
-  ansible.builtin.file:
-    path: /etc/systemd/system/wifi-watchdog.timer
-    state: absent
-
 - name: Install the wifi watchdog unit
   ansible.builtin.copy:
     src: wifi-watchdog.service
