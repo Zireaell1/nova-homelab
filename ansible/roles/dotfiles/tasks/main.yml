@@ -10,7 +10,6 @@
     group: "{{ ansible_user }}"
     mode: "{{ item.mode }}"
   loop:
-    # TODO permissions
     - path: "{{ user_tools_path }}"
       mode: "0755"
 
