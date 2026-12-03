@@ -21,7 +21,7 @@
 - name: Build OpenRGB image
   containers.podman.podman_image:
     name: custom-openrgb
-    tag: "latest"
+    tag: "{{ openrgb_version }}"
     path: "{{ stacks_path }}/openrgb/openrgb-build"
     force: "{{ openrgb_containerfile is changed }}"
   register: openrgb_image_build
@@ -35,3 +35,17 @@
       - "{{ stacks_path }}/openrgb"
     podman_service_quadlets: ["openrgb.container"]
     podman_service_changed_extra: "{{ (openrgb_containerfile is changed) or (openrgb_image_build is changed) }}"
+
+- name: List local images
+  containers.podman.podman_image_info:
+  register: openrgb_local_images
+  check_mode: false
+
+- name: Remove superseded OpenRGB builds
+  containers.podman.podman_image:
+    name: "{{ item }}"
+    state: absent
+  loop: >-
+    {{ openrgb_local_images.images | map(attribute='RepoTags') | flatten
+       | select('match', '^' ~ (openrgb_local_image | regex_escape) ~ ':')
+       | reject('eq', openrgb_local_image ~ ':' ~ openrgb_version) | list }}

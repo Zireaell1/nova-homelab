@@ -74,6 +74,20 @@
     podman_service_changed_extra: >-
       {{ (paperless_containerfile is changed) or (paperless_image_build is changed) }}
 
+- name: List local images
+  containers.podman.podman_image_info:
+  register: paperless_local_images
+  check_mode: false
+
+- name: Remove superseded Paperless builds
+  containers.podman.podman_image:
+    name: "{{ item }}"
+    state: absent
+  loop: >-
+    {{ paperless_local_images.images | map(attribute='RepoTags') | flatten
+       | select('match', '^' ~ (paperless_local_image | regex_escape) ~ ':')
+       | reject('eq', paperless_local_image ~ ':' ~ paperless_version) | list }}
+
 - name: Deploy the scanner bridge container
   ansible.builtin.include_role:
     name: podman_service

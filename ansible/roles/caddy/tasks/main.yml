@@ -78,3 +78,17 @@
       - caddy-cert-expiry.service
       - caddy-cert-expiry.timer
     podman_service_changed_extra: "{{ (caddy_containerfile is changed) or (caddy_image_build is changed) }}"
+
+- name: List local images
+  containers.podman.podman_image_info:
+  register: caddy_local_images
+  check_mode: false
+
+- name: Remove superseded Caddy builds
+  containers.podman.podman_image:
+    name: "{{ item }}"
+    state: absent
+  loop: >-
+    {{ caddy_local_images.images | map(attribute='RepoTags') | flatten
+       | select('match', '^' ~ (caddy_local_image | regex_escape) ~ ':')
+       | reject('eq', caddy_local_image ~ ':' ~ caddy_version) | list }}

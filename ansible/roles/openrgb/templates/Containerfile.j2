@@ -34,7 +34,8 @@ FROM docker.io/library/debian:{{ openrgb_base_image_version }} AS runtime
 LABEL org.opencontainers.image.title="OpenRGB" \
       org.opencontainers.image.version="{{ openrgb_version }}" \
       org.opencontainers.image.source="{{ openrgb_repo }}" \
-      org.opencontainers.image.base.name="docker.io/library/debian:{{ openrgb_base_image_version }}"
+      org.opencontainers.image.base.name="docker.io/library/debian:{{ openrgb_base_image_version }}" \
+      homelab.local-build="true"
 
 WORKDIR /app
 
