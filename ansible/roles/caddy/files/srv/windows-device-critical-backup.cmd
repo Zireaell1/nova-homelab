@@ -15,7 +15,7 @@ setlocal
 ::    icacls C:\Backup\rest-password.txt   /inheritance:r /grant:r "%USERNAME%:R"
 :: 5. Update the variables in "STEP 1: MANDATORY CONFIGURATION" below.
 :: 6. FIRST RUN ONLY: run this script once with INIT_REPO=1 set in CMD:
-::      set INIT_REPO=1 && C:\Backup\windows-device-critical-backup.cmd
+::      set "INIT_REPO=1" && C:\Backup\windows-device-critical-backup.cmd
 :: 7. Open Windows Task Scheduler (taskschd.msc):
 ::    - Create Basic Task -> "Daily Restic Backup" -> Set your preferred time.
 ::    - Action: Start a program -> Point to this .cmd file.
@@ -60,6 +60,8 @@ set "EXCLUDE_FILE=C:\Backup\excludes.txt"
 :: ==========================================
 :: STEP 3: PRE-FLIGHT CHECK
 :: ==========================================
+if exist "%LOG_FILE%" for %%F in ("%LOG_FILE%") do if %%~zF GTR 5000000 move /y "%LOG_FILE%" "%LOG_FILE%.old" >nul
+
 echo [%date% %time%] === BACKUP START === >> "%LOG_FILE%"
 
 if not exist "%RESTIC_PASSWORD_FILE%" (
