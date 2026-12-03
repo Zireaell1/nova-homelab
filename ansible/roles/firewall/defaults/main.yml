@@ -6,7 +6,6 @@ firewall_zones:
     builtin: true
     services:
       - cockpit # TODO: remove once Caddy proxies Cockpit
-      - ntp
       - dns
       - http
       - https
