@@ -5,4 +5,4 @@ openrgb_memory_limit: "500m"
 openrgb_version: "release_1.1"
 
 # renovate: datasource=docker depName=docker.io/library/debian
-openrgb_base_image_version: "13.7-slim"
+openrgb_base_image_version: "13.8-slim"
