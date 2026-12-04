@@ -3,7 +3,8 @@
 #
 #   [site]    a fact about this network or host, not a secret; read it off the router/host
 #   [ext]     issued by an outside service or device; copy it from there
-#   [gen]     random; any new value works, a redeploy applies it everywhere
+#   [gen]     random; any new value works, a redeploy applies it everywhere. The command on its line
+#             is the one the service's docs give; without one: openssl rand -hex 32
 #   [pair:X]  random, but must match another value in group X; regenerate the group together
 #   [keep]    must be the OLD value: data on disk is encrypted, initialised or paired with it
 #   [record]  not read by Ansible; kept so the value can be found (typed into a UI)
@@ -72,7 +73,7 @@ vault_backup_rclone_b2_key_id: "" # [ext]
 vault_backup_rclone_b2_app_key: "" # [ext]
 
 # Vaultwarden
-vault_vaultwarden_admin_token: "" # [gen] podman run --rm -it ghcr.io/dani-garcia/vaultwarden:<ver> /vaultwarden hash
+vault_vaultwarden_admin_token: "" # [gen] podman run --rm -it ghcr.io/dani-garcia/vaultwarden:<ver> /vaultwarden hash (asks for the token: openssl rand -base64 32)
 
 # Zigbee2MQTT
 vault_zigbee2mqtt_network_key: "[]" # [keep] 16 integers; a new key means re-pairing every device
@@ -87,7 +88,7 @@ vault_nut_ups_ha_password: "" # [gen] also typed into HA's NUT integration
 
 # Caddy
 vault_caddy_cf_api_token: "" # [ext] Cloudflare, Zone:DNS:Edit, for the DNS-01 challenge
-vault_caddy_frigate_auth_secret: "" # [gen] shared by Caddy and Frigate's proxy config
+vault_caddy_frigate_auth_secret: "" # [gen] python3 -c 'import secrets; print(secrets.token_hex(64))'
 
 # Pi-hole
 vault_pihole_webserver_api_password: "" # [gen] web UI password
@@ -117,6 +118,7 @@ vault_mosquitto_homeassistant_password: "" # [record][pair:mqtt]
 vault_mosquitto_pwfile_content: "" # [pair:mqtt] mosquitto_passwd output for all three users
 
 # Authelia
+# The three secrets below: podman exec authelia authelia crypto rand --length 64 --charset alphanumeric
 vault_authelia_hmac_secret: "" # [gen]
 vault_authelia_jwt_secret: "" # [gen]
 vault_authelia_session_secret: "" # [gen] rotating it logs everyone out
@@ -126,10 +128,10 @@ vault_authelia_storage_password: "" # [keep] Postgres was initialised with it
 
 # One command prints the secret pair (Random Password = the secret, Digest = its digest):
 #   podman exec authelia authelia crypto hash generate pbkdf2 --variant sha512 --random --random.length 72 --random.charset rfc3986
-vault_authelia_paperless_client_id: "" # [gen] OIDC client for Paperless
+vault_authelia_paperless_client_id: "" # [gen] OIDC client for Paperless; podman exec authelia authelia crypto rand --length 72 --charset rfc3986
 vault_authelia_paperless_client_secret: "" # [pair:paperless-oidc] the plaintext; read by Paperless
 vault_authelia_paperless_client_secret_digest: "" # [pair:paperless-oidc] the $pbkdf2-sha512$... digest; read by Authelia
 
 vault_authelia_users_database: "" # [keep] every user's argon2 hash, including the [pair:authelia-users] accounts
 
-vault_authelia_rsa2048: "" # [gen] rotating it invalidates issued OIDC tokens
+vault_authelia_rsa2048: "" # [gen] rotating it invalidates issued OIDC tokens; openssl genrsa 2048 (the whole PEM block)
