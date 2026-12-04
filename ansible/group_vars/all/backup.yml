@@ -45,6 +45,14 @@ backup_targets:
       - "{{ immich_path }}/data/upload"
       - "{{ immich_path }}/data/profile"
       - "{{ immich_path }}/data/backups"
+  - name: pihole
+    paths:
+      - "{{ stacks_path }}/pihole/etc-pihole"
+    excludes:
+      - "{{ stacks_path }}/pihole/etc-pihole/pihole-FTL.db*"
+      - "{{ stacks_path }}/pihole/etc-pihole/gravity_old.db"
+      - "{{ stacks_path }}/pihole/etc-pihole/gravity_backups"
+      - "{{ stacks_path }}/pihole/etc-pihole/listsCache"
   - name: paperless
     stop: true
     paths:
