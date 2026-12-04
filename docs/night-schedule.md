@@ -38,10 +38,11 @@ gantt
 | Monday 00:15 | `fstrim` (SSD housekeeping) | systemd timer | seconds |
 | 00:30 | Immich nightly tasks: memories, face clustering, cleanup | Immich settings | minutes |
 | 00:50 | Immich database dump (`.sql.gz`, last 3 kept) | Immich settings | seconds |
-| **01:00** | **Backup**: stop Home Assistant, Vaultwarden, Zigbee2MQTT and Authelia's database → restic snapshot → start them again → integrity check (1/7 of the data each night) → sync to Backblaze B2 → prune old snapshots | systemd timer | ~20 min; hours after a big photo import (limit 6 h) |
+| **01:00** | **Backup**: stop Home Assistant, Vaultwarden, Zigbee2MQTT, Paperless and the Authelia and Paperless databases → restic snapshot → start them again → integrity check (1/7 of the data each night) → sync to Backblaze B2 → prune old snapshots | systemd timer | ~20 min; hours after a big photo import (limit 6 h) |
 | after the backup | **Verify**: read the canary file back from B2 | the backup, if it succeeded | seconds |
 | after the backup | **Prune** unused container images | the backup, either way | minutes |
 | 02:00 | SMART short self-test, every disk | `smartd` | ~2 min |
+| 03:00 | Paperless empties its trash | Paperless (`PAPERLESS_EMPTY_TRASH_TASK_CRON`) | seconds |
 | 1st Sunday 03:00 | SMART long self-test: backup HDD and NVMe | `smartd` | hours, idle priority |
 | 06:00 | Pending-updates check | systemd timer | seconds |
 | all day | Certificate check (every 6 h), device-backup check (hourly), package metadata refresh | timers | seconds |

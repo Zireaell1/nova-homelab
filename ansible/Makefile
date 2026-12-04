@@ -68,7 +68,7 @@ help:
 	@echo ""
 	@echo "Examples:"
 	@echo "  make nova_services c=1                                             (dry-run all tasks)"
-	@echo "  make nova_system t=dotfiles c=1                                    (dry-run only 'dotfiles' tag)"
+	@echo "  make nova_system t=shell c=1                                       (dry-run only 'shell' tag)"
 	@echo "  make nova_services s=frigate,immich                                (everything except these roles)"
 	@echo "  make nova_services k=1                                             (force -K on services)"
 	@echo "  make lint check                                                    (everything CI runs, locally)"

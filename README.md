@@ -74,7 +74,7 @@ Here is a complete list of the services currently managed by Ansible (primarily 
 | Service | Description |
 | :--- | :--- |
 | **[Restic REST Server](https://github.com/restic/rest-server/)** | Podman container acting as a fast, secure backup target for my other devices. |
-| **Custom Cloud Backups** | Custom Ansible role deploying rootless `.sh` scripts to automatically back up server data to the cloud. |
+| **Custom Cloud Backups** | Custom Ansible role: a nightly restic snapshot into a local repository (databases and apps stopped for a consistent copy), an offsite copy on Backblaze B2, a weekly read-back check from B2, `homelab-restore` for restores, and a CI job that runs a real backup and restore. |
 
 ### Utilities & Hardware
 | Service | Description |
