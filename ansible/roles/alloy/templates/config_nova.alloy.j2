@@ -307,8 +307,8 @@ discovery.relabel "wan_http" {
 prometheus.scrape "wan" {
     targets         = discovery.relabel.wan_fast.output
     forward_to      = [prometheus.remote_write.local_prom.receiver]
-    scrape_interval = "15s"
-    scrape_timeout  = "10s"
+    scrape_interval = "{{ alloy_wan_probe_interval_seconds | int }}s"
+    scrape_timeout  = "{{ [alloy_wan_probe_interval_seconds | int - 1, 10] | min }}s"
 }
 
 prometheus.scrape "wan_http" {

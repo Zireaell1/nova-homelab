@@ -1,6 +1,8 @@
 ---
 alloy_smartmon_interval_seconds: 300
 
+alloy_wan_probe_interval_seconds: 15
+
 alloy_enable_updates: true
 
 alloy_enable_boot_metrics: true
