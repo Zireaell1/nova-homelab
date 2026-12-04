@@ -1,14 +1,4 @@
 ---
-- name: Remove lm_sensors
-  ansible.builtin.dnf:
-    name: lm_sensors
-    state: absent
-
-- name: Remove the old sensors-detect config
-  ansible.builtin.file:
-    path: /etc/sysconfig/lm_sensors
-    state: absent
-
 # https://docs.kernel.org/hwmon/nct6683.html
 - name: Load nct6683 module and make it persistent
   community.general.modprobe:
