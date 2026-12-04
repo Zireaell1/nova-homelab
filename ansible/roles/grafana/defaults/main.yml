@@ -9,7 +9,7 @@ grafana_admin_username: "{{ homelab_user }}"
 grafana_image: "docker.io/grafana/grafana"
 
 # renovate: datasource=docker depName=docker.io/grafana/grafana
-grafana_version: "13.3.1"
+grafana_version: "13.3.2"
 
 # The community dashboard, pinned to a commit of its repo (Renovate follows master, monthly).
 # The sha256 is of node-exporter-full.json at that commit: on a Renovate PR, CI prints the new one.
