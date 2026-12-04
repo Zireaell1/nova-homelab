@@ -12,7 +12,7 @@
 # * podman --version / ps -a / images --digests : Writes versions.txt (what ran when this snapshot was taken) into the snapshot.
 # * systemctl --user stop|start <name>.service  : Quiesces every backup_targets entry with stop: true, restarts it right after.
 # * restic backup --files-from --exclude-file --compression max
-#                                               : The snapshot: backup_targets paths + canary.txt + versions.txt.
+#                                               : The snapshot: backup_targets paths + canary.txt + versions.txt + RESTORE.md.
 # * restic check --read-data-subset=<weekday>/7 : Reads a seventh of the data packs each night, so all of them every week.
 # * rclone lsf <b2>/homelab --include /config + rclone cat <b2>/homelab/config
 #                                               : Repo-identity guard: B2 must hold this repository (byte-equal config) or none.
@@ -21,8 +21,9 @@
 #                                                 (restic never rewrites one). --max-delete-size: a wiped source can't empty B2.
 # * rclone sync <rest-server root> <b2>/devices --include "/*/cloud/**" (same flags)
 #                                               : Device repositories of the cloud tier only; local tier never leaves the house.
-# * restic forget --prune --keep-daily 7 --keep-weekly 4 --keep-monthly 6
+# * restic forget --prune --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6
 #                                               : Retention, after the sync (B2 gets tonight's snapshot before anything is deleted).
+#                                                 --group-by host: one history, even when backup_targets gains or loses a path.
 # * du -sb / find                               : Local size per repository and device tier (quota, delete budget, metrics).
 # * restic snapshots --json | jq length         : Snapshot count for the metrics.
 # * rclone size <b2> --b2-versions --json / rclone size <b2> --json
@@ -31,6 +32,7 @@
 #
 # Environment: RESTIC_PASSWORD_FILE, RESTIC_REPOSITORY, XDG_CONFIG_HOME (rclone reads rclone/rclone.conf from it).
 # Writes: <textfile dir>/homelab_backup.prom (temp file + rename), canary.txt, versions.txt.
+# Reads: RESTORE.md (written by Ansible on deploy) into the snapshot.
 # ==============================================================================
 #
 
@@ -48,6 +50,7 @@ REPO_CRITICAL="{{ local_backup_path }}"
 REPO_DEVICES_ROOT="{{ restic_server_path }}"
 RCLONE_TARGET="{{ backup_rclone_target }}"
 CANARY_FILE="{{ backup_canary_file }}"
+RESTORE_README="{{ backup_restore_readme }}"
 PROM_TARGET_DIR="{{ textfile_metrics_path }}"
 LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/homelab-backup.lock"
 
@@ -456,6 +459,12 @@ log "Writing version manifest to ${MANIFEST_FILE}"
 {% endraw %}
 echo "$MANIFEST_FILE" >> "$INCLUDE_FILE"
 
+if [ -f "$RESTORE_README" ]; then
+    echo "$RESTORE_README" >> "$INCLUDE_FILE"
+else
+    warn "${RESTORE_README} is missing (deploy the backup role); the snapshot goes without it."
+fi
+
 SERVICES_TO_STOP=(
 {% for t in backup_targets if t.stop | default(false) %}
   "{{ t.name }}.service"
@@ -568,7 +577,7 @@ abort_if_interrupted
 log "Running retention policy..."
 PRUNE_START=$(date +%s)
 
-restic forget --prune --keep-daily 7 --keep-weekly 4 --keep-monthly 6 || {
+restic forget --prune --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6 || {
     err "Prune failed."
     GLOBAL_SUCCESS=0
     PRUNE_SUCCESS=0

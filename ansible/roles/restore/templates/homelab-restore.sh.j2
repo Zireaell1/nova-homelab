@@ -40,6 +40,7 @@ UNIT={{ restore_unit | quote }}
 SYSTEMD_RUN={{ restore_systemd_run | quote }}
 SELF={{ restore_tool_path | quote }}
 OWNER_UID={{ homelab_uid | quote }}
+GUIDE={{ backup_restore_readme | quote }}
 
 export RESTIC_PASSWORD_FILE={{ backup_restic_password_file | quote }}
 export RCLONE_CONFIG={{ (user_config_path ~ '/rclone/rclone.conf') | quote }}
@@ -59,6 +60,7 @@ TARGETS=({% for t in backup_targets %} {{ t.name | quote }}{% endfor %} )
 MARKERS=(
   {{ backup_canary_file | quote }}
   {{ ((backup_canary_file | dirname) ~ '/versions.txt') | quote }}
+  {{ backup_restore_readme | quote }}
 )
 
 die() { echo "homelab-restore: $*" >&2; exit 1; }
@@ -75,6 +77,10 @@ usage() {
 # ------------------------------------------------------------------------------
 finish() {
     local rc=$?
+    if [ -f "$RUN_DEST$GUIDE" ]; then
+        sed "s#<time>#$(basename "$RUN_DEST")#g" "$RUN_DEST$GUIDE" > "$RUN_DEST/RESTORE.md"
+        chmod 0600 "$RUN_DEST/RESTORE.md"
+    fi
     {
         echo "finished:  $(date '+%F %T') (exit ${rc})"
         echo "size:      $(du -sh "$RUN_DEST" 2>/dev/null | cut -f1)"
@@ -187,6 +193,7 @@ targets:   ${selected[*]}
 paths:     ${paths[*]}
 from:      ${snap_short} ${snap_time/_/ }
 markers:   canary.txt = the backup run's start (epoch), versions.txt = containers and images at that time
+guide:     RESTORE.md here (how to put each target back)
 unit:      ${UNIT}.service (journalctl --user -u ${UNIT})
 EOF
 chmod 0600 "$dest/RESTORE-INFO.txt"
@@ -214,5 +221,5 @@ else
     echo "Restored ${selected[*]} from ${repo} snapshot ${snap_short} into ${dest} ($(du -sh "$dest" | cut -f1))."
 fi
 echo "Paths keep their Nova layout below it; only you can read it (0700)."
-echo "Copy back with the service stopped (cp -a), then restorecon -RF."
+echo "How to put each target back: ${dest}/RESTORE.md, commands ready to paste (written when the restore ends)."
 echo "Remove it when done: rm -rf ${dest}"

@@ -146,6 +146,9 @@ restore_and_compare() {
         test "$(cat "$dest$WORK/backups/canary.txt" 2>/dev/null)" \
              = "$(restic -r "$repo_url" dump latest "$WORK/backups/canary.txt" 2>/dev/null)"
     check "$label: versions.txt restored" grep -q "e2e-container" "$dest$WORK/backups/versions.txt"
+    check "$label: RESTORE.md restored" grep -q "^# Restoring " "$dest$WORK/backups/RESTORE.md"
+    check "$label: ...and copied to the folder's top with the folder filled in" \
+        bash -c "grep -q 'cp -a $dest/' '$dest/RESTORE.md' && ! grep -q '<time>' '$dest/RESTORE.md'"
     check "$label: RESTORE-INFO.txt names snapshot $snap" grep -q "^from: *$snap " "$dest/RESTORE-INFO.txt"
 }
 
@@ -230,6 +233,9 @@ check "B2 holds the cloud-tier device repo" test -f "$WORK/b2/devices/alice/clou
 check "B2 does not hold the local-tier device repo" test ! -e "$WORK/b2/devices/alice/local"
 check "the snapshot contains canary.txt" bash -c "restic -r '$WORK/repo' ls latest | grep -qx '$WORK/backups/canary.txt'"
 check "the snapshot contains versions.txt" bash -c "restic -r '$WORK/repo' ls latest | grep -qx '$WORK/backups/versions.txt'"
+check "the snapshot contains RESTORE.md" bash -c "restic -r '$WORK/repo' ls latest | grep -qx '$WORK/backups/RESTORE.md'"
+check "RESTORE.md has a section and the table row for every target" \
+    bash -c "g=\$(restic -r '$WORK/repo' dump latest '$WORK/backups/RESTORE.md'); for t in homeassistant vaultwarden immich restic; do grep -qx \"### \$t\" <<< \"\$g\" && grep -q \"^| \$t |\" <<< \"\$g\" || exit 1; done"
 check "the snapshot leaves out the excludes" bash -c "! restic -r '$WORK/repo' ls latest | grep -qE 'home-assistant.log|/.cache|icon_cache'"
 check "the canary in the snapshot is this run's start time" \
     test "$(restic -r "$WORK/repo" dump latest "$WORK/backups/canary.txt")" = "$(cat "$WORK/backups/canary.txt")"
@@ -456,6 +462,29 @@ sed 's/^OWNER_UID=.*/OWNER_UID=99999/' "$TOOL" > "$WORK/bin/homelab-restore-othe
 chmod 0700 "$WORK/bin/homelab-restore-other"
 check "it refuses to run as another user (sudo)" \
     bash -c "! '$WORK/bin/homelab-restore-other' --list > '$WORK/restore13g.log' 2>&1 && grep -q 'without sudo' '$WORK/restore13g.log'"
+
+# ------------------------------------------------------------------------------
+section "14. Following RESTORE.md puts a target back"
+# ------------------------------------------------------------------------------
+GUIDE="$DEST/RESTORE.md"
+echo "changed after the backup" > "$D/vaultwarden/attachments/file with spaces.txt"
+echo "stray" > "$D/vaultwarden/db.sqlite3-wal"
+awk '$0 == "### vaultwarden" { f = 1; next } f && /^```sh$/ { c = 1; next } c && /^```$/ { exit } c' "$GUIDE" \
+    > "$WORK/guide-vaultwarden.sh"
+check "the guide's vaultwarden block stops, moves aside, copies back, relabels, starts" \
+    bash -c "grep -c -E '^(systemctl --user stop vaultwarden|test -e .* && mv -T |cp -a |restorecon -RF |systemctl --user start vaultwarden)' '$WORK/guide-vaultwarden.sh' | grep -qx 5"
+: > "$WORK/systemctl.log"
+check "running it exits 0" bash -e "$WORK/guide-vaultwarden.sh"
+check "...the live folder is now exactly the restored one" diff -r "$DEST$D/vaultwarden" "$D/vaultwarden"
+check "...the stray -wal is gone from it (replaced, not merged)" test ! -e "$D/vaultwarden/db.sqlite3-wal"
+check "...the old folder is kept as .before-restore, stray file included" \
+    test -f "$D/vaultwarden.before-restore/db.sqlite3-wal"
+check "...vaultwarden was stopped before and started after" \
+    bash -c "grep -q 'stop vaultwarden' '$WORK/systemctl.log' && grep -q 'start vaultwarden' '$WORK/systemctl.log'"
+check "...and relabelled" grep -qx -- "-RF $D/vaultwarden" "$WORK/restorecon.log"
+check "a second run stops at the move (an old .before-restore is in the way), live data untouched" \
+    bash -c "! bash -e '$WORK/guide-vaultwarden.sh' > /dev/null 2>&1 && diff -r '$DEST$D/vaultwarden' '$D/vaultwarden' > /dev/null"
+rm -rf "$D/vaultwarden.before-restore"
 
 # ------------------------------------------------------------------------------
 echo

@@ -9,6 +9,7 @@ backup_b2_quota_bytes: 9000000000
 backup_escrow_vault: "{{ inventory_dir }}/group_vars/all/vault.yml"
 
 backup_canary_file: "{{ user_backups_path }}/canary.txt"
+backup_restore_readme: "{{ user_backups_path }}/RESTORE.md"
 backup_canary_max_age: 172800
 
 backup_b2_hard_delete: true

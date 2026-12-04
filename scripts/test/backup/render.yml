@@ -16,3 +16,9 @@
       loop:
         - homelab-backup.sh
         - homelab-verify-backup.sh
+
+    - name: Render the restore guide
+      ansible.builtin.template:
+        src: ../../../ansible/roles/backup/templates/RESTORE.md.j2
+        dest: "{{ backup_restore_readme }}"
+        mode: "0600"

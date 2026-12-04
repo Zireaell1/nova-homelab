@@ -114,6 +114,14 @@
     mode: "0700"
     validate: "bash -n %s"
 
+- name: Write the restore guide that goes into every snapshot
+  ansible.builtin.template:
+    src: RESTORE.md.j2
+    dest: "{{ backup_restore_readme }}"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+
 - name: Generate backup script from Jinja2 template (with Bash validation)
   ansible.builtin.template:
     src: homelab-backup.sh.j2

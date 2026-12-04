@@ -47,6 +47,10 @@ argument_specs:
       backup_canary_file:
         type: path
         default: "{{ user_backups_path }}/canary.txt"
+      backup_restore_readme:
+        type: path
+        default: "{{ user_backups_path }}/RESTORE.md"
+        description: The restore guide (RESTORE.md.j2), saved in every snapshot.
       backup_canary_max_age:
         type: int
         default: 172800
@@ -77,5 +81,5 @@ argument_specs:
         description: Day of the week (1 = Monday, 7 = Sunday) the verify also runs restic check against B2; 0 disables it.
       backup_verify_b2_read_subset:
         type: str
-        default: "4G"
+        default: "500M"
         description: restic check --read-data-subset for the weekly B2 check. A size, not a percentage, so the download stays flat as the library grows.

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Test stand-in for restorecon (no SELinux here): logs the call, changes nothing.
+printf '%s\n' "$*" >> "${E2E_WORK:?}/restorecon.log"

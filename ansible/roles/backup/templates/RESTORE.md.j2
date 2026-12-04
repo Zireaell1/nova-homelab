@@ -1,0 +1,106 @@
+{% set restore_dir = backup_mount ~ '/restore/<time>' %}
+{# Units to stop before a target's folders go back; a target not listed here stops its own name. #}
+{% set units = {
+  'authelia-postgres': 'authelia authelia-postgres',
+  'paperless': 'paperless paperless-postgres',
+} %}
+{# Targets that only go back together: the first one's section carries all of their paths. #}
+{% set together = {'paperless': ['paperless', 'paperless-postgres']} %}
+{% set by_name = dict(backup_targets | map(attribute='name') | zip(backup_targets)) %}
+# Restoring {{ nova_hostname | default(inventory_hostname) }} from this snapshot
+
+## 1. Get the files out of the backup
+
+On Nova, as {{ homelab_user | default('the main user') }}. It restores into a new folder, `{{ restore_dir }}`,
+with every path in its Nova layout below it, and never touches live data. It runs as a user unit,
+so it keeps going when SSH drops (`make restore_nova` from the repo runs the same command):
+
+```sh
+homelab-restore --list                      # snapshots, free space, the targets
+homelab-restore vaultwarden                 # one target, latest snapshot, local repository
+homelab-restore --repo b2 --snapshot <id> vaultwarden
+journalctl --user -u homelab-restore -f     # done when RESTORE-INFO.txt has a finished
+```
+
+Without `homelab-restore` (Nova rebuilt, or not yet), from the local repository or the B2 copy:
+
+```sh
+restic restore <snapshot> --target {{ restore_dir }} --include <path>
+```
+
+## 2. Put a target back
+
+Stop what uses it, move the live folder aside, copy the restored one in its place, start again.
+**Replace, never merge:** `cp -a` into an existing folder keeps files the snapshot doesn't have.
+The folder moved aside is your way back until the service works again.
+Run the lines one by one and stop at the first error (`mv -T` refuses when a `.before-restore`
+from an earlier restore is still there: delete or rename that one first).
+
+{% for t in backup_targets %}
+### {{ t.name }}
+
+{% if t.name == 'restic' %}
+The git mirrors and the escrowed (still encrypted) Ansible vault: plain files, nothing to stop and
+nothing to put back. Take what you need from the restore folder.
+
+{% elif t.name == 'paperless-postgres' %}
+Goes back together with `paperless`, in its section above.
+
+{% else %}
+{% set stop = units[t.name] if t.name in units else t.name %}
+{% set group = together[t.name] if t.name in together else [t.name] %}
+{% set paths = group | select('in', by_name) | map('extract', by_name) | map(attribute='paths') | flatten %}
+{% set excludes = group | select('in', by_name) | map('extract', by_name) | map(attribute='excludes', default=[]) | flatten %}
+```sh
+{% if stop %}
+systemctl --user stop {{ stop }}
+{% endif %}
+{% for p in paths %}
+test -e {{ p }} && mv -T {{ p }} {{ p }}.before-restore
+cp -a {{ restore_dir }}{{ p }} {{ p }}
+restorecon -RF {{ p }}
+{% endfor %}
+{% if stop %}
+systemctl --user start {{ stop }}
+{% endif %}
+```
+
+{% if excludes %}
+Not in the snapshot (copy them over from `.before-restore` if you want them): {{ excludes | map('regex_replace', '^(.*)$', '`\\1`') | join(', ') }}.
+
+{% endif %}
+{% if t.name == 'authelia-postgres' %}
+A Postgres data folder, copied with the database stopped. It starts only under the **same Postgres
+major** as `versions.txt` shows; if the image was updated since, deploy the old version first.
+
+{% endif %}
+{% if t.name == 'paperless' %}
+The documents, Paperless' data and its Postgres folder, **together and from the same snapshot**:
+one without the others doesn't match. Get both targets out in one go:
+`homelab-restore paperless,paperless-postgres`. Postgres starts only under the same major, Paperless only
+safely in the same version, both as `versions.txt` shows; if an image was updated since, deploy
+the old version first. The search index is not in the backup: rebuild it once Paperless runs,
+`podman exec paperless document_index reindex`.
+
+{% endif %}
+{% if t.name == 'immich' %}
+The photos only. Immich's database is not a folder here: Immich dumps it every night into
+`{{ immich_path | default('/srv/immich') }}/data/backups` (part of this target). Restore the database with Immich's own
+procedure (docs.immich.app → Administration → Backup and Restore).
+
+{% endif %}
+{% endif %}
+{% endfor %}
+## 3. SELinux
+
+`restorecon -RF` (above) gives the folders their normal label. Folders mounted with `:Z` get
+relabelled by podman on the next start anyway; the ones labelled once by Ansible (photos, Paperless
+media, Frigate's storage) need the `restorecon`.
+
+## 4. What this snapshot holds
+
+| Target | Stopped for the snapshot | Paths |
+|:--|:--|:--|
+{% for t in backup_targets %}
+| {{ t.name }} | {{ 'yes' if t.stop | default(false) else 'no' }} | {{ t.paths | join(', ') }} |
+{% endfor %}
