@@ -8,6 +8,7 @@ system_base_masked_units:
   - avahi-daemon.socket
   - avahi-daemon.service
   - fwupd-refresh.timer
+  - sssd.service
 
 system_base_user_installed:
   - bluez
