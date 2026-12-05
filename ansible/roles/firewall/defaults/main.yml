@@ -5,7 +5,6 @@ firewall_zones:
   - name: public
     builtin: true
     services:
-      - cockpit # TODO: remove once Caddy proxies Cockpit
       - dns
       - http
       - https
