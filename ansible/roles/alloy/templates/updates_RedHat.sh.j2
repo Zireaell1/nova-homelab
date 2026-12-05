@@ -120,11 +120,18 @@ except Exception:
 }
 
 read_cache_timestamp() {
-    local newest
-    newest="$(find /var/cache/libdnf5 /var/cache/dnf -maxdepth 4 -name 'repomd.xml' -printf '%T@\n' 2>/dev/null \
-        | awk '$1 > m { m = $1 } END { if (NR) printf "%.0f\n", int(m) }')" || newest=""
-    if [ -n "$newest" ]; then
+    local dirs=() dir newest
+    for dir in /var/cache/libdnf5 /var/cache/dnf; do
+        if [ -d "$dir" ]; then dirs+=("$dir"); fi
+    done
+    if [ "{% raw %}${#dirs[@]}{% endraw %}" -gt 0 ]; then
+        newest="$(find "${dirs[@]}" -maxdepth 4 -name 'repomd.xml' -printf '%T@\n' \
+            | awk '$1 > m { m = $1 } END { if (NR) printf "%.0f\n", int(m) }')" || newest=""
+    fi
+    if [ -n "${newest:-}" ]; then
         CACHE_TIMESTAMP="$newest"
+    else
+        fail "No dnf metadata (repomd.xml) under /var/cache/libdnf5 or /var/cache/dnf: run 'dnf makecache'."
     fi
 }
 
