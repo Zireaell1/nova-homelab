@@ -64,6 +64,76 @@
     label: "{{ item.zone }}"
   notify: Reload firewalld
 
+- name: Refuse to prune a default zone without ssh
+  ansible.builtin.assert:
+    that: >-
+      'ssh' in (firewall_zones | selectattr('name', 'eq', firewall_default_zone)
+                | map(attribute='services') | first | default([]))
+    fail_msg: "firewall_zones has no ssh in {{ firewall_default_zone }}; refusing to remove anything."
+    quiet: true
+
+- name: Read the services each managed zone allows
+  ansible.builtin.command:
+    argv: [firewall-cmd, --permanent, "--zone={{ item.name }}", --list-services]
+  register: firewall_live_services
+  changed_when: false
+  failed_when: firewall_live_services.rc != 0 and not ansible_check_mode
+  check_mode: false
+  loop: "{{ firewall_zones }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Read the ports each managed zone allows
+  ansible.builtin.command:
+    argv: [firewall-cmd, --permanent, "--zone={{ item.name }}", --list-ports]
+  register: firewall_live_ports
+  changed_when: false
+  failed_when: firewall_live_ports.rc != 0 and not ansible_check_mode
+  check_mode: false
+  loop: "{{ firewall_zones }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Remove services the repo no longer lists
+  ansible.posix.firewalld:
+    zone: "{{ item.zone }}"
+    service: "{{ item.name }}"
+    state: disabled
+    permanent: true
+  loop: "{{ firewall_undeclared }}"
+  loop_control:
+    label: "{{ item.zone }}/{{ item.name }}"
+  vars:
+    firewall_undeclared: >-
+      {%- set out = [] -%}
+      {%- for r in firewall_live_services.results -%}
+      {%- for name in r.stdout.split() | difference(r.item.services | default([])) -%}
+      {%- set _ = out.append({'zone': r.item.name, 'name': name}) -%}
+      {%- endfor -%}
+      {%- endfor -%}
+      {{ out }}
+  notify: Reload firewalld
+
+- name: Remove ports the repo no longer lists
+  ansible.posix.firewalld:
+    zone: "{{ item.zone }}"
+    port: "{{ item.name }}"
+    state: disabled
+    permanent: true
+  loop: "{{ firewall_undeclared }}"
+  loop_control:
+    label: "{{ item.zone }}/{{ item.name }}"
+  vars:
+    firewall_undeclared: >-
+      {%- set out = [] -%}
+      {%- for r in firewall_live_ports.results -%}
+      {%- for name in r.stdout.split() | difference(r.item.ports | default([])) -%}
+      {%- set _ = out.append({'zone': r.item.name, 'name': name}) -%}
+      {%- endfor -%}
+      {%- endfor -%}
+      {{ out }}
+  notify: Reload firewalld
+
 - name: Read the current default firewalld zone
   ansible.builtin.command: firewall-cmd --get-default-zone
   register: firewall_current_default
