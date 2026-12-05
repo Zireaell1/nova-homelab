@@ -32,7 +32,7 @@ CMD = uv run ansible-playbook $(TAG_FLAG) $(SKIP_FLAG) $(CHECK_FLAG) $(BECOME_FL
 
 # --- PLAYBOOK LISTS ---
 ROOT_PLAYBOOKS := site
-DIR_PLAYBOOKS := nova_system nova_services orion_system orion_services nova_update nova_update_check orion_update versions
+DIR_PLAYBOOKS := nova_system nova_services orion_system orion_services nova_update nova_update_check orion_update versions backup_nova
 
 .PHONY: help deps lint fmt check restore_nova $(ROOT_PLAYBOOKS) $(DIR_PLAYBOOKS)
 
@@ -74,7 +74,8 @@ help:
 	@echo "  make lint check                                                    (everything CI runs, locally)"
 	@echo "  make nova_services t=grafana e=podman_service_changed_extra=true   (force a restart)"
 	@echo ""
-	@echo "Restore:"
+	@echo "Backup and restore:"
+	@echo "  make backup_nova         (the nightly backup now)"
 	@echo "  make restore_nova [targets=..] [snapshot=<id>] [repo=b2] [list=1] [wait=1]  (runs homelab-restore on Nova -> /mnt/backup/restore/<time>)"
 
 # --- SETUP ---

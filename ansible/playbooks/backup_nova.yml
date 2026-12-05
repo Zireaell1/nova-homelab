@@ -1,0 +1,32 @@
+---
+- name: Back up Nova now
+  hosts: nova
+  become: false
+  gather_facts: false
+  environment: "{{ podman_user_env }}"
+  tasks:
+    - name: Run homelab-backup and wait for it
+      ansible.builtin.systemd_service:
+        name: homelab-backup.service
+        scope: user
+        state: started
+      register: backup_nova_run
+      async: 21600
+      poll: 30
+      ignore_errors: true
+
+    - name: Read how it ended
+      ansible.builtin.command: journalctl --user -u homelab-backup.service -n 6 --no-pager -o cat
+      register: backup_nova_log
+      changed_when: false
+      check_mode: false
+
+    - name: Show it
+      ansible.builtin.debug:
+        msg: "{{ backup_nova_log.stdout_lines }}"
+
+    - name: The backup succeeded
+      ansible.builtin.assert:
+        that: backup_nova_run is not failed
+        fail_msg: "homelab-backup failed ({{ backup_nova_run.msg | default('') }}): journalctl --user -u homelab-backup on Nova"
+        quiet: true
