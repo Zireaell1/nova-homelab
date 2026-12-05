@@ -27,7 +27,7 @@ function fish_greeting
         set -l parts (string split -m 1 "|" -- $row)
         set_color {{ dotfiles_prompt_accent_light }}
         printf "  %-9s" $parts[1]
-        set_color brblack
+        set_color {{ dotfiles_prompt_muted }}
         echo $parts[2]
     end
     set_color normal
@@ -36,13 +36,13 @@ end
 
 function fish_prompt
     set -l last_status $status
-    set_color brblack
+    set_color {{ dotfiles_prompt_muted }}
     echo -n "$USER@"
     set_color {{ dotfiles_prompt_accent }}
     echo -n (prompt_hostname)
     set_color normal
     echo -n " "(prompt_pwd)
-    set_color brblack
+    set_color {{ dotfiles_prompt_muted }}
     echo -n (fish_vcs_prompt)
     if test $last_status -eq 0
         set_color {{ dotfiles_prompt_accent }}
