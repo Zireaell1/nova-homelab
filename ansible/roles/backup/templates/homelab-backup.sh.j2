@@ -69,6 +69,13 @@ BACKUP_INCOMPLETE=0
 REPO_MISMATCH=0
 INTERRUPTED=0
 
+# What each stage did, for the closing summary line.
+STAGE_SNAPSHOT="not run"
+STAGE_CHECK="not run"
+STAGE_B2_HOMELAB="not run"
+STAGE_B2_DEVICES="not run"
+STAGE_PRUNE="not run"
+
 LOCAL_BACKUP_DURATION=0
 CLOUD_SYNC_DURATION=0
 PRUNE_DURATION=0
@@ -363,6 +370,11 @@ EOF
 # ==========================================
 # 6. CLEANUP
 # ==========================================
+summary() {
+    echo "snapshot ${STAGE_SNAPSHOT} · check ${STAGE_CHECK} · B2 homelab ${STAGE_B2_HOMELAB}" \
+         "· B2 devices ${STAGE_B2_DEVICES} · prune ${STAGE_PRUNE}"
+}
+
 cleanup() {
     local rc=$?
     trap - EXIT ERR INT TERM
@@ -381,9 +393,9 @@ cleanup() {
 
     if [ "$rc" -eq 0 ] && [ "$GLOBAL_SUCCESS" -eq 1 ] && [ "$RCLONE_SUCCESS" -eq 1 ] \
        && [ "$PRUNE_SUCCESS" -eq 1 ] && [ "$QUOTA_EXCEEDED" -eq 0 ]; then
-        log "Backup routine completed successfully in ${duration}s."
+        log "Backup routine completed successfully in ${duration}s: $(summary)."
     else
-        err "Backup finished with errors after ${duration}s."
+        err "Backup finished with errors after ${duration}s: $(summary)."
         [ "$rc" -eq 0 ] && rc=1
     fi
 
@@ -496,6 +508,7 @@ fi
 log "Running Restic backup for critical data..."
 LOCAL_BACKUP_START=$(date +%s)
 
+STAGE_SNAPSHOT=ok
 restic backup \
     --files-from "$INCLUDE_FILE" \
     --exclude-file "$EXCLUDE_FILE" \
@@ -503,8 +516,10 @@ restic backup \
     --verbose=1 || {
     case $? in
         3) warn "Snapshot is incomplete: some files could not be read (see above)."
-           BACKUP_INCOMPLETE=1 ;;
-        *) GLOBAL_SUCCESS=0 ;;
+           BACKUP_INCOMPLETE=1
+           STAGE_SNAPSHOT="incomplete" ;;
+        *) GLOBAL_SUCCESS=0
+           STAGE_SNAPSHOT=FAILED ;;
     esac
 }
 
@@ -521,9 +536,11 @@ abort_if_interrupted
 # 11. INTEGRITY CHECK
 # ==========================================
 log "Verifying repository integrity..."
+STAGE_CHECK=ok
 restic check --read-data-subset="$(date +%u)/7" || {
     err "Repository check failed."
     GLOBAL_SUCCESS=0
+    STAGE_CHECK=FAILED
 }
 
 abort_if_interrupted
@@ -544,6 +561,8 @@ if [ "$B2_QUOTA_BYTES" -gt 0 ]; then
         err "Projected cloud size (${TOTAL_PROJECTED_SIZE}) exceeds the limit (${B2_QUOTA_BYTES})."
         QUOTA_EXCEEDED=1
         RCLONE_SUCCESS=0
+        STAGE_B2_HOMELAB="skipped (over quota)"
+        STAGE_B2_DEVICES="skipped (over quota)"
     else
         log "Projected size (${TOTAL_PROJECTED_SIZE}) is within quota."
     fi
@@ -551,20 +570,31 @@ fi
 
 if [ "$QUOTA_EXCEEDED" -eq 0 ] && [ "$GLOBAL_SUCCESS" -eq 1 ]; then
     if check_b2_repo_identity; then
+        STAGE_B2_HOMELAB=ok
         rclone sync "$REPO_CRITICAL" "${RCLONE_TARGET}/homelab" "${RCLONE_SAFETY[@]}" \
-            --max-delete-size "$(max_delete_bytes "$LOCAL_SIZE_HOMELAB")B" || RCLONE_SUCCESS=0
+            --max-delete-size "$(max_delete_bytes "$LOCAL_SIZE_HOMELAB")B" \
+            || { RCLONE_SUCCESS=0; STAGE_B2_HOMELAB=FAILED; }
+    elif [ "$REPO_MISMATCH" -eq 1 ]; then
+        RCLONE_SUCCESS=0
+        STAGE_B2_HOMELAB="REFUSED (B2 holds another repository)"
     else
         RCLONE_SUCCESS=0
+        STAGE_B2_HOMELAB="FAILED (B2 not reachable)"
     fi
-else
+elif [ "$QUOTA_EXCEEDED" -eq 0 ]; then
     warn "Skipping the homelab repo sync."
+    STAGE_B2_HOMELAB="skipped (local stage failed)"
 fi
 
 if [ "$QUOTA_EXCEEDED" -eq 0 ] && [ -d "$REPO_DEVICES_ROOT" ]; then
     log "Syncing external device repositories (cloud tier only)..."
+    STAGE_B2_DEVICES=ok
     rclone sync "$REPO_DEVICES_ROOT" "${RCLONE_TARGET}/devices" \
         --include "/*/cloud/**" "${RCLONE_SAFETY[@]}" \
-        --max-delete-size "$(max_delete_bytes "$LOCAL_SIZE_DEVICES_CLOUD")B" || RCLONE_SUCCESS=0
+        --max-delete-size "$(max_delete_bytes "$LOCAL_SIZE_DEVICES_CLOUD")B" \
+        || { RCLONE_SUCCESS=0; STAGE_B2_DEVICES=FAILED; }
+elif [ "$QUOTA_EXCEEDED" -eq 0 ]; then
+    STAGE_B2_DEVICES="none (no device repositories)"
 fi
 
 CLOUD_SYNC_DURATION=$(( $(date +%s) - CLOUD_SYNC_START ))
@@ -577,10 +607,12 @@ abort_if_interrupted
 log "Running retention policy..."
 PRUNE_START=$(date +%s)
 
+STAGE_PRUNE=ok
 restic forget --prune --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6 || {
     err "Prune failed."
     GLOBAL_SUCCESS=0
     PRUNE_SUCCESS=0
+    STAGE_PRUNE=FAILED
 }
 
 PRUNE_DURATION=$(( $(date +%s) - PRUNE_START ))

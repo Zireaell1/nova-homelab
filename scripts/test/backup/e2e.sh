@@ -57,6 +57,9 @@ metric() {
     awk -v m="$1" '$1 == m { print $2 }' "${2:-$WORK/metrics/homelab_backup.prom}"
 }
 
+# summary LOG TEXT: the run's last line (the stage summary) contains TEXT.
+summary() { grep -E 'Backup (routine completed|finished with errors)' "$WORK/$1" | tail -n 1 | grep -qF -- "$2"; }
+
 # Runs ansible-playbook from the work directory (no repo ansible.cfg: no vault, no inventory).
 playbook() {
     (cd "$WORK" && ANSIBLE_ROLES_PATH="$ROOT/ansible/roles" ANSIBLE_STDOUT_CALLBACK=default \
@@ -228,6 +231,8 @@ check "metric homelab_backup_success = 1" test "$(metric homelab_backup_success)
 check "metric homelab_backup_cloud_sync_success = 1" test "$(metric homelab_backup_cloud_sync_success)" = 1
 check "metric homelab_backup_services_down = 0" test "$(metric homelab_backup_services_down)" = 0
 check "one snapshot in the local repository" test "$(snapshots)" -eq 1
+check "the last line sums up every stage as ok" \
+    summary run1.log "snapshot ok · check ok · B2 homelab ok · B2 devices ok · prune ok"
 check "B2 holds the same repository (config byte-equal)" cmp -s "$WORK/repo/config" "$WORK/b2/homelab/config"
 check "B2 holds the cloud-tier device repo" test -f "$WORK/b2/devices/alice/cloud/pc/config"
 check "B2 does not hold the local-tier device repo" test ! -e "$WORK/b2/devices/alice/local"
@@ -311,6 +316,7 @@ backup run5.log
 check "backup exits non-zero" test "$RC" -ne 0
 check "metric homelab_backup_b2_repo_mismatch = 1" test "$(metric homelab_backup_b2_repo_mismatch)" = 1
 check "the other repository on B2 was not touched" diff -r -q "$WORK/b2-other.before" "$WORK/b2/homelab"
+check "the summary names the refused homelab sync" summary run5.log "B2 homelab REFUSED (B2 holds another repository)"
 rm -rf "$WORK/b2/homelab" "$WORK/b2-other.before"
 mv "$WORK/b2/homelab.real" "$WORK/b2/homelab"
 
@@ -323,6 +329,7 @@ check "backup exits non-zero" test "$RC" -ne 0
 check "metric homelab_backup_quota_exceeded = 1" test "$(metric homelab_backup_quota_exceeded)" = 1
 check "the local snapshot was still taken" grep -q "snapshot .* saved" "$WORK/run6.log"
 check "nothing was synced" bash -c "! grep -q 'Syncing external device' '$WORK/run6.log'"
+check "the summary names the quota" summary run6.log "B2 homelab skipped (over quota) · B2 devices skipped (over quota)"
 render
 
 # ------------------------------------------------------------------------------
@@ -336,6 +343,7 @@ else
     backup run7.log
     check "backup exits 0 (snapshot saved, file skipped)" test "$RC" -eq 0
     check "metric homelab_backup_incomplete = 1" test "$(metric homelab_backup_incomplete)" = 1
+    check "the summary says incomplete" summary run7.log "snapshot incomplete · check ok"
     rm -f "$D/vaultwarden/unreadable"
 fi
 
@@ -376,6 +384,7 @@ check "the kill landed during the snapshot" test -s "$WORK/kill.log"
 check "backup exits non-zero" test "$RC" -ne 0
 check "metric homelab_backup_success = 0" test "$(metric homelab_backup_success)" = 0
 check "no half snapshot was saved" test "$(latest)" = "$BEFORE"
+check "the summary shows where the run stopped" summary run10.log "snapshot FAILED · check not run · B2 homelab not run"
 check "both stopped services were started again" \
     bash -c "grep -q 'start homeassistant.service' '$WORK/systemctl.log' && grep -q 'start vaultwarden.service' '$WORK/systemctl.log'"
 check "metric homelab_backup_services_down = 0" test "$(metric homelab_backup_services_down)" = 0
@@ -400,6 +409,7 @@ check "the local snapshot was still taken" \
 check "metric homelab_backup_success = 1 (the local backup is fine)" test "$(metric homelab_backup_success)" = 1
 check "metric homelab_backup_cloud_sync_success = 0" test "$(metric homelab_backup_cloud_sync_success)" = 0
 check "the sync refused to run blind" grep -q "not syncing blind" "$WORK/run11.log"
+check "the summary names B2 as not reachable" summary run11.log "B2 homelab FAILED (B2 not reachable) · B2 devices FAILED"
 render
 fingerprint "$WORK/b2" > "$WORK/b2.after"
 check "nothing on B2 changed" cmp -s "$WORK/b2.before" "$WORK/b2.after"
@@ -418,6 +428,7 @@ check "backup exits non-zero" test "$RC" -ne 0
 check "metric homelab_backup_success = 0" test "$(metric homelab_backup_success)" = 0
 check "restic check caught it" grep -q "Repository check failed" "$WORK/run12.log"
 check "the damaged repository was not synced over B2" grep -q "Skipping the homelab repo sync" "$WORK/run12.log"
+check "the summary names the check and the skipped sync" summary run12.log "check FAILED · B2 homelab skipped (local stage failed)"
 check "B2 still holds the lost pack" test -f "$WORK/b2/homelab/$PACK_REL"
 fingerprint "$WORK/b2/homelab" > "$WORK/b2.after"
 check "nothing in B2's homelab copy changed" cmp -s "$WORK/b2.before" "$WORK/b2.after"
