@@ -8,6 +8,7 @@
     mode: "0755"
   loop:
     - "{{ user_bin_path }}"
+    - "{{ stacks_path }}/caddy"
     - "{{ stacks_path }}/caddy/caddy-build"
     - "{{ caddy_srv_path }}"
     - "{{ stacks_path }}/caddy/errors"
