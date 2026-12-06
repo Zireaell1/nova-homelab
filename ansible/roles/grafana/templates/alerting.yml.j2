@@ -1,3 +1,12 @@
+{#
+  Every rule has two steps:
+    A  the query: returns a series only while something is wrong (a comparison, absent(), ...).
+    B  the condition: is_number($A) is 1 for each series A returned, so the rule fires whatever A's value is.
+  Grafana reads a condition value of 0 as Normal, so A as the condition never fired on a failing value of 0
+  (`homelab_backup_cloud_sync_success == 0`, `up == 0`, a disk at 0 bytes free). Annotations still show $values.A.
+#}
+{% set fires_on_every_series = '{refId: B, datasourceUid: __expr__, relativeTimeRange: {from: 0, to: 0}, '
+    ~ 'model: {refId: B, type: math, expression: "is_number($A)", datasource: {type: __expr__, uid: __expr__}}}' %}
 apiVersion: 1
 
 groups:
@@ -8,7 +17,7 @@ groups:
       rules:
         - uid: modem_unreachable
           title: Modem Unreachable
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -24,6 +33,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 1m
@@ -39,7 +49,7 @@ groups:
 
         - uid: wan_down
           title: Internet Down, Modem Up
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -55,6 +65,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 2m
@@ -70,7 +81,7 @@ groups:
 
         - uid: host_oom_kill
           title: Kernel OOM Kill
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -86,6 +97,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -100,7 +112,7 @@ groups:
 
         - uid: textfile_collector_error
           title: Textfile Collector Broken
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -116,6 +128,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 10m
@@ -131,7 +144,7 @@ groups:
 
         - uid: selinux_not_enforcing
           title: SELinux Not Enforcing
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -147,6 +160,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -162,7 +176,7 @@ groups:
 
         - uid: podman_container_crashed
           title: Podman Container Crashed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -178,6 +192,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -192,7 +207,7 @@ groups:
 
         - uid: podman_container_unhealthy
           title: Podman Container Unhealthy
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -208,6 +223,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -223,7 +239,7 @@ groups:
 
         - uid: ups_on_battery
           title: UPS On Battery
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -239,6 +255,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 1m
@@ -254,7 +271,7 @@ groups:
 
         - uid: ups_battery_low
           title: UPS Battery Low
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -270,6 +287,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -284,7 +302,7 @@ groups:
 
         - uid: ups_runtime_low
           title: UPS Runtime Low
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -300,6 +318,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -314,7 +333,7 @@ groups:
 
         - uid: ups_battery_replace
           title: UPS Battery Needs Replacing
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -330,6 +349,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 1h
@@ -345,7 +365,7 @@ groups:
 
         - uid: ups_overload
           title: UPS Overloaded
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -361,6 +381,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -376,7 +397,7 @@ groups:
 
         - uid: ups_power_flapping
           title: Mains Power Flapping
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -392,6 +413,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -406,7 +428,7 @@ groups:
 
         - uid: ups_battery_not_recharging
           title: UPS Battery Not Recharging
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -422,6 +444,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 12h
@@ -437,7 +460,7 @@ groups:
 
         - uid: ups_mains_voltage_abnormal
           title: Mains Voltage Out of Range
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -453,6 +476,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -468,7 +492,7 @@ groups:
 
         - uid: ups_data_missing
           title: UPS Data Missing
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -484,6 +508,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -499,7 +524,7 @@ groups:
 
         - uid: ups_forced_shutdown
           title: UPS Forced Shutdown
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -515,6 +540,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -529,7 +555,7 @@ groups:
 
         - uid: scrape_target_down
           title: Scrape Target Down
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -545,6 +571,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 10m
@@ -560,7 +587,7 @@ groups:
 
         - uid: caddy_upstream_unhealthy
           title: Caddy Upstream Unhealthy
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -576,6 +603,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -591,7 +619,7 @@ groups:
 
         - uid: caddy_config_reload_failed
           title: Caddy Config Reload Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -607,6 +635,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -621,7 +650,7 @@ groups:
 
         - uid: frigate_camera_down
           title: Frigate Camera Down
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -637,6 +666,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -654,7 +684,7 @@ groups:
 
         - uid: camera_unreachable
           title: Camera Unreachable
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -670,6 +700,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -687,7 +718,7 @@ groups:
 
         - uid: camera_switch_unreachable
           title: Camera Switch Unreachable
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -703,6 +734,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -718,7 +750,7 @@ groups:
 
         - uid: eink_hardware_fallback
           title: E-Ink Display Hardware Unavailable
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -734,6 +766,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -754,7 +787,7 @@ groups:
       rules:
         - uid: wan_packet_loss
           title: Internet Packet Loss
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -770,6 +803,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 10m
@@ -785,7 +819,7 @@ groups:
 
         - uid: modem_metrics_failing
           title: Modem Metrics Failing
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -801,6 +835,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -816,7 +851,7 @@ groups:
 
         - uid: modem_login_rejected
           title: Modem Login Rejected
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -832,6 +867,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -847,7 +883,7 @@ groups:
 
         - uid: modem_metrics_stale
           title: Modem Collector Has Stopped
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -863,6 +899,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -878,7 +915,7 @@ groups:
 
         - uid: modem_session_flapping
           title: Mobile Data Session Keeps Restarting
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -894,6 +931,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 0m
@@ -910,7 +948,7 @@ groups:
 
         - uid: modem_signal_degraded
           title: Modem Signal Degraded
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -926,6 +964,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 30m
@@ -942,7 +981,7 @@ groups:
 
         - uid: modem_config_changed
           title: Modem Firmware Or Network Mode Changed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -958,6 +997,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 0m
@@ -974,7 +1014,7 @@ groups:
 
         - uid: systemd_user_unit_failed
           title: Systemd User Unit Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -986,6 +1026,7 @@ groups:
                 expr: 'sum by (host, failed_unit) (count_over_time({syslog_identifier="systemd", unit=~"user@[0-9]+\\.service"} |= ": Failed with result " | regexp "^(?P<failed_unit>\\S+): Failed with result" | failed_unit !~ "[0-9a-f]{64}-(startup-)?[0-9a-f]+\\.service" [15m])) > 0'
                 queryType: instant
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1000,7 +1041,7 @@ groups:
 
         - uid: paperless_scan_failed
           title: Scan Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1012,6 +1053,7 @@ groups:
                 expr: 'sum by (reason) (count_over_time({container="paperless-scanner"} |= "Scan failed: " | regexp "Scan failed: (?P<reason>.{1,160})" [10m])) > 0'
                 queryType: instant
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1026,7 +1068,7 @@ groups:
 
         - uid: paperless_consume_failed
           title: Paperless Import Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1038,6 +1080,7 @@ groups:
                 expr: 'sum by (reason) (count_over_time({container="paperless"} |= "[ERROR] [paperless.consumer]" | regexp "\\[paperless\\.consumer\\] (?:\\[[0-9a-f]{8}\\] )?(?P<reason>.{1,160})" [10m])) > 0'
                 queryType: instant
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1052,7 +1095,7 @@ groups:
 
         - uid: log_error_burst
           title: Log Error Burst
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1064,6 +1107,7 @@ groups:
                 expr: 'sum by (host, job, container, unit) (count_over_time({job=~"container|os"} | detected_level=~"(?i)(error|critical|fatal)" [30m])) > 30'
                 queryType: instant
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -1081,7 +1125,7 @@ groups:
 
         - uid: host_memory_low
           title: Host Memory Low
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1097,6 +1141,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -1112,7 +1157,7 @@ groups:
 
         - uid: container_memory_near_limit
           title: Container Near Memory Limit
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1128,6 +1173,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -1143,7 +1189,7 @@ groups:
 
         - uid: hardware_temperature_high
           title: Hardware Temperature High
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1159,6 +1205,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 10m
@@ -1174,7 +1221,7 @@ groups:
 
         - uid: disk_temperature_high
           title: Disk Temperature High
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1190,6 +1237,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -1205,7 +1253,7 @@ groups:
 
         - uid: network_link_flapping
           title: Network Link Flapping
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1221,6 +1269,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1235,7 +1284,7 @@ groups:
 
         - uid: conntrack_table_filling
           title: Conntrack Table Filling
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1251,6 +1300,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 10m
@@ -1266,7 +1316,7 @@ groups:
 
         - uid: frigate_skipping_frames
           title: Frigate Skipping Frames
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1282,6 +1332,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -1297,7 +1348,7 @@ groups:
 
         - uid: hardware_errors
           title: Hardware Errors (Machine Check)
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1313,6 +1364,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1328,7 +1380,7 @@ groups:
 
         - uid: frigate_detector_slow
           title: Frigate Detector Slow
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1344,6 +1396,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -1360,7 +1413,7 @@ groups:
 
         - uid: frigate_detector_missing
           title: Frigate Detector Missing
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1376,6 +1429,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -1392,7 +1446,7 @@ groups:
 
         - uid: systemd_unit_failed
           title: Systemd Unit Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1408,6 +1462,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -1423,7 +1478,7 @@ groups:
 
         - uid: host_rebooted
           title: Host Rebooted
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1439,6 +1494,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1453,7 +1509,7 @@ groups:
 
         - uid: smart_health_failed
           title: SMART Health Assessment Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1469,6 +1525,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1483,7 +1540,7 @@ groups:
 
         - uid: smart_sectors_degrading
           title: SMART Sectors Degrading
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1499,6 +1556,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1513,7 +1571,7 @@ groups:
 
         - uid: authelia_auth_failures
           title: Authelia Authentication Failures
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1529,6 +1587,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1543,7 +1602,7 @@ groups:
 
         - uid: tailscale_unhealthy
           title: Tailscale Reporting Unhealthy
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1559,6 +1618,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -1574,7 +1634,7 @@ groups:
 
         - uid: prometheus_rule_eval_failing
           title: Prometheus Rule Evaluation Failing
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1590,6 +1650,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1604,7 +1665,7 @@ groups:
 
         - uid: kernel_io_errors
           title: Kernel I/O Or Filesystem Errors
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1620,6 +1681,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1634,7 +1696,7 @@ groups:
 
         - uid: eink_display_stale
           title: E-Ink Display Loop Stalled
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1650,6 +1712,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 5m
@@ -1665,7 +1728,7 @@ groups:
 
         - uid: eink_metrics_absent
           title: E-Ink Metrics Absent
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1681,6 +1744,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 10m
@@ -1696,7 +1760,7 @@ groups:
 
         - uid: eink_tick_failures
           title: E-Ink Display Ticks Failing
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1712,6 +1776,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1726,7 +1791,7 @@ groups:
 
         - uid: eink_restart_loop
           title: E-Ink Display Restarting Repeatedly
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1742,6 +1807,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1761,7 +1827,7 @@ groups:
       rules:
         - uid: clock_unsynchronised
           title: Clock Not Synchronised
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1777,6 +1843,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 30m
@@ -1792,7 +1859,7 @@ groups:
 
         - uid: tailscale_route_not_approved
           title: Tailscale Route Not Approved
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1808,6 +1875,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -1823,7 +1891,7 @@ groups:
 
         - uid: loki_logs_dropped
           title: Logs Dropped Before Loki
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1839,6 +1907,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1853,7 +1922,7 @@ groups:
 
         - uid: prometheus_tsdb_problems
           title: Prometheus Storage Problems
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1869,6 +1938,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1883,7 +1953,7 @@ groups:
 
         - uid: backup_has_not_run
           title: Backup Has Not Run
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1899,6 +1969,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1913,7 +1984,7 @@ groups:
 
         - uid: backup_unit_killed
           title: Backup Run Killed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1929,6 +2000,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1943,7 +2015,7 @@ groups:
 
         - uid: backup_metrics_absent
           title: Backup Metrics Absent
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1959,6 +2031,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -1973,7 +2046,7 @@ groups:
 
         - uid: backup_services_not_restarted
           title: Backup Left Services Stopped
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -1989,6 +2062,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2003,7 +2077,7 @@ groups:
 
         - uid: backup_local_failed
           title: Local Backup Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2019,6 +2093,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2033,7 +2108,7 @@ groups:
 
         - uid: backup_incomplete
           title: Backup Snapshot Incomplete
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2049,6 +2124,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2063,7 +2139,7 @@ groups:
 
         - uid: backup_cloud_sync_failed
           title: Cloud Sync Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2079,6 +2155,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2093,7 +2170,7 @@ groups:
 
         - uid: backup_verify_failed
           title: Cloud Backup Verification Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2109,6 +2186,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2123,7 +2201,7 @@ groups:
 
         - uid: backup_b2_repo_mismatch
           title: B2 Holds a Different Repository
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2139,6 +2217,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2153,7 +2232,7 @@ groups:
 
         - uid: backup_b2_check_failed
           title: Weekly B2 Check Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2169,6 +2248,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2183,7 +2263,7 @@ groups:
 
         - uid: backup_b2_check_stale
           title: Weekly B2 Check Has Not Run
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2199,6 +2279,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2213,7 +2294,7 @@ groups:
 
         - uid: backup_canary_ageing
           title: Cloud Canary Ageing
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2229,6 +2310,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2243,7 +2325,7 @@ groups:
 
         - uid: backup_quota_exceeded
           title: Cloud Quota Exceeded
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2259,6 +2341,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2273,7 +2356,7 @@ groups:
 
         - uid: backup_cloud_quota_pressure
           title: Cloud Quota Pressure
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2289,6 +2372,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2303,7 +2387,7 @@ groups:
 
         - uid: backup_prune_failed
           title: Backup Prune Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2319,6 +2403,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2333,7 +2418,7 @@ groups:
 
         - uid: backup_devices_unknown_tier
           title: Device Repo In Unknown Tier
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2349,6 +2434,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2363,7 +2449,7 @@ groups:
 
         - uid: backup_duration_near_timeout
           title: Backup Approaching Its Timeout
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2379,6 +2465,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2393,7 +2480,7 @@ groups:
 
         - uid: filesystem_will_fill
           title: Filesystem Will Fill
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2409,6 +2496,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 30m
@@ -2424,7 +2512,7 @@ groups:
 
         - uid: filesystem_critical
           title: Filesystem Almost Full
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2440,6 +2528,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 10m
@@ -2455,7 +2544,7 @@ groups:
 
         - uid: device_backup_stale
           title: Device Backup Stale
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2471,6 +2560,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2485,7 +2575,7 @@ groups:
 
         - uid: device_backup_collector_failed
           title: Device Backup Collector Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2501,6 +2591,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2515,7 +2606,7 @@ groups:
 
         - uid: alloy_not_reporting
           title: Alloy Not Reporting
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2531,6 +2622,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2545,7 +2637,7 @@ groups:
 
         - uid: alloy_not_reporting_orion
           title: Alloy Not Reporting (Orion)
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2561,6 +2653,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 10m
@@ -2576,7 +2669,7 @@ groups:
 
         - uid: selinux_denials
           title: SELinux Denials
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2592,6 +2685,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2606,7 +2700,7 @@ groups:
 
         - uid: zigbee2mqtt_errors
           title: Zigbee2MQTT Adapter Errors
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2622,6 +2716,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2636,7 +2731,7 @@ groups:
 
         - uid: eink_fetch_errors
           title: E-Ink Prometheus Queries Failing
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2652,6 +2747,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2666,7 +2762,7 @@ groups:
 
         - uid: eink_metrics_missing
           title: E-Ink Display Missing Metrics
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2682,6 +2778,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 30m
@@ -2697,7 +2794,7 @@ groups:
 
         - uid: eink_wear_not_persisted
           title: E-Ink Wear Counters Not Persisted
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2713,6 +2810,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -2728,7 +2826,7 @@ groups:
 
         - uid: eink_refresh_budget
           title: E-Ink Refresh Rate Above Budget
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2744,6 +2842,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 1h
@@ -2759,7 +2858,7 @@ groups:
 
         - uid: updates_reboot_required
           title: Reboot Required
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2775,6 +2874,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 336h
@@ -2793,7 +2893,7 @@ groups:
 
         - uid: updates_config_leftovers
           title: Config Files Left Over After An Upgrade
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2809,6 +2909,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 24h
@@ -2827,7 +2928,7 @@ groups:
 
         - uid: updates_collector_stale
           title: Update Collector Has Stopped Running
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2843,6 +2944,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2857,7 +2959,7 @@ groups:
 
         - uid: updates_cache_stale
           title: Package Metadata Is Stale
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2873,6 +2975,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2887,7 +2990,7 @@ groups:
 
         - uid: updates_collector_failed
           title: Update Collector Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2903,6 +3006,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2917,7 +3021,7 @@ groups:
 
         - uid: boot_collector_failed
           title: Boot Collector Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2933,6 +3037,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -2947,7 +3052,7 @@ groups:
 
         - uid: intel_gpu_collector_failed
           title: GPU Metrics Collector Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2963,6 +3068,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 10m
@@ -2978,7 +3084,7 @@ groups:
 
         - uid: frigate_gpu_decode_missing
           title: Frigate Is Not Decoding on the GPU
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -2996,6 +3102,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -3011,7 +3118,7 @@ groups:
 
         - uid: gpu_video_engine_saturated
           title: GPU Video Engine Saturated
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3027,6 +3134,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 15m
@@ -3042,7 +3150,7 @@ groups:
 
         - uid: intel_gpu_collector_stale
           title: GPU Metrics Collector Has Stopped
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3058,6 +3166,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -3072,7 +3181,7 @@ groups:
 
         - uid: smart_metrics_stale
           title: SMART Metrics Have Stopped
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3088,6 +3197,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -3102,7 +3212,7 @@ groups:
 
         - uid: intel_npu_collector_stale
           title: NPU Metrics Collector Has Stopped
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3118,6 +3228,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -3132,7 +3243,7 @@ groups:
 
         - uid: intel_npu_collector_failing
           title: NPU Counters Unreadable
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3148,6 +3259,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 30m
@@ -3163,7 +3275,7 @@ groups:
 
         - uid: smart_critical_warning
           title: SMART Critical Warning
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3179,6 +3291,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -3193,7 +3306,7 @@ groups:
 
         - uid: smart_lifetime_low
           title: SMART Lifetime Remaining Low
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3209,6 +3322,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -3223,7 +3337,7 @@ groups:
 
         - uid: ha_battery_low
           title: Device Battery Low
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3239,6 +3353,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 1h
@@ -3254,7 +3369,7 @@ groups:
 
         - uid: ha_battery_draining
           title: Device Battery Draining Fast
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3270,6 +3385,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 6h
@@ -3285,7 +3401,7 @@ groups:
 
         - uid: ha_device_unavailable
           title: Home Device Unavailable
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3301,6 +3417,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           for: 30m
@@ -3316,7 +3433,7 @@ groups:
 
         - uid: smart_spare_below_threshold
           title: SMART Spare Below Threshold
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3332,6 +3449,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -3346,7 +3464,7 @@ groups:
 
         - uid: git_mirror_stale
           title: Git Mirror Stale
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3362,6 +3480,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -3376,7 +3495,7 @@ groups:
 
         - uid: cert_expiring
           title: TLS Certificate Expiring
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3392,6 +3511,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
@@ -3406,7 +3526,7 @@ groups:
 
         - uid: cert_collector_failed
           title: TLS Certificate Collector Failed
-          condition: A
+          condition: B
           data:
             - refId: A
               relativeTimeRange:
@@ -3422,6 +3542,7 @@ groups:
                 maxDataPoints: 43200
                 range: false
                 refId: A
+            - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
           isPaused: false
