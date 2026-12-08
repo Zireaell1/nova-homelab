@@ -1,5 +1,7 @@
 # Backups & Restore
 
+[← Monitoring](10-monitoring.md) · [Contents](../README.md#docs)
+
 > **A note first:** the backup scripts were written with Claude's help, but they have been tested many times, and they have been running in my setup for months now without letting me down.
 
 Backups are probably the most important part of this whole setup, so I spent a lot of time and care making sure they work properly. How do they work? Every night, the backup goes through several stages:
@@ -94,3 +96,7 @@ Here's an example from my setup. During a large Immich import, the backup had mu
 * **The two B2 keys** - the backup key (without permission to delete for good) goes into the Ansible vault; the read-only restore key is kept somewhere safe *outside* the server, so it survives losing the server.
 * **A new device's backup** - its user (in Authelia) is in the vault, but the device's first repository setup and its backup schedule are done on the device itself.
 * **The restore drill** - restoring something now and then, just to be sure it really works.
+
+---
+
+[← Monitoring](10-monitoring.md) · [Contents](../README.md#docs)

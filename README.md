@@ -25,66 +25,17 @@ Keep reading below if you want to know more about the hardware, the services I'm
 
 ## Deployed Services
 
-Here is a complete list of the services currently managed by Ansible (primarily deployed as rootless Podman Quadlets, alongside a few native system agents).
+Everything is deployed by Ansible: the services as rootless Podman Quadlets, plus a few agents running natively on the host (Tailscale, Alloy, NUT). The full map, with logins and what gets backed up, is in [Services Overview](docs/05-services-intro.md#the-map).
 
-### Dashboard
-| Service | Description |
-| :--- | :--- |
-| **[Homepage](https://gethomepage.dev/)** | The visual command center mapping out all exposed services. |
-
-### Security
-| Service | Description |
-| :--- | :--- |
-| **[Caddy](https://caddyserver.com/)** | Reverse proxy handling routing and automatic SSL via Cloudflare. |
-| **[Pi-hole](https://pi-hole.net/)** | Network-wide ad-blocking and local DNS resolution. |
-| **[Authelia](https://www.authelia.com/)** | 2FA gatekeeper for exposed services. |
-| **[Tailscale](https://tailscale.com/)** | Mesh VPN installed natively on the host for secure remote access without port forwarding. |
-
-### Smart Home & CCTV
-| Service | Description |
-| :--- | :--- |
-| **[Home Assistant](https://www.home-assistant.io/)** | The core automation hub (running as a native container without Supervisor). |
-| **[Frigate](https://frigate.video/)** | AI-powered NVR using a built-in NPU. |
-| **[Zigbee2MQTT](https://www.zigbee2mqtt.io/)** | Translates physical Zigbee network traffic into MQTT. |
-| **[Mosquitto](https://mosquitto.org/)** | Local MQTT broker. |
-
-### Photos
-| Service | Description |
-| :--- | :--- |
-| **[Immich](https://immich.app/)** | Self-hosted photo and video library; machine learning on the iGPU via OpenVINO, Quick Sync transcoding. |
-
-### Documents
-| Service | Description |
-| :--- | :--- |
-| **[Paperless-ngx](https://docs.paperless-ngx.com/)** | Document archive with OCR (Polish + English) and Authelia login; a small eSCL bridge scans whatever lands in the printer's document feeder straight into it. |
-
-### Observability
-| Service | Description |
-| :--- | :--- |
-| **[Grafana](https://grafana.com/)** | Main visualization UI for all server metrics and logs. |
-| **[Prometheus](https://prometheus.io/)** | Time-series database scraping and storing hardware/container metrics. |
-| **[Loki](https://grafana.com/oss/loki/)** | Log aggregation system for storing system and container logs. |
-| **[Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/)** | Native host agent routing metrics and systemd journals into the stack. |
-
-### Backups
-| Service | Description |
-| :--- | :--- |
-| **[Restic REST Server](https://github.com/restic/rest-server/)** | Podman container acting as a fast, secure backup target for my other devices. |
-| **Custom Cloud Backups** | Custom Ansible role: a nightly restic snapshot into a local repository (databases and apps stopped for a consistent copy), an offsite copy on Backblaze B2, a weekly read-back check from B2, `homelab-restore` for restores, and a CI job that runs a real backup and restore. |
-
-### Utilities & Hardware
-| Service | Description |
-| :--- | :--- |
-| **[Vaultwarden](https://github.com/dani-garcia/vaultwarden/)** | Self-hosted password manager (lightweight Bitwarden alternative). |
-| **[NUT](https://networkupstools.org/)** | Network UPS Tools daemon running natively on the host to monitor the physical battery backup. |
-| **[NUT Exporter](https://github.com/DRuggeri/nut_exporter)** | Exposes every NUT variable of the UPS to Prometheus; the UPS dashboard and alerts live in Grafana. |
-| **[OpenRGB](https://openrgb.org/)** | Hardware lighting control, built locally via a custom Podman `Containerfile`. |
-
-### Orion (Raspberry Pi)
-| Service | Description |
-| :--- | :--- |
-| **[nova-eink-display](https://github.com/Zireaell1/nova-eink-display)** | E-ink dashboard showing the server's state, running as a rootless systemd user service. |
-| **[Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/)** | Same host agent as on Nova, pushing Orion's metrics and journal to Prometheus and Loki. |
+* **[Dashboard](docs/05-services-intro.md):** [Homepage](https://gethomepage.dev/)
+* **[Security](docs/06-security-services.md):** [Caddy](https://caddyserver.com/) (reverse proxy, certificates via Cloudflare DNS) · [Pi-hole](https://pi-hole.net/) · [Authelia](https://www.authelia.com/) · [Vaultwarden](https://github.com/dani-garcia/vaultwarden/)
+* **[Smart home & CCTV](docs/07-smart-home-cctv-services.md):** [Home Assistant](https://www.home-assistant.io/) · [Frigate](https://frigate.video/) · [Zigbee2MQTT](https://www.zigbee2mqtt.io/) · [Mosquitto](https://mosquitto.org/)
+* **[Photos & documents](docs/08-photos-and-documents.md):** [Immich](https://immich.app/) · [Paperless-ngx](https://docs.paperless-ngx.com/) (with a small bridge that scans straight from the printer's feeder)
+* **[Remote access](docs/09-networking-and-remote-access.md):** [Tailscale](https://tailscale.com/)
+* **[Monitoring](docs/10-monitoring.md):** [Grafana](https://grafana.com/) · [Prometheus](https://prometheus.io/) · [Loki](https://grafana.com/oss/loki/) · [Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/) · [NUT](https://networkupstools.org/) with [NUT Exporter](https://github.com/DRuggeri/nut_exporter)
+* **[Backups](docs/11-backups-and-restore.md):** restic every night into a local repository and Backblaze B2, [rest-server](https://github.com/restic/rest-server/) for the other devices, `homelab-restore`, tested in CI
+* **[Hardware](docs/01-hardware-and-rack.md):** [OpenRGB](https://openrgb.org/) for the case LEDs, built locally
+* **Orion (Raspberry Pi):** [nova-eink-display](https://github.com/Zireaell1/nova-eink-display) (the e-ink screen) · Grafana Alloy
 
 ## Quick Start
 > [!WARNING]
@@ -107,9 +58,9 @@ Before running anything, you need to configure your environment.
 * **Inventory:** Copy `examples/inventory.ini.example` to `ansible/inventory.ini` and update it with your servers' actual IP addresses and SSH usernames. The host names must be `nova` and `orion` - the playbooks target them by name.
 * **Variables:** Review the files in `group_vars/all/` (`vars.yml`, `paths.yml`, `podman.yml`, `endpoints.yml`, `backup.yml`) and the per-machine facts in `host_vars/`, and change any personal variables.
 * **Secrets:** Copy `examples/vault.yml.example` to `ansible/group_vars/all/vault.yml`. Fill in your specific passwords and API keys, then encrypt the file using:
-```bash
+  ```bash
   uv run ansible-vault encrypt group_vars/all/vault.yml
-```
+  ```
 * **Vault password:** on macOS, store it once in the login Keychain: `security add-generic-password -a "$USER" -s nova-ansible-vault -w` (it prompts). `ansible.cfg` runs `ansible/vault-pass.sh`, which reads it from there. Elsewhere, write it into `ansible/.vault_pass` (gitignored); the script falls back to that file.
 
 **3. The Playbooks:**

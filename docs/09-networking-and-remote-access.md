@@ -1,5 +1,7 @@
 # Networking & Remote Access
 
+[← Photos & Documents](08-photos-and-documents.md) · [Contents](../README.md#docs) · [Monitoring →](10-monitoring.md)
+
 The networking here is pretty simple and standard; probably a lot of setups use something similar.
 
 ## Two networks
@@ -56,3 +58,7 @@ So Wi-Fi stays for now. The clean fix later is a cable on the house side: a free
 ## Not automated
 
 The router and the Tailscale admin console (the policy, the DNS setting, approving the route) need manual setup. Ansible doesn't touch them.
+
+---
+
+[← Photos & Documents](08-photos-and-documents.md) · [Contents](../README.md#docs) · [Monitoring →](10-monitoring.md)

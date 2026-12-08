@@ -1,5 +1,7 @@
 # OS & Installation
 
+[← The Hardware & 3D Printing](01-hardware-and-rack.md) · [Contents](../README.md#docs) · [Ansible →](03-ansible.md)
+
 Before we get to the fun stuff (like the services), we need to set up the OS.
 
 If you browse homelab forums, you will mostly read about virtualizing with Proxmox, or sticking to the tried-and-true Debian with Docker. Because I like to experiment and wanted a more cutting-edge OS, I chose... **Fedora!** (The headless Server Edition, of course). To be honest, it has been running beautifully from day one. I even managed a major version upgrade from Fedora 43 to 44 without a single hiccup. (Cleaning out the packages I don't use afterwards was a different story; more on that in a later chapter.)
@@ -86,3 +88,7 @@ ssh server_username@server_ip
 ```
 
 If you instantly drop into the Fedora terminal without it asking for a password, you are golden!
+
+---
+
+[← The Hardware & 3D Printing](01-hardware-and-rack.md) · [Contents](../README.md#docs) · [Ansible →](03-ansible.md)

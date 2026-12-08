@@ -1,5 +1,7 @@
 # The Hardware & 3D Printing
 
+[Contents](../README.md#docs) · [OS & Installation →](02-os-and-installation.md)
+
 Every homelab goes through a few iterations before you finally build something that *just works*. The setup described below is definitely not my first attempt.
 
 My previous versions used off-the-shelf, store-bought cases, which honestly didn't give me the flexibility I needed for custom hardware. To solve that, I decided to just buy a 3D printer and make exactly what I wanted.
@@ -156,3 +158,7 @@ There are a few other miscellaneous components I needed to actually wire everyth
 * SATA cables
 * Fan extension cables
 * USB cables
+
+---
+
+[Contents](../README.md#docs) · [OS & Installation →](02-os-and-installation.md)

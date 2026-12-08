@@ -1,5 +1,7 @@
 # Monitoring
 
+[← Networking & Remote Access](09-networking-and-remote-access.md) · [Contents](../README.md#docs) · [Backups & Restore →](11-backups-and-restore.md)
+
 The monitoring setup is actually a big one. It's built mainly on four services:
 
 * **Alloy** - the data collector. It runs directly on the host (on both Nova and Orion).
@@ -74,3 +76,7 @@ One more note about Grafana itself: remember that everything there is configured
 ## Not automated
 
 If you want Discord notifications, create a webhook in the Discord channel's settings (Integrations → Webhooks) and copy its URL into the Ansible vault.
+
+---
+
+[← Networking & Remote Access](09-networking-and-remote-access.md) · [Contents](../README.md#docs) · [Backups & Restore →](11-backups-and-restore.md)

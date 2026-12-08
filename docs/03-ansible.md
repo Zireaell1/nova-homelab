@@ -1,5 +1,7 @@
 # Ansible
 
+[← OS & Installation](02-os-and-installation.md) · [Contents](../README.md#docs) · [Podman →](04-podman.md)
+
 The core of this entire repository is the Ansible automation. Since we already set up our SSH keys in the previous chapter, running Ansible against the server should be a breeze.
 
 Before we run anything, let's look at what is actually in here. The whole repo is built around **Ansible Roles**. They are written for *this exact homelab*, so don't expect to drop one into another repo unchanged: they share a few registries (paths, networks, service names). What they are is independent: each role declares what it needs and works on its own, so `t=grafana` deploys Grafana without running anything else first.
@@ -125,3 +127,7 @@ make nova_services t=grafana c=1
 ```
 
 This performs a dry run, giving you a report of what would have changed.
+
+---
+
+[← OS & Installation](02-os-and-installation.md) · [Contents](../README.md#docs) · [Podman →](04-podman.md)

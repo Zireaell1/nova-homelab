@@ -1,5 +1,7 @@
 # Security Services
 
+[← Services Overview](05-services-intro.md) · [Contents](../README.md#docs) · [Smart Home & CCTV Services →](07-smart-home-cctv-services.md)
+
 Let's start our services breakdown with the security stack. This includes Caddy, Pi-hole, Authelia and Vaultwarden.
 
 ## Caddy
@@ -78,3 +80,7 @@ A few things Ansible doesn't set up for this part:
 * **Pi-hole:** the block lists live in Pi-hole's UI (that's why they are listed above). The local names and all the other settings come from Ansible.
 * **Authelia:** the users come from the vault, so that part is automated, but every user sets up their own two-factor app on the first login.
 * **Vaultwarden:** the accounts (and an organisation, if you share passwords) are created through its `/admin` page, and everything inside the vaults lives in its database.
+
+---
+
+[← Services Overview](05-services-intro.md) · [Contents](../README.md#docs) · [Smart Home & CCTV Services →](07-smart-home-cctv-services.md)

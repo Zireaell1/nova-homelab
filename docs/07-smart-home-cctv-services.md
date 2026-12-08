@@ -1,5 +1,7 @@
 # Smart Home & CCTV Services
 
+[← Security Services](06-security-services.md) · [Contents](../README.md#docs) · [Photos & Documents →](08-photos-and-documents.md)
+
 This next chapter is all about the smart home and the CCTV system. Because these systems rely so heavily on talking to each other locally, let's start with the glue that holds them together.
 
 ## Mosquitto
@@ -60,3 +62,5 @@ It should take about a minute to complete. Once done, you have a solid coordinat
 * **Home Assistant:** almost everything lives in Home Assistant itself: integrations, automations, dashboards, and even the reverse-proxy settings (trusted proxies, IP ban). A rebuild from Ansible alone gives you an empty Home Assistant; the backup brings it all back.
 * **Zigbee2MQTT:** pairing the devices. Their list is kept in its data folder, which is backed up.
 * **Frigate:** its config is fully templated by Ansible, but the cameras' own settings (their users, streams and other settings) are set in each camera's web page.
+
+[← Security Services](06-security-services.md) · [Contents](../README.md#docs) · [Photos & Documents →](08-photos-and-documents.md)

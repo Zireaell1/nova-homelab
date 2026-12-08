@@ -1,5 +1,7 @@
 # Photos & Documents
 
+[← Smart Home & CCTV Services](07-smart-home-cctv-services.md) · [Contents](../README.md#docs) · [Networking & Remote Access →](09-networking-and-remote-access.md)
+
 In this chapter, we will take a closer look at Immich and Paperless.
 
 ## Immich
@@ -76,3 +78,7 @@ The backup is simple: Paperless and its Postgres are stopped, their folders are 
 ### Not automated
 
 Everything you build up inside Paperless (tags, correspondents, document types, saved views) lives in its database, not in Ansible. It's backed up with everything else, but a fresh install starts empty.
+
+---
+
+[← Smart Home & CCTV Services](07-smart-home-cctv-services.md) · [Contents](../README.md#docs) · [Networking & Remote Access →](09-networking-and-remote-access.md)

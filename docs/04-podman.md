@@ -1,5 +1,7 @@
 # Podman
 
+[← Ansible](03-ansible.md) · [Contents](../README.md#docs) · [Services Overview →](05-services-intro.md)
+
 Before diving into the specific services, we need to talk about the engine that runs them. If you look through the repository, you won't find a single `docker-compose.yml` file. As mentioned in previous chapters, we don't use Docker. We use **Podman** - specifically, we run every container using **Podman Quadlets** natively integrated with `systemd`.
 
 So why choose Podman over Docker? Let's be honest: Docker is definitely the easier setup. Almost every self-hosted service provides a handy `docker-compose` file in their documentation. It's basically copy, paste, run a single command, and it just works. Previous iterations of this server ran on Docker, and it was totally fine. However, I kept seeing Podman highly recommended online, and since I was building this new version on Fedora, I decided it was the perfect time to experiment.
@@ -41,3 +43,7 @@ When you run the Ansible playbook, it isn't magically executing `podman run` com
 **SELinux note:** the server runs SELinux in enforcing mode, so directories mounted into a container carry the `:Z` flag (`Volume=/path:/path:Z`, or the shared `:z` variant), which relabels them for container use. Without it, the container is denied access even though the file permissions look correct. The one exception is Frigate's recordings disk: relabelling terabytes of footage on every start would take forever, so it has no flag and the **podman_system** role labels it once with a permanent SELinux rule instead.
 
 This means containers act exactly like native OS services. They auto-start on boot, perfectly respect dependency startup orders, and pump all of their logs directly into standard Linux `journalctl`.
+
+---
+
+[← Ansible](03-ansible.md) · [Contents](../README.md#docs) · [Services Overview →](05-services-intro.md)
