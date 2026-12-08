@@ -1,0 +1,76 @@
+# Monitoring
+
+The monitoring setup is actually a big one. It's built mainly on four services:
+
+* **Alloy** - the data collector. It runs directly on the host (on both Nova and Orion).
+* **Prometheus** - the metrics database. It gets its data in two ways: it scrapes some services directly (the containers it shares a network with, like Caddy, Authelia, Frigate or Immich), and Alloy pushes the rest to it (mostly the host itself and the services running on it, plus everything from Orion).
+* **Loki** - like Prometheus, but for logs. Alloy reads the systemd journal and sends it to Loki.
+* **Grafana** - queries all that stored data and shows it: dashboards, graphs, and the alerts.
+
+(TODO: mermaidjs)
+
+Grafana also has a lot of alerts configured. It can alert about problems with containers, services, hardware and much more. Everything in Grafana is provisioned from the repo and set up by Ansible: the dashboards, the alert rules and the notification channel. Nothing is clicked together by hand.
+
+There are also some custom collector scripts. They read the data and save it to `.prom` files, and Alloy is configured to read those files and push them to Prometheus.
+
+## What is collected?
+
+* **The host itself** - CPU, RAM, disks, uptime and a lot more. The node exporter alone has countless metrics.
+* **Containers** - resource and network usage of every container, their versions, images…
+* **The UPS** - there is one more helper container for this: the NUT exporter. It's connected to the host bus interface, so it can reach NUT on the host and nothing else. It reports the battery level, the load, the remaining runtime and so on.
+* **Disks** - SMART data, read by a custom script based on the Prometheus community's scripts.
+* **GPU and NPU** - their usage, through custom scripts.
+* **The modem and LTE** - in my case the modem exposes a lot of data, and with a custom script I managed to collect it: signal, bandwidth, bands and so on.
+* **Tailscale** - its client metrics, read from Tailscale's local address.
+* **WAN probes** - a blackbox prober pings the router, the modem and two public DNS servers, and also runs an HTTP check and a DNS lookup. Separate pings watch the camera switch and the cameras. That way, when something breaks, you can see where the connection stops.
+* **Smaller collectors** - pending updates, boot and shutdown, certificate expiry, backups, device backups and git mirrors.
+* **Logs as numbers** - some log lines are also counted as metrics, for example SELinux denials or Zigbee adapter errors, so they can trigger alerts like everything else.
+
+## Notifications
+
+For now, notifications go to a single channel: Discord. Each notification tries to describe what the problem is and how to troubleshoot it.
+
+## Dashboards
+
+* [Node Exporter Full](https://grafana.com/grafana/dashboards/1860) - the well-known community dashboard for the host.
+
+And my custom ones:
+
+* Host status
+* Podman containers
+* Backups
+* SMART drives
+* UPS
+* Caddy
+* Authelia
+* Frigate
+* Tailscale
+* E-ink display
+* Home climate and power usage
+
+## Isn't that too much data?
+
+You might wonder whether this is just too much monitoring. My approach is that it's still worth it, as long as it's well automated and alerts at the right time. It costs basically nothing in performance, but when an issue happens, it adds a lot of value: with more data collected, it's much easier to trace back what happened and try to find the cause. Most of the alerts I get are one-off problems that need a fix. Some are quite random and not related to the server's config at all.
+
+For example, at some point the backup's sync to B2 failed. rclone threw an error that it couldn't authenticate, because it couldn't find the host:
+
+```text
+Failed to create file system for "<bucket>": failed to authorize account: failed to authenticate:
+Get "https://api.backblazeb2.com/b2api/v4/b2_authorize_account": dial tcp: lookup api.backblazeb2.com: no such host
+```
+
+A few minutes later I got a notification that the backup's unit had failed. Then I could look into the collected logs, and around the same time there were more signs of DNS trouble, for example from Podman's own DNS for the containers:
+
+```text
+aardvark-dns[…]: … dns request got empty response
+```
+
+So if the logs suggest DNS issues, let's check the DNS metrics: and indeed, the DNS probe had failed a few times that night too. So it's fair to suspect some kind of network issue with DNS, but outside the server. Sure, it's not confirmed. This kind of issue is difficult to confirm after it has happened, but it's still better to know more, right? (The next night the backup ran normally, and its last log line now names the step that failed, so next time it's even quicker to see.)
+
+## Editing in Grafana
+
+One more note about Grafana itself: remember that everything there is configured through provisioning. That means if you edit an existing dashboard or alert in Grafana, it can't be saved there. It has to be exported, pasted into the repo properly, and then deployed with Ansible.
+
+## Not automated
+
+If you want Discord notifications, create a webhook in the Discord channel's settings (Integrations → Webhooks) and copy its URL into the Ansible vault.
