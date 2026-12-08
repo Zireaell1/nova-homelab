@@ -2,7 +2,7 @@
 
 The core of this entire repository is the Ansible automation. Since we already set up our SSH keys in the previous chapter, running Ansible against the server should be a breeze.
 
-Before we run anything, let's look at what is actually in here. The whole repo is built around **Ansible Roles**. In a perfect, enterprise-grade world, these roles should be completely independent from each other. However, because these were built specifically for *this exact homelab*, I didn't pay too much attention to making them perfectly modular. Sorry about that!
+Before we run anything, let's look at what is actually in here. The whole repo is built around **Ansible Roles**. They are written for *this exact homelab*, so don't expect to drop one into another repo unchanged: they share a few registries (paths, networks, service names). What they are is independent: each role declares what it needs and works on its own, so `t=grafana` deploys Grafana without running anything else first.
 
 ### The Directory Structure
 If you look inside the `ansible/` directory, here is how everything is organized:
@@ -52,9 +52,12 @@ Here are the core files inside the `playbooks/` directory:
 * `orion_system.yml` - Needs root (`-K`)
 * `orion_services.yml` - Rootless
 
-There are also two additional playbooks used for the maintenance of the main Nova server:
+There are also a few playbooks for maintenance:
 * `nova_update_check.yml` - Lists the available DNF updates without installing anything. Needs root (`-K`)
-* `nova_update.yml` - Installs all updates and reports whether a reboot is needed. Needs root (`-K`)
+* `nova_update.yml` / `orion_update.yml` - Install all updates and report whether a reboot is needed. Need root (`-K`)
+* `backup_nova.yml` - Runs the nightly backup right now and waits for it (`make backup_nova`).
+* `restore_nova.yml` - Restores from the backup into a new folder on the backup disk, never over live data (`make restore_nova`).
+* `versions.yml` - Prints the installed versions of the important packages and what changed since the last run (`make versions`).
 
 ## Setting up Ansible Vault (Secrets)
 

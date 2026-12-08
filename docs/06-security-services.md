@@ -1,18 +1,18 @@
 # Security Services
 
-Let's start our services breakdown with the security stack. This includes Caddy, Pi-hole, and Authelia.
+Let's start our services breakdown with the security stack. This includes Caddy, Pi-hole, Authelia and Vaultwarden.
 
 ## Caddy
 
 Caddy is the web server that acts as the reverse proxy - and essentially the front door - to all of our services.
 
-The main advantage of using Caddy is how easily it allows us to build a system where services run in their own isolated Podman networks. We don't expose direct ports to the host machine. Instead, if you enter the domain name for Home Assistant into your browser, Caddy recognizes it, knows it lives on port `8123` in the internal Podman network, and securely proxies the connection.
+The main advantage of using Caddy is how easily it allows us to build a system where services run in their own isolated Podman networks. Almost nothing publishes a port on the host: only Caddy itself (80/443), Pi-hole (53, for DNS) and Frigate (8555, for live video). Instead, if you enter the domain name for Home Assistant into your browser, Caddy recognizes it, knows it lives on port `8123` in the internal Podman network, and securely proxies the connection.
 
 Beyond just routing traffic, Caddy handles a few other critical jobs:
 * **Authentication:** It passes incoming requests through Authelia to check if the user is allowed in.
 * **Header Injection:** It can inject specific headers before passing the traffic to the backend service.
 * **Automatic SSL:** It manages certificates automatically via the Cloudflare API. This ensures they are always renewed and valid, giving us fully working HTTPS encryption locally.
-* **DNS Dependency:** Because Caddy relies on domain names rather than IP addresses to route traffic, it works hand-in-hand with Pi-hole (Pi-hole needs to define the local DNS entries first to make everything connect).
+* **DNS Dependency:** Because Caddy relies on domain names rather than IP addresses to route traffic, it works hand-in-hand with Pi-hole (Pi-hole answers every service's name with the server's address).
 
 ---
 
@@ -24,7 +24,7 @@ Pi-hole is our local DNS server (and currently acts as a DNS proxy). It intercep
 
 This allows us to block a massive amount of ads, tracking scripts, and even malware at the network level. Of course, it is not perfect protection, but we treat security as a layered approach, and Pi-hole adds a tremendous amount of value to that stack. It is also just really nice to have a dashboard showing exactly what is happening on the network! :)
 
-Pi-hole is also where we manage our Local DNS records, allowing us to easily define new subdomains for our services.
+Pi-hole also holds our local DNS records: every service's subdomain pointing at the server. I don't type those in by hand anymore: Ansible generates them from the list of services (`group_vars/all/endpoints.yml`), so a new service gets its name automatically, and the Pi-hole UI shows those settings as read-only.
 
 Currently, the blocklists are not managed via Ansible, so for future reference, these are the exact lists I use:
 * `https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts`
@@ -35,7 +35,7 @@ Currently, the blocklists are not managed via Ansible, so for future reference, 
 * `https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/spam-tlds-adblock.txt`
 * `https://raw.githubusercontent.com/hagezi/nrd/main/adblock/dga7.txt`
 
-At the time of writing this document, that equals about **2.3 million blocked domains**. It's a lot, but the server handles it without breaking a sweat.
+At the time of writing this document, that equals **over two million blocked domains**. It's a lot, but the server handles it without breaking a sweat.
 
 ---
 
@@ -45,9 +45,36 @@ At the time of writing this document, that equals about **2.3 million blocked do
 
 Authelia is our main authentication service. There are a few exceptions - like Home Assistant or Vaultwarden - where Authelia has a `bypass` rule instead of a login, simply because intercepting their traffic breaks their native mobile apps. The bypass only applies from the local network and Tailscale, and Vaultwarden's `/admin` page still requires two-factor login.
 
-For the services that *are* behind Authelia, there are two ways authentication gets handled:
+For the services that *are* behind Authelia, there are three ways authentication gets handled:
 
 1. **Forward Auth (Header Injection):** This is the ideal scenario. When you log into Authelia, it verifies your permissions and adds specific headers (your username, email, etc.) to your traffic. If the backend service supports Forward Auth, it reads those headers, trusts them, and automatically logs you in, completely bypassing its own login screen.
-2. **The "Double Login":** Not every service supports Forward Auth. In these cases, Authelia still acts as a gatekeeper in the front, but once it lets you through, the service itself ignores the Authelia headers and asks you to log in *again* to its own system. This adds two manual layers of auth. There isn't much we can do about that without heavily modifying the apps, so I just decided to accept it and keep it that way.
+2. **OpenID Connect (Single Sign-On):** Some apps (Paperless, for example) can log in with Authelia directly. You click "Log in with Authelia", and the app gets your identity from it the proper way, no extra password.
+3. **The "Double Login":** Not every service supports Forward Auth. In these cases, Authelia still acts as a gatekeeper in the front, but once it lets you through, the service itself ignores the Authelia headers and asks you to log in *again* to its own system. This adds two manual layers of auth. There isn't much we can do about that without heavily modifying the apps, so I just decided to accept it and keep it that way.
 
 All the ACL (Access Control List) rules defining exactly which users can access which subdomains are located in `roles/authelia/templates/configuration.yml.j2`.
+
+---
+
+## Vaultwarden
+
+Vaultwarden is an unofficial Rust implementation of the Bitwarden server: the self-hosted version of the Bitwarden password manager. It works just like Bitwarden and even uses the official Bitwarden apps and browser extensions (you only point them at your own server). Everything in the vault is end-to-end encrypted, so the server only ever stores encrypted data and never sees the actual passwords.
+
+In my setup, Vaultwarden is reachable only from the local network and Tailscale, and its traffic goes through Authelia. Most of it is bypassed, so the mobile apps keep working. The only part that is locked down is the `/admin` page, which the Bitwarden apps don't use anyway: it needs Authelia's two-factor login from the admin group, works from the local network only (not even over Tailscale), and then still asks for Vaultwarden's own admin token.
+
+A few more settings worth mentioning:
+* **No sign-ups and no invitations.** New accounts are created by me from the `/admin` page, and there is no mail server configured at all.
+* **fail2ban watches it.** Wrong passwords, wrong two-factor codes and wrong admin tokens all land in Vaultwarden's log, and after three of them within ten minutes, fail2ban blocks that IP in the firewall for an hour. Because Caddy passes the real client address along, it's the actual device that gets blocked, not Caddy.
+* **No requests to private addresses.** Vaultwarden downloads website icons for the vault, and `HTTP_REQUEST_BLOCK_NON_GLOBAL_IPS` makes sure it can never be tricked into fetching something from my own network instead.
+
+Backups work like for most services: Vaultwarden is stopped, its data folder is copied into the restic repository (the icon cache is skipped, it's downloaded again anyway), and it's started again. The backup script then syncs everything to B2.
+
+---
+
+## Not automated
+
+A few things Ansible doesn't set up for this part:
+
+* **Caddy:** the domain itself and its DNS at Cloudflare are set up once in Cloudflare's dashboard, together with the API token Caddy uses to get its certificates (the token then goes into the vault).
+* **Pi-hole:** the block lists live in Pi-hole's UI (that's why they are listed above). The local names and all the other settings come from Ansible.
+* **Authelia:** the users come from the vault, so that part is automated, but every user sets up their own two-factor app on the first login.
+* **Vaultwarden:** the accounts (and an organisation, if you share passwords) are created through its `/admin` page, and everything inside the vaults lives in its database.

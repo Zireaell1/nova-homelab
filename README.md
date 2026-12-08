@@ -13,10 +13,6 @@
   <img src="docs/assets/nova-rack.jpg" width="350" alt="Nova Server Rack">
 </p>
 
-> [!WARNING]
-> **Work in progress**
-> This project is currently under heavy development. I decided to make the repository public early so I can continue building, troubleshooting, and documenting in the open. You might find a few placeholders in the docs or Ansible roles that are still being refined, but new updates are being pushed regularly!
-
 Hi. This is the repository for my homelab server, Nova. It serves as a home for my Ansible scripts, but also provides documentation for everything related to the server, its installation, and the build process.
 
 Of course, this is specifically tailored for my own use case, but feel free to use it and make changes! I think there is a lot of really useful knowledge here if you are building your own server.
@@ -111,9 +107,9 @@ Before running anything, you need to configure your environment.
 * **Inventory:** Copy `examples/inventory.ini.example` to `ansible/inventory.ini` and update it with your servers' actual IP addresses and SSH usernames. The host names must be `nova` and `orion` - the playbooks target them by name.
 * **Variables:** Review the files in `group_vars/all/` (`vars.yml`, `paths.yml`, `podman.yml`, `endpoints.yml`, `backup.yml`) and the per-machine facts in `host_vars/`, and change any personal variables.
 * **Secrets:** Copy `examples/vault.yml.example` to `ansible/group_vars/all/vault.yml`. Fill in your specific passwords and API keys, then encrypt the file using:
-  ```bash
+```bash
   uv run ansible-vault encrypt group_vars/all/vault.yml
-  ```
+```
 * **Vault password:** on macOS, store it once in the login Keychain: `security add-generic-password -a "$USER" -s nova-ansible-vault -w` (it prompts). `ansible.cfg` runs `ansible/vault-pass.sh`, which reads it from there. Elsewhere, write it into `ansible/.vault_pass` (gitignored); the script falls back to that file.
 
 **3. The Playbooks:**
@@ -150,10 +146,17 @@ If you want to see exactly how this was built, check out the docs:
 2. [OS & Installation](docs/02-os-and-installation.md)
 3. [Ansible](docs/03-ansible.md)
 4. [Podman](docs/04-podman.md)
-5. [Services Intro](docs/05-services-intro.md)
+5. [Services Overview](docs/05-services-intro.md)
 6. [Security Services](docs/06-security-services.md)
-7. [Smart Home and CCTV Services](docs/07-smart-home-cctv-services.md)
-8. [The night: what runs when](docs/night-schedule.md)
+7. [Smart Home & CCTV Services](docs/07-smart-home-cctv-services.md)
+8. [Photos & Documents](docs/08-photos-and-documents.md)
+9. [Networking & Remote Access](docs/09-networking-and-remote-access.md)
+10. [Monitoring](docs/10-monitoring.md)
+11. [Backups & Restore](docs/11-backups-and-restore.md)
+
+Appendices:
+* [The night: what runs when](docs/night-schedule.md)
+* [Quadlet template](docs/quadlet-systemd-template.md)
 
 ## Credits
 Third-party material that lives in or is fetched by this repo (the services themselves are linked under *Deployed Services*):

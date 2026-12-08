@@ -52,3 +52,11 @@ It should take about a minute to complete. Once done, you have a solid coordinat
 ## Frigate
 
 *[Work in Progress - Frigate Image]*
+
+---
+
+## Not automated
+
+* **Home Assistant:** almost everything lives in Home Assistant itself: integrations, automations, dashboards, and even the reverse-proxy settings (trusted proxies, IP ban). A rebuild from Ansible alone gives you an empty Home Assistant; the backup brings it all back.
+* **Zigbee2MQTT:** pairing the devices. Their list is kept in its data folder, which is backed up.
+* **Frigate:** its config is fully templated by Ansible, but the cameras' own settings (their users, streams and other settings) are set in each camera's web page.

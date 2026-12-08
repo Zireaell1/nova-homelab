@@ -17,7 +17,11 @@ So, what are the downsides of Podman? Fighting to build those `.container` files
 Because we are running them rootless and as systemd services, you often have to manually translate the official Docker Compose files into Quadlet syntax. Sometimes you even have to dig into a project's raw `Dockerfile` just to see what internal user it expects. You *will* fight with permissions, specifically hardware device access (**I hate you, Frigate** - it's running, but still not perfect!) and advanced networking quirks (**I hate you too, Pi-hole** - preserving original client IP addresses for DNS queries is a notoriously difficult task).
 
 **How do rootless permissions actually work?**
-Essentially, the container inherits the exact permissions of the host user running the service. If your standard Linux user has access to a hardware device (like a Coral TPU or a GPU), the container will have access to it. If the user doesn't, the container doesn't either.
+A rootless container can never do more than the user running it. Inside, it gets its own range of user IDs, so two settings do most of the work here:
+* `UserNS=keep-id` maps my user into the container, so the files it writes in its folders are mine on the host too.
+* `GroupAdd=keep-groups` passes my user's extra groups through (like `render` for the GPU or `dialout` for the Zigbee dongle). That's how a container gets a hardware device: if my user can't use it, the container can't either.
+
+On top of that, SELinux has to allow containers to use devices at all (the `container_use_devices` switch, set by the **podman_system** role).
 
 ---
 

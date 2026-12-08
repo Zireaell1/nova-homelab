@@ -119,7 +119,7 @@ As the heart of the homelab, the server needs access to both. If you're wonderin
 
 Here is how the routing works:
 * **The Internet Network:** This connection is straightforward. The main cable from my router goes straight into the primary server port, giving server access to the outside world.
-* **The Isolated Network:** The secondary M.2 port connects directly to the rack's [network switch](). This switch handles multiple local devices that absolutely do not need outside internet access. As long as the server can talk to them locally, that’s all that matters.
+* **The Isolated Network:** The secondary M.2 port connects directly to the rack's network switch. This switch handles multiple local devices that absolutely do not need outside internet access. As long as the server can talk to them locally, that’s all that matters.
 
 All of these devices and the server itself are routed through the custom 3D-printed front patch panel. Why? Because... it looks cool!
 
@@ -131,7 +131,7 @@ Honestly, if I didn't care about the "datacenter aesthetic," this could have bee
 
 Now let's talk about the most important thing in the entire rack: the RGB LEDs, of course!
 
-I used [these exact LED strips](). It took some time to find the right ones, but they ended up being perfect for this build. The kit comes with two strips for the left and right sides, and they are just long enough to cover almost the entire 12U height. They plug directly into the ARGB header on the ITX motherboard.
+I used a two-strip ARGB kit. It took some time to find the right ones, but they ended up being perfect for this build. The kit comes with two strips for the left and right sides, and they are just long enough to cover almost the entire 12U height. They plug directly into the ARGB header on the ITX motherboard.
 
 I managed to get them working through **OpenRGB** (which actually has its own dedicated Ansible role in this repository). Unfortunately, even though the LED strips are theoretically addressable, lighting up individual LEDs doesn't seem to work right now. I suspect the ARGB controller on the ASRock motherboard is a bit too simple to handle pixel-level control (though I need to research this a bit more). However, all of the standard lighting presets work perfectly.
 
@@ -139,7 +139,7 @@ OpenRGB is also connected to Home Assistant. This means the server rack lighting
 
 ## Zigbee Coordinator
 
-At the back of the rack, up at the U12 level, I mounted a Sonoff Zigbee coordinator. This dongle is used by Zigbee2MQTT to communicate with all the Zigbee smart devices around the house. That is pretty much its entire physical job! I dive much deeper into the software side of this setup in the [Zigbee2MQTT documentation]().
+At the back of the rack, up at the U12 level, I mounted a Sonoff Zigbee coordinator. This dongle is used by Zigbee2MQTT to communicate with all the Zigbee smart devices around the house. That is pretty much its entire physical job! I dive much deeper into the software side of this setup in the [Zigbee2MQTT section](07-smart-home-cctv-services.md#zigbee2mqtt).
 
 For the physical connection, a USB cable runs from the coordinator at the back, routes inside the rack, comes out the front, and plugs directly into the motherboard's front panel USB slots.
 
@@ -149,10 +149,10 @@ I originally thought about wiring it up a bit more cleanly by connecting it dire
 
 There are a few other miscellaneous components I needed to actually wire everything together. There honestly isn't much to explain about them, but for the sake of a fully complete parts list, here is the rest of the hardware inside the rack:
 
-* [200mm Top Exhaust Fan]()
-* [10-inch Rack Power Strip]()
-* [RJ45 Keystones]()
-* [Short Ethernet Patch Cables]()
-* [SATA Cables]()
-* [Fan Extension Cables]()
-* [USB Cables]()
+* 200mm top exhaust fan
+* 10-inch rack power strip
+* RJ45 keystones
+* Short Ethernet patch cables
+* SATA cables
+* Fan extension cables
+* USB cables
