@@ -104,6 +104,9 @@ If you want to see exactly how this was built, check out the docs:
 9. [Networking & Remote Access](docs/09-networking-and-remote-access.md)
 10. [Monitoring](docs/10-monitoring.md)
 11. [Backups & Restore](docs/11-backups-and-restore.md)
+12. [Updates & Maintenance](docs/12-updates-and-maintenance.md)
+13. [Orion & the E-Ink Display](docs/13-orion-and-eink.md)
+14. [Testing & CI](docs/14-testing-and-ci.md)
 
 Appendices:
 * [The night: what runs when](docs/night-schedule.md)

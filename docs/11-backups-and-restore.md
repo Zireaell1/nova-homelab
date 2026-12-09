@@ -1,6 +1,6 @@
 # Backups & Restore
 
-[← Monitoring](10-monitoring.md) · [Contents](../README.md#docs)
+[← Monitoring](10-monitoring.md) · [Contents](../README.md#docs) · [Updates & Maintenance →](12-updates-and-maintenance.md)
 
 > **A note first:** the backup scripts were written with Claude's help, but they have been tested many times, and they have been running in my setup for months now without letting me down.
 
@@ -99,4 +99,4 @@ Here's an example from my setup. During a large Immich import, the backup had mu
 
 ---
 
-[← Monitoring](10-monitoring.md) · [Contents](../README.md#docs)
+[← Monitoring](10-monitoring.md) · [Contents](../README.md#docs) · [Updates & Maintenance →](12-updates-and-maintenance.md)

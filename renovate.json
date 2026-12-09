@@ -6,7 +6,7 @@
   ],
   "timezone": "Europe/Warsaw",
   "schedule": [
-    "* * 1,15 * *"
+    "* * 1 * *"
   ],
   "updateNotScheduled": true,
   "prHourlyLimit": 0,
@@ -147,7 +147,7 @@
       "automerge": true
     },
     {
-      "description": "Front door: patch releases any day, after 3 days. Minor and major stay on the 1st/15th.",
+      "description": "Front door: patch releases any day, after 3 days. Minor and major wait for the 1st.",
       "matchDepNames": [
         "docker.io/library/caddy",
         "github.com/caddy-dns/cloudflare",
