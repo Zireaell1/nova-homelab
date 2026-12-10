@@ -20,6 +20,10 @@ Of course, this is specifically tailored for my own use case, but feel free to u
 Keep reading below if you want to know more about the hardware, the services I'm running, and the headaches I ran into along the way. :)
 
 > [!NOTE]
+> **Project status**
+> The project is mostly done: the Ansible code, the configs and all the tools are stable. Changes still come regularly: fixes, adjustments when an update needs them, and sometimes new features. What's left are a few TODOs in the docs, mostly photos, which will come over time.
+
+> [!NOTE]
 > **AI Transparency Notice**
 > I know this is a sensitive topic for developers right now. I started this project as a beginner to self-hosting, so I used AI as a tutor to learn, improve my code, and help troubleshoot bugs. That being said, I never blindly copy-pasted code. Everything generated was cross-referenced with official documentation and manually fixed whenever the AI decided to hallucinate some "AI slop." :)
 

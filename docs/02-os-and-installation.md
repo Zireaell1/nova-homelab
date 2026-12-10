@@ -4,7 +4,7 @@
 
 Before we get to the fun stuff (like the services), we need to set up the OS.
 
-If you browse homelab forums, you will mostly read about virtualizing with Proxmox, or sticking to the tried-and-true Debian with Docker. Because I like to experiment and wanted a more cutting-edge OS, I chose... **Fedora!** (The headless Server Edition, of course). To be honest, it has been running beautifully from day one. I even managed a major version upgrade from Fedora 43 to 44 without a single hiccup. (Cleaning out the packages I don't use afterwards was a different story; more on that in a later chapter.)
+If you browse homelab forums, you will mostly read about virtualizing with Proxmox, or sticking to the tried-and-true Debian with Docker. Because I like to experiment and wanted a more cutting-edge OS, I chose... **Fedora!** (The headless Server Edition, of course). To be honest, it has been running beautifully from day one. I even managed a major version upgrade from Fedora 43 to 44 without a single hiccup.
 
 Fedora also pairs perfectly with Podman. My previous server iterations used Docker, but since I was jumping into Fedora, I figured - why not try Podman? The only real learning curve was **SELinux**. Sometimes it complains when a container wants to access a specific hardware device or requires elevated permissions. Troubleshooting exactly what SELinux wants can definitely be a headache at times!
 
@@ -13,7 +13,7 @@ Of course, this doesn't mean Fedora is the definitive "best" choice. I can't spe
 > [!WARNING]
 > **A quick heads-up:** The Ansible tasks written in this repository are specifically tailored for Fedora Server. I cannot guarantee that all of them will work out-of-the-box on other operating systems (like Debian or Ubuntu). Still, you are welcome to use them as a baseline and adapt them for your own setup!
 
-### The LVM Mistake
+## The LVM Mistake
 
 When I originally installed Fedora, I messed up the partitioning and didn't set up `/home` as a separate LVM (Logical Volume) right away. I had to improvise and set it up manually via the command line later, which was a huge pain and is obviously not covered by the Ansible automation.
 

@@ -84,7 +84,7 @@ journalctl --user -u homelab-backup -f          # follow a running backup
 
 All the backup scripts run with my user's permissions, not as root.
 
-## The one annoying side effect
+## Problems I had
 
 There is one issue with this setup. It's nothing critical, but it can be annoying: stopping services can have side effects, especially when restic has a lot of new data to copy into the repository, because it just takes longer, and the services stay stopped the whole time.
 

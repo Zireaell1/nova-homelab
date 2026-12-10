@@ -9,7 +9,7 @@ The monitoring setup is actually a big one. It's built mainly on four services:
 * **Loki** - like Prometheus, but for logs. Alloy reads the systemd journal and sends it to Loki.
 * **Grafana** - queries all that stored data and shows it: dashboards, graphs, and the alerts.
 
-(TODO: mermaidjs)
+*(diagram: how the monitoring pieces connect)*
 
 Grafana also has a lot of alerts configured. It can alert about problems with containers, services, hardware and much more. Everything in Grafana is provisioned from the repo and set up by Ansible: the dashboards, the alert rules and the notification channel. Nothing is clicked together by hand.
 

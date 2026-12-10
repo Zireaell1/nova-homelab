@@ -30,7 +30,7 @@ The whole Immich library sits on its own LVM volume. Just remember that its size
 
 Now let's talk about backups. Immich dumps its own Postgres database every night (the exact time is in the [night schedule](night-schedule.md)). A bit later, the backup script picks up that dump together with the library, packs everything into the restic repository and syncs it to B2. Because the database dump is made by Immich itself, the backup script doesn't even need to stop it. For Immich, the backup is pretty much invisible.
 
-### The problem I had
+### Problems I had
 
 After the setup, test that the ML features actually work, for example by searching for some text that appears in one of your photos. In my case, the ML container took a bit longer to download its models (my internet isn't that fast sometimes), and when it finally finished, the jobs that were waiting for it never ran. So none of the ML features worked at all. I had to go into the settings and start those jobs again by hand. After that, everything worked fine.
 
@@ -65,7 +65,7 @@ This whole setup makes a really nice workflow for scanning large amounts of docu
 
 Double-sided scanning is enabled too (`PAPERLESS_CONSUMER_ENABLE_COLLATE_DOUBLE_SIDED`): scan all the front pages first, then all the back pages, and Paperless should merge them into one document in the right order. I haven't tested it yet, though.
 
-### The problems I had
+### Problems I had
 
 First, have a look at the scanner bridge's memory in Grafana. It should be fine, and even if it isn't, it can't go past 128 MB. Why do I mention it? Because at first I thought the bridge was leaking memory. It turned out it was just allocating and caching memory over and over, and the reason was simply its healthcheck, which started `python3` every time. So it wasn't a real problem, but it looked bad on the Grafana dashboards. I switched the healthcheck to a plain `sh` command, and memory usage has been stable since.
 

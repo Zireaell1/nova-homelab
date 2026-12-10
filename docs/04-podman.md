@@ -12,7 +12,7 @@ What are the actual advantages of Podman?
 
 *(Yes, you can configure Docker to run rootless or Podman to run rootful. But the general consensus is: if you want rootless, use Podman. If you want rootful, stick with Docker).*
 
-### The Cons (The Struggles)
+## The Cons (The Struggles)
 
 So, what are the downsides of Podman? Fighting to build those `.container` files is definitely the main one.
 
@@ -27,7 +27,7 @@ On top of that, SELinux has to allow containers to use devices at all (the `cont
 
 ---
 
-### How the Ansible Roles Work
+## How the Ansible Roles Work
 
 Going back to the repository structure, if you look inside any service role's `templates/` directory, you will usually find:
 * `xyz.container.j2` - The systemd definition for the service.

@@ -6,7 +6,7 @@ The core of this entire repository is the Ansible automation. Since we already s
 
 Before we run anything, let's look at what is actually in here. The whole repo is built around **Ansible Roles**. They are written for *this exact homelab*, so don't expect to drop one into another repo unchanged: they share a few registries (paths, networks, service names). What they are is independent: each role declares what it needs and works on its own, so `t=grafana` deploys Grafana without running anything else first.
 
-### The Directory Structure
+## The Directory Structure
 If you look inside the `ansible/` directory, here is how everything is organized:
 
 * **`group_vars/all/`** - Contains the variables shared across multiple roles.

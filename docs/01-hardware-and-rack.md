@@ -75,11 +75,11 @@ Because I heavily rely on and respect the work of the original creators, here is
 | Switch Case | [Printables.com](https://www.printables.com/model/1314827-tp-link-tl-sg108-tl-sg108pe-tl-sf1006p-10-inch-rac) |
 | Keystone Blank Insert Pass-Through | [Printables.com](https://www.printables.com/model/1327671-keystone-blank-insert-pass-through) |
 
-**List - Work in Progress**
+*(more parts to come)*
 
 ## The E-Ink Display & Controller
 
-(TODO: screen image)
+*(image: the screen)*
 
 As you can see in the U11 slot of the rack table, there is a **Raspberry Pi 5 (8GB)** driving a [Waveshare 2.9" e-Paper Module (V2)](https://www.waveshare.com/wiki/2.9inch_e-Paper_Module).
 
@@ -87,7 +87,7 @@ The first versions of the script running on it were pretty simple - just basic p
 
 To make it more immersive, I added a character that reacts dynamically based on the server's metrics and the time of day. For example, it sleeps at night, listens to music during the day, and looks visibly concerned when memory usage spikes.
 
-(TODO: reactions images)
+*(image: the character's reactions)*
 
 The screen is controlled via a custom script which you can find [here](https://github.com/Zireaell1/nova-eink-display). My `eink_display` Ansible role already attempts to set this up automatically, but for now, you will need to provide your own image assets to make it work. Why? Because my specific version of the character was AI-generated, downscaled, converted to pure black and white, and then manually pixel-edited to look good on the e-ink screen. I don't want to share AI-generated content in the main repo right now, but if someone really wants my specific assets, feel free to open a GitHub Issue and I can share them!
 
@@ -95,7 +95,7 @@ And yes, a Raspberry Pi 5 8GB is a completely massive overkill for driving a sim
 
 ## Power & UPS
 
-(TODO: ups image)
+*(image: the UPS)*
 
 Even though it isn't listed in the 12U rack table, the server is backed by a [Eaton UPS](https://www.eaton.com/pl/pl-pl/skuPage.5E900UF.html).
 
@@ -129,7 +129,7 @@ Honestly, if I didn't care about the "datacenter aesthetic," this could have bee
 
 ## LEDs
 
-(TODO: image / gif leds)
+*(image or GIF: the case LEDs)*
 
 Now let's talk about the most important thing in the entire rack: the RGB LEDs, of course!
 

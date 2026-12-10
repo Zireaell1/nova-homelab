@@ -10,7 +10,7 @@ I just use it to list all the deployed services, keep shortcuts to frequently us
 
 Generally, almost any dashboard software would work here without problems and do basically the same thing. In my case, I have tried both Homepage and Glance, but currently, I am running **Homepage**.
 
-*[Work in progress - Homepage Screenshot]*
+*(image: Homepage)*
 
 If you look at the screenshot, you will see it mostly just maps out all the available services that actually have a frontend UI.
 
@@ -51,12 +51,12 @@ A new service is mostly a few lines in shared lists plus its own Ansible role: i
 
 I will try to explain these services, how they are grouped, and the headaches of setting them up in the following chapters:
 
-1. [Security Services](06-security-services.md)
-2. [Smart Home & CCTV Services](07-smart-home-cctv-services.md)
-3. [Photos & Documents](08-photos-and-documents.md)
-4. [Networking & Remote Access](09-networking-and-remote-access.md)
-5. [Monitoring](10-monitoring.md)
-6. [Backups & Restore](11-backups-and-restore.md)
+* 06 - [Security Services](06-security-services.md)
+* 07 - [Smart Home & CCTV Services](07-smart-home-cctv-services.md)
+* 08 - [Photos & Documents](08-photos-and-documents.md)
+* 09 - [Networking & Remote Access](09-networking-and-remote-access.md)
+* 10 - [Monitoring](10-monitoring.md)
+* 11 - [Backups & Restore](11-backups-and-restore.md)
 
 ---
 
