@@ -11,7 +11,7 @@ Backups are probably the most important part of this whole setup, so I spent a l
 3. It starts the containers again.
 4. It checks part of the local repository for damage (more on that below).
 5. It copies the repository to B2 with rclone, together with the device backups from the rest-server (see below).
-6. It prunes old snapshots.
+6. It prunes old snapshots, but only after a good snapshot, so a bad night never deletes anything.
 
 This is the classic 3-2-1: the live data, a local copy on a second disk, and an offsite copy.
 

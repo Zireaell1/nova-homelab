@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Runs the real restic (the next one on PATH). One test hook:
+# Runs the real restic (the next one on PATH). Test hooks:
 #   E2E_KILL_SNAPSHOT=1   during `restic backup`, once restic holds its repository lock, send
 #                         SIGTERM to the whole process group, like `systemctl stop homelab-backup`
 #                         or a shutdown would (e2e.sh runs the backup under setsid for this).
+#   E2E_FAIL_PRUNE=1      `restic forget` fails without touching the repository.
 set -u
 self=$(dirname "$(readlink -f "$0")")
 real=""
@@ -26,5 +27,9 @@ if [ "${E2E_KILL_SNAPSHOT:-0}" = "1" ] && [ "${1:-}" = "backup" ]; then
     kill -TERM 0
     wait "$pid"
     exit $?
+fi
+if [ "${E2E_FAIL_PRUNE:-0}" = "1" ] && [ "${1:-}" = "forget" ]; then
+    echo "Fatal: e2e: prune made to fail" >&2
+    exit 1
 fi
 exec "$real" "$@"

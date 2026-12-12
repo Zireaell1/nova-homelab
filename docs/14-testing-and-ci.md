@@ -31,7 +31,7 @@ Each check's title says what it checks, so running them is also the quickest way
 
 ## Backup end-to-end
 
-The second job tests the backup for real: it downloads real restic and rclone, and a local folder stands in for B2. It renders the real backup and restore scripts from the Ansible role and runs them through 14 scenarios: a normal night, a service that refuses to stop, the run killed halfway, B2 unreachable or holding a different repository, a damaged local repository, and full restores compared file by file. More about it in [chapter 11](11-backups-and-restore.md).
+The second job tests the backup for real: it downloads real restic and rclone, and a local folder stands in for B2. It renders the real backup and restore scripts from the Ansible role and runs them through 15 scenarios: a normal night, a service that refuses to stop, the run killed halfway, a failed prune, B2 unreachable or holding a different repository, a damaged local repository, and full restores compared file by file. More about it in [chapter 11](11-backups-and-restore.md).
 
 ## What CI can't check
 

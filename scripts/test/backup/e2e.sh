@@ -9,7 +9,7 @@
 # running the test is touched. Everything runs as the user running the test (no root, as on
 # Nova); the restore runs as the real transient user unit where a user manager runs (CI), else
 # through shims/systemd-run.
-# restic is the real one, behind a shim that can kill a run halfway (scenario 10).
+# restic is the real one, behind a shim that can kill a run halfway (scenario 10) or fail the prune (15).
 #
 #   scripts/test/backup/e2e.sh            # needs restic, rclone, jq, flock, ansible-playbook
 #   E2E_KEEP=1 scripts/test/backup/e2e.sh # keep the work directory for a look afterwards
@@ -429,6 +429,7 @@ check "metric homelab_backup_success = 0" test "$(metric homelab_backup_success)
 check "restic check caught it" grep -q "Repository check failed" "$WORK/run12.log"
 check "the damaged repository was not synced over B2" grep -q "Skipping the homelab repo sync" "$WORK/run12.log"
 check "the summary names the check and the skipped sync" summary run12.log "check FAILED · B2 homelab skipped (local stage failed)"
+check "no prune on the damaged repository" summary run12.log "prune skipped (local stage failed)"
 check "B2 still holds the lost pack" test -f "$WORK/b2/homelab/$PACK_REL"
 fingerprint "$WORK/b2/homelab" > "$WORK/b2.after"
 check "nothing in B2's homelab copy changed" cmp -s "$WORK/b2.before" "$WORK/b2.after"
@@ -497,6 +498,26 @@ check "a second run stops at the move (an old .before-restore is in the way), li
     bash -c "! bash -e '$WORK/guide-vaultwarden.sh' > /dev/null 2>&1 && diff -r '$DEST$D/vaultwarden' '$D/vaultwarden' > /dev/null"
 rm -rf "$D/vaultwarden.before-restore"
 
+
+# ------------------------------------------------------------------------------
+section "15. The prune fails, the backup still counts"
+# ------------------------------------------------------------------------------
+sleep 1
+E2E_FAIL_PRUNE=1 backup run15.log
+SAVED=$(sed -n 's/^snapshot \([0-9a-f]*\) saved$/\1/p' "$WORK/run15.log")
+check "backup exits 0 (so the verify still runs)" test "$RC" -eq 0
+check "the snapshot was taken" test -n "$SAVED" -a "$(latest)" = "$SAVED"
+check "B2 got it" \
+    bash -c "restic -r 'rclone:$WORK/b2/homelab' snapshots --json 2>/dev/null | jq -e --arg s '$SAVED' 'map(.short_id) | index(\$s) != null' > /dev/null"
+check "metric homelab_backup_success = 1" test "$(metric homelab_backup_success)" = 1
+check "metric homelab_backup_cloud_sync_success = 1" test "$(metric homelab_backup_cloud_sync_success)" = 1
+check "metric homelab_backup_prune_success = 0" test "$(metric homelab_backup_prune_success)" = 0
+check "the last line is a warning that names the prune" \
+    bash -c "grep -q 'Backup routine completed in .*but the prune failed' '$WORK/run15.log'"
+check "the summary says prune FAILED" summary run15.log "B2 devices ok · prune FAILED"
+backup run15b.log
+check "the next night runs normally" test "$RC" -eq 0
+check "...and prunes again" test "$(metric homelab_backup_prune_success)" = 1
 # ------------------------------------------------------------------------------
 echo
 echo "# $PASS passed, $FAIL failed"

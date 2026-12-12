@@ -24,6 +24,8 @@
 # * restic forget --prune --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6
 #                                               : Retention, after the sync (B2 gets tonight's snapshot before anything is deleted).
 #                                                 --group-by host: one history, even when backup_targets gains or loses a path.
+#                                                 Skipped when the snapshot or the check failed (nothing deleted on a bad night);
+#                                                 a failed prune is a warning only: the backup itself is fine.
 # * du -sb / find                               : Local size per repository and device tier (quota, delete budget, metrics).
 # * restic snapshots --json | jq length         : Snapshot count for the metrics.
 # * rclone size <b2> --b2-versions --json / rclone size <b2> --json
@@ -392,8 +394,12 @@ cleanup() {
     duration=$((end_time - SCRIPT_START_TIME))
 
     if [ "$rc" -eq 0 ] && [ "$GLOBAL_SUCCESS" -eq 1 ] && [ "$RCLONE_SUCCESS" -eq 1 ] \
-       && [ "$PRUNE_SUCCESS" -eq 1 ] && [ "$QUOTA_EXCEEDED" -eq 0 ]; then
-        log "Backup routine completed successfully in ${duration}s: $(summary)."
+       && [ "$QUOTA_EXCEEDED" -eq 0 ]; then
+        if [ "$PRUNE_SUCCESS" -eq 1 ]; then
+            log "Backup routine completed successfully in ${duration}s: $(summary)."
+        else
+            warn "Backup routine completed in ${duration}s, but the prune failed (the next night tries again): $(summary)."
+        fi
     else
         err "Backup finished with errors after ${duration}s: $(summary)."
         [ "$rc" -eq 0 ] && rc=1
@@ -604,15 +610,19 @@ abort_if_interrupted
 # ==========================================
 # 13. RETENTION
 # ==========================================
-log "Running retention policy..."
 PRUNE_START=$(date +%s)
 
-STAGE_PRUNE=ok
-restic forget --prune --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6 || {
-    err "Prune failed."
-    GLOBAL_SUCCESS=0
-    PRUNE_SUCCESS=0
-    STAGE_PRUNE=FAILED
-}
+if [ "$GLOBAL_SUCCESS" -eq 1 ]; then
+    log "Running retention policy..."
+    STAGE_PRUNE=ok
+    restic forget --prune --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6 || {
+        err "Prune failed; the snapshot and the B2 copy are not affected."
+        PRUNE_SUCCESS=0
+        STAGE_PRUNE=FAILED
+    }
+else
+    warn "Skipping the retention policy: nothing is deleted on a night without a good snapshot."
+    STAGE_PRUNE="skipped (local stage failed)"
+fi
 
 PRUNE_DURATION=$(( $(date +%s) - PRUNE_START ))
