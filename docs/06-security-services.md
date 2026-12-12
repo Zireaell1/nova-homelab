@@ -86,6 +86,38 @@ flowchart LR
 
 🟦 Caddy + Authelia · 🟩 no route out · 🟨 only named addresses · ⬜ Nova (solid) and everything outside it (dashed)
 
+Which rule a subdomain gets, from the same `configuration.yml.j2`:
+
+```mermaid
+flowchart LR
+    caddy{{"Caddy → Authelia<br/>no matching rule: deny"}}:::edge
+    BY(["bypass<br/>LAN + Tailscale"]):::bypass
+    U1(["one factor, users + admins<br/>LAN + Tailscale"]):::one
+    A2(["two factor, admins<br/>LAN + Tailscale"]):::two
+    L2(["two factor, admins<br/>home LAN only"]):::two
+    SV(["service accounts, one factor<br/>home LAN only"]):::svc
+
+    caddy --> BY
+    caddy --> U1
+    caddy --> A2
+    caddy --> L2
+    caddy --> SV
+
+    BY --> b["Vaultwarden: own login<br/>(/admin: two factor, home LAN only)<br/>Home Assistant: own login, also the wall tablet<br/>Immich: own login<br/>Paperless: OIDC login, two factor<br/>Mainsail: nothing in front"]:::bypass
+    U1 --> u["Frigate (admins: two factor)<br/>e-ink preview<br/>files (also the wall tablet)"]:::one
+    A2 --> a["Homepage (the bare domain), Grafana,<br/>Prometheus, go2rtc, Zigbee2MQTT,<br/>Alloy, Pi-hole, Loki (/ready only)"]:::two
+    L2 --> l["PoE switch<br/>the 4 cameras"]:::two
+    SV --> s["backups → rest-server<br/>Prometheus write: Orion's Alloy<br/>Prometheus query (GET): the e-ink display<br/>Loki push: Orion's Alloy"]:::svc
+
+    classDef edge fill:#dbe4ff,stroke:#364fc7,color:#1b2a6b
+    classDef bypass fill:#ffe3e3,stroke:#c92a2a,color:#5c1010
+    classDef one fill:#fff3bf,stroke:#e67700,color:#5c3c00
+    classDef two fill:#d3f9d8,stroke:#2b8a3e,color:#14401f
+    classDef svc fill:#e5dbff,stroke:#5f3dc4,color:#2b1a66
+```
+
+Here the colour is the Authelia policy, not network access: 🟥 bypass (the app has its own login) · 🟨 one factor · 🟩 two factor · 🟪 service accounts. A few icon and manifest files of the admin apps are bypassed too, so their home-screen shortcuts get an icon.
+
 ---
 
 ## Vaultwarden
