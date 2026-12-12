@@ -97,7 +97,7 @@ loki.relabel "journal" {
 
 prometheus.exporter.unix "host" {
     include_exporter_metrics = true
-    disable_collectors       = ["mdadm", "rapl", "dmi", "edac", "nvme", "nfs", "nfsd", "tapestats", "infiniband", "fibrechannel", "ipvs", "btrfs", "zfs", "bache", "xfs"]
+    disable_collectors       = ["mdadm", "rapl", "dmi", "edac", "nvme", "nfs", "nfsd", "tapestats", "infiniband", "fibrechannel", "ipvs", "btrfs", "zfs", "bcache", "xfs"]
     enable_collectors        = ["systemd", "processes", "logind", "wifi"]
 
     textfile {
