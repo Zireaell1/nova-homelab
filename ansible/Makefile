@@ -34,7 +34,7 @@ CMD = uv run ansible-playbook $(TAG_FLAG) $(SKIP_FLAG) $(CHECK_FLAG) $(BECOME_FL
 ROOT_PLAYBOOKS := site
 DIR_PLAYBOOKS := nova_system nova_services orion_system orion_services nova_update nova_update_check orion_update versions backup_nova
 
-.PHONY: help deps lint fmt check restore_nova $(ROOT_PLAYBOOKS) $(DIR_PLAYBOOKS)
+.PHONY: help deps lint fmt check docs_build docs_serve restore_nova $(ROOT_PLAYBOOKS) $(DIR_PLAYBOOKS)
 
 help:
 	@echo "Usage:"
@@ -53,6 +53,8 @@ help:
 	@echo "  make fmt                 (ruff: fix what it can, then format the Python scripts)"
 	@echo "  make check               (structural checks from scripts/ci, same as CI)"
 	@echo "  make versions            (read-only; watched package versions on both hosts, diff vs the last run)"
+	@echo "  make docs_serve          (the docs website locally, http://localhost:8000)"
+	@echo "  make docs_build          (the docs website into build/site, like CI)"
 	@echo ""
 	@echo "Playbooks (root directory):"
 	@echo "  make site                (Auto -K; all four plays, for a rebuild or a full idempotency check)"
@@ -94,6 +96,13 @@ fmt:
 
 check:
 	uv run python ../scripts/ci/run.py
+
+# --- DOCS WEBSITE (zensical.toml; README + docs/ -> build/docs -> build/site) ---
+docs_build:
+	cd .. && uv run --locked --isolated --only-group docs python scripts/docs/prepare_site.py && uv run --locked --isolated --only-group docs zensical build --clean
+
+docs_serve:
+	cd .. && uv run --locked --isolated --only-group docs python scripts/docs/prepare_site.py && uv run --locked --isolated --only-group docs zensical serve
 
 # --- TARGET-SPECIFIC VARIABLES ---
 site nova_system orion_system nova_update nova_update_check orion_update: BECOME_FLAG = -K

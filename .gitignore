@@ -25,3 +25,6 @@ ansible/roles/eink_display/files/images/
 
 # Local caches
 .cache/
+
+# The docs website
+build/

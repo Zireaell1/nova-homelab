@@ -1,0 +1,143 @@
+"""Prepare the docs for the website (Zensical): a copy of docs/ with the README as the home page.
+
+    make docs_serve      # from ansible/: this script, then zensical serve → http://localhost:8000
+    make docs_build      # this script, then build/site, like the Docs site workflow
+
+The Markdown in docs/ and the README stays the only source and keeps reading well on GitHub.
+"""
+
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "docs"
+OUT = ROOT / "build" / "docs"
+GITHUB = "https://github.com/Zireaell1/nova-homelab"
+BRANCH = "main"
+
+# [text](target "title") and ![alt](target); src="target" in HTML
+MD_LINK = re.compile(r"(!?\[[^\]]*\]\()(\s*)([^)\s]+)([^)]*\))")
+HTML_SRC = re.compile(r"""(\b(?:src|href)=["'])([^"']+)(["'])""")
+EXTERNAL = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#)", re.I)
+NAV_LINE = re.compile(r"^\[.*\]\(\.\./README\.md#docs\).*$")
+FENCE = re.compile(r"^\s*(```|~~~)")
+LIST_ITEM = re.compile(r"^(?:\d+[.)]|[-*+]) ")
+SHALLOW_ITEM = re.compile(r"^( {2,3})((?:\d+[.)]|[-*+]) .*)$", re.S)
+# lines a list may follow directly: another item, indented text, a quote, a table, a heading
+NO_GAP_NEEDED = re.compile(r"^(?:\d+[.)] |[-*+] |\s|>|\||#)")
+
+
+def on_github(repo_path: str) -> str:
+    """A repo-relative path as a GitHub URL: tree/ for folders, blob/ for files."""
+    path, _, anchor = repo_path.partition("#")
+    path = path.rstrip("/")
+    kind = "tree" if (ROOT / path).is_dir() else "blob"
+    return f"{GITHUB}/{kind}/{BRANCH}/{path}" + (f"#{anchor}" if anchor else "")
+
+
+def map_target(target: str, from_readme: bool) -> str:
+    if EXTERNAL.match(target):
+        return target
+    if from_readme:
+        if target.startswith("docs/"):
+            return target.removeprefix("docs/")
+        return on_github(target)
+    if target.startswith("../"):
+        rest = target.removeprefix("../")
+        if rest.split("#", 1)[0] == "README.md":
+            anchor = rest.partition("#")[2]
+            return "index.md" + (f"#{anchor}" if anchor else "")
+        return on_github(rest)
+    return target
+
+
+def rewrite_line(line: str, from_readme: bool) -> str:
+    # A link that starts inside inline code is code, not a link: leave it as written.
+    code = [m.span() for m in re.finditer(r"`[^`]*`", line)]
+
+    def in_code(pos: int) -> bool:
+        return any(a <= pos < b for a, b in code)
+
+    def md(m: re.Match) -> str:
+        if in_code(m.start()):
+            return m.group(0)
+        return (
+            m.group(1) + m.group(2) + map_target(m.group(3), from_readme) + m.group(4)
+        )
+
+    def html(m: re.Match) -> str:
+        if in_code(m.start()):
+            return m.group(0)
+        return m.group(1) + map_target(m.group(2), from_readme) + m.group(3)
+
+    return HTML_SRC.sub(html, MD_LINK.sub(md, line))
+
+
+def rewrite_links(text: str, from_readme: bool) -> str:
+    out, fenced = [], False
+    for line in text.splitlines(keepends=True):
+        if FENCE.match(line):
+            fenced = not fenced
+        out.append(line if fenced else rewrite_line(line, from_readme))
+    return "".join(out)
+
+
+def separate_lists(text: str) -> str:
+    """Blank line between a paragraph and a list right under it; 2-space nesting → 4."""
+    out, fenced, prev = [], False, ""
+    for raw in text.splitlines(keepends=True):
+        line = raw
+        if FENCE.match(line):
+            fenced = not fenced
+        if (
+            not fenced
+            and LIST_ITEM.match(line)
+            and prev.strip()
+            and not NO_GAP_NEEDED.match(prev)
+        ):
+            out.append("\n")
+        if not fenced and (m := SHALLOW_ITEM.match(line)) and prev.strip():
+            line = "    " + m.group(2)
+        out.append(line)
+        prev = line
+    return "".join(out)
+
+
+def drop_nav_lines(text: str) -> str:
+    """Remove the hand-written navigation lines, and the --- right above the bottom one."""
+    lines = text.splitlines()
+    keep = []
+    for line in lines:
+        if NAV_LINE.match(line.strip()):
+            # bottom line: drop the trailing blanks and the --- above it
+            while keep and not keep[-1].strip():
+                keep.pop()
+            if keep and keep[-1].strip() == "---":
+                keep.pop()
+            continue
+        keep.append(line)
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(keep)).strip("\n") + "\n"
+
+
+def main() -> int:
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(SRC, OUT)
+    for page in sorted(OUT.glob("*.md")):
+        text = page.read_text(encoding="utf-8")
+        page.write_text(
+            rewrite_links(separate_lists(drop_nav_lines(text)), from_readme=False),
+            encoding="utf-8",
+        )
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    (OUT / "index.md").write_text(
+        rewrite_links(separate_lists(readme), from_readme=True), encoding="utf-8"
+    )
+    print(f"prepared {OUT.relative_to(ROOT)} ({len(list(OUT.glob('*.md')))} pages)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
