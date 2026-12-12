@@ -5,7 +5,7 @@
 [![Automation: Ansible](https://img.shields.io/badge/Automation-Ansible-EE0000?logo=ansible&logoColor=white)](https://docs.ansible.com/)
 [![Renovate: Enabled](https://img.shields.io/badge/Renovate-Enabled-31BDC6?logo=renovate&logoColor=white)](https://docs.renovatebot.com/)
 
-[![License: AGPL-3.0](https://img.shields.io/github/license/Zireaell1/nova-homelab?color=blue&label=License)](https://github.com/Zireaell1/nova-homelab/blob/main/LICENSE)
+[![License](https://img.shields.io/github/license/Zireaell1/nova-homelab?color=blue&label=License)](https://github.com/Zireaell1/nova-homelab/blob/main/LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/Zireaell1/nova-homelab?label=Last%20Commit)](https://github.com/Zireaell1/nova-homelab/commits/main/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Zireaell1/nova-homelab/ci.yml?branch=main&label=CI)](https://github.com/Zireaell1/nova-homelab/actions)
 
@@ -122,3 +122,7 @@ Third-party material that lives in or is fetched by this repo (the services them
 * Node Exporter Full — [rfmoz/grafana-dashboards](https://github.com/rfmoz/grafana-dashboards) (Apache-2.0), downloaded at deploy time.
 * Service icons in `roles/homepage/files/icons/` — [selfh.st/icons](https://github.com/selfhst/icons), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); unchanged apart from the file names. The logos are trademarks of their projects, used only to identify each service.
 * 3D-printed rack parts — credited in [docs/01-hardware-and-rack.md](docs/01-hardware-and-rack.md).
+
+## License
+
+MIT: you can take whatever you want. And if you improve something or find a better way, an issue or a PR is always welcome. That's how the knowledge comes back.

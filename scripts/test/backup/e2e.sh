@@ -498,7 +498,6 @@ check "a second run stops at the move (an old .before-restore is in the way), li
     bash -c "! bash -e '$WORK/guide-vaultwarden.sh' > /dev/null 2>&1 && diff -r '$DEST$D/vaultwarden' '$D/vaultwarden' > /dev/null"
 rm -rf "$D/vaultwarden.before-restore"
 
-
 # ------------------------------------------------------------------------------
 section "15. The prune fails, the backup still counts"
 # ------------------------------------------------------------------------------
