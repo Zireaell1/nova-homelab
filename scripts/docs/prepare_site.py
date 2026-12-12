@@ -24,6 +24,7 @@ EXTERNAL = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#)", re.I)
 NAV_LINE = re.compile(r"^\[.*\]\(\.\./README\.md#docs\).*$")
 FENCE = re.compile(r"^\s*(```|~~~)")
 LIST_ITEM = re.compile(r"^(?:\d+[.)]|[-*+]) ")
+DETAILS = re.compile(r"^<details>")
 SHALLOW_ITEM = re.compile(r"^( {2,3})((?:\d+[.)]|[-*+]) .*)$", re.S)
 # lines a list may follow directly: another item, indented text, a quote, a table, a heading
 NO_GAP_NEEDED = re.compile(r"^(?:\d+[.)] |[-*+] |\s|>|\||#)")
@@ -85,7 +86,7 @@ def rewrite_links(text: str, from_readme: bool) -> str:
 
 
 def separate_lists(text: str) -> str:
-    """Blank line between a paragraph and a list right under it; 2-space nesting → 4."""
+    """Blank line before a list under a paragraph; 2-space nesting → 4; <details markdown>."""
     out, fenced, prev = [], False, ""
     for raw in text.splitlines(keepends=True):
         line = raw
@@ -98,6 +99,8 @@ def separate_lists(text: str) -> str:
             and not NO_GAP_NEEDED.match(prev)
         ):
             out.append("\n")
+        if not fenced and DETAILS.match(line):
+            line = DETAILS.sub("<details markdown>", line)
         if not fenced and (m := SHALLOW_ITEM.match(line)) and prev.strip():
             line = "    " + m.group(2)
         out.append(line)
