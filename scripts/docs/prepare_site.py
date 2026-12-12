@@ -25,6 +25,15 @@ NAV_LINE = re.compile(r"^\[.*\]\(\.\./README\.md#docs\).*$")
 FENCE = re.compile(r"^\s*(```|~~~)")
 LIST_ITEM = re.compile(r"^(?:\d+[.)]|[-*+]) ")
 DETAILS = re.compile(r"^<details>")
+GANTT_CSS = (
+    ".taskText,text[class*=taskTextOutside][class*=doneText],[class*=taskTextOutside],"
+    ".titleText,.sectionTitle,.tick text"
+    "{fill:var(--md-default-fg-color)!important}"
+    ".taskText,[class*=taskTextOutside],.sectionTitle,.titleText"
+    "{font-size:17px!important}"
+    ".tick text{font-size:14px!important}"
+)
+GANTT_CONFIG = f"---\nconfig:\n  gantt:\n    barHeight: 26\n    barGap: 8\n  themeCSS: '{GANTT_CSS}'\n---\n"
 SHALLOW_ITEM = re.compile(r"^( {2,3})((?:\d+[.)]|[-*+]) .*)$", re.S)
 # lines a list may follow directly: another item, indented text, a quote, a table, a heading
 NO_GAP_NEEDED = re.compile(r"^(?:\d+[.)] |[-*+] |\s|>|\||#)")
@@ -99,6 +108,8 @@ def separate_lists(text: str) -> str:
             and not NO_GAP_NEEDED.match(prev)
         ):
             out.append("\n")
+        if fenced and line.strip() == "gantt" and prev.strip() == "```mermaid":
+            out.append(GANTT_CONFIG)
         if not fenced and DETAILS.match(line):
             line = DETAILS.sub("<details markdown>", line)
         if not fenced and (m := SHALLOW_ITEM.match(line)) and prev.strip():

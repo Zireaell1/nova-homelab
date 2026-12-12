@@ -27,6 +27,10 @@ gantt
     SMART short tests                : 02:00, 5m
     SMART long tests (1st Sunday)    : 03:00, 180m
 
+    section Other
+    Paperless empties its trash      : 03:00, 5m
+    Pending-updates check            : 06:00, 5m
+
     section Maintenance
     Device maintenance, alerts muted (Sunday) : done, 01:55, 55m
 ```

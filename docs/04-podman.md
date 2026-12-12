@@ -166,7 +166,7 @@ Boxes are containers, coloured by what they can reach: 🟩 nothing outside · �
 | `paperless-backend` | 🟩 | paperless, paperless-postgres, paperless-redis |
 | `paperless-scanner` | 🟨 | paperless-scanner |
 
-🟩 internal, or no route out · 🟨 no default route, only pinned `/32` routes · 🟥 has a default route
+🟩 internal, or no route out · 🟨 no default route, only pinned `/32` routes · 🟥 has a default route. This is per network: a container gets the most open network it joins, which is why Prometheus is red in the diagram (through `immich`) although its own network is green.
 
 </details>
 
