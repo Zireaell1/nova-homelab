@@ -9,7 +9,59 @@ The monitoring setup is actually a big one. It's built mainly on four services:
 * **Loki** - like Prometheus, but for logs. Alloy reads the systemd journal and sends it to Loki.
 * **Grafana** - queries all that stored data and shows it: dashboards, graphs, and the alerts.
 
-*(diagram: how the monitoring pieces connect)*
+```mermaid
+flowchart LR
+    subgraph NH["Nova · host"]
+        tf["textfile collectors<br/>backup, SMART, updates, certs, boot,<br/>modem, GPU, NPU, device backups, git mirror"]:::host
+        pex["podman exporter<br/>127.0.0.1:9882"]:::host
+        tsm["tailscaled<br/>100.100.100.100:80"]:::host
+        bb["blackbox probes"]:::host
+        alloy["Alloy<br/>node, cAdvisor, journal"]:::host
+    end
+
+    subgraph NC["Nova · containers"]
+        gate{{"Caddy + Authelia<br/>one-factor service accounts"}}:::edge
+        prom["Prometheus"]:::open
+        loki["Loki"]:::locked
+        graf["Grafana"]:::open
+    end
+
+    subgraph OR["Orion"]
+        eink["eink-display<br/>:9110"]:::host
+        oalloy["Alloy"]:::host
+    end
+
+    probes["router, modem, switch<br/>9.9.9.9, 1.1.1.1, Quad9 :53, gstatic 204<br/>4 cameras: ICMP + RTSP :554"]:::ext
+    targets["Frigate, Immich, HA, Authelia, Caddy,<br/>NUT, restic, Loki, Grafana, Prometheus"]:::ext
+    discord(("Discord")):::ext
+
+    tf --> alloy
+    pex --> alloy
+    tsm --> alloy
+    bb --> alloy
+    bb -. "ICMP, TCP, HTTP, DNS" .-> probes
+    alloy -- "remote_write :9080" --> prom
+    alloy -- "push :3100" --> loki
+    targets -. "scraped every 15 s" .-> prom
+
+    eink --> oalloy
+    oalloy -- "HTTPS: metrics + logs" --> gate
+    eink -- "HTTPS query, every 60 s" --> gate
+    gate --> prom
+    gate --> loki
+
+    prom -- "monitoring-backend" --> graf
+    loki -- "monitoring-backend" --> graf
+    graf -- "alerts" --> discord
+
+    classDef edge fill:#dbe4ff,stroke:#364fc7,color:#1b2a6b
+    classDef locked fill:#d3f9d8,stroke:#2b8a3e,color:#14401f
+    classDef open fill:#ffe3e3,stroke:#c92a2a,color:#5c1010
+    classDef host fill:#f1f3f5,stroke:#868e96,color:#212529
+    classDef ext fill:#f1f3f5,stroke:#868e96,color:#212529,stroke-dasharray:4 3
+```
+
+🟦 Caddy + Authelia · 🟩 no route out · 🟥 can reach the internet · ⬜ host process (dashed: outside Nova)
 
 Grafana also has a lot of alerts configured. It can alert about problems with containers, services, hardware and much more. Everything in Grafana is provisioned from the repo and set up by Ansible: the dashboards, the alert rules and the notification channel. Nothing is clicked together by hand.
 
