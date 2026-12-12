@@ -44,6 +44,132 @@ When you run the Ansible playbook, it isn't magically executing `podman run` com
 
 This means containers act exactly like native OS services. They auto-start on boot, perfectly respect dependency startup orders, and pump all of their logs directly into standard Linux `journalctl`.
 
+## The networks
+
+The isolation between the containers is built on three simple rules:
+
+1. **Every service gets its own network.** Whoever needs to talk to it joins that network: Caddy for the web, Prometheus for metrics, Home Assistant for MQTT.
+2. **Databases sit on a separate internal network** that only their app joins.
+3. **Caddy is the hub.** It joins every service's network and always has the `.2` address there, so "trust the proxy" is one address per service.
+
+Every network also has `isolate=strict`, so two containers can only talk to each other if they share a network. There are only two exceptions to the rules: Prometheus, which joins seven networks to reach everything it scrapes, and Home Assistant, which joins three.
+
+```mermaid
+flowchart LR
+    subgraph S1["Identity"]
+        apg["authelia-postgres"]:::locked
+        ard["authelia-redis"]:::locked
+        authelia["★ authelia"]:::locked
+        N_authbe{{"authelia-backend"}}:::net
+        N_auth{{"authelia"}}:::net
+    end
+    subgraph S2["Backup and UPS"]
+        rest["★ restic"]:::locked
+        nutx["nut-exporter"]:::pinned
+        N_rest{{"restic"}}:::net
+        N_nut{{"nut-exporter"}}:::net
+    end
+    subgraph S3["Photos"]
+        iml["immich-machine-learning"]:::open
+        imm["★ immich"]:::open
+        ipg["immich-postgres"]:::locked
+        ird["immich-redis"]:::locked
+        N_imm{{"immich"}}:::netopen
+        N_immbe{{"immich-backend"}}:::net
+    end
+    subgraph S4["Smart home and CCTV"]
+        mosq["mosquitto"]:::locked
+        frig["★ frigate"]:::pinned
+        z2m["★ zigbee2mqtt"]:::open
+        ha["★ homeassistant"]:::open
+        orgb["openrgb"]:::locked
+        N_home{{"home (MQTT)"}}:::net
+        N_orgb{{"openrgb"}}:::net
+    end
+    subgraph S5["Monitoring"]
+        graf["★ grafana"]:::open
+        loki["★ loki"]:::locked
+        N_mon{{"monitoring-backend"}}:::net
+        prom["★ prometheus"]:::open
+    end
+    subgraph S6["Documents"]
+        pap["★ paperless"]:::pinned
+        ppg["paperless-postgres"]:::locked
+        prd["paperless-redis"]:::locked
+        N_papbe{{"paperless-backend"}}:::net
+    end
+
+    apg --- N_authbe
+    ard --- N_authbe
+    authelia --- N_authbe
+    authelia --- N_auth
+    rest --- N_rest
+    nutx --- N_nut
+    iml --- N_imm
+    imm --- N_imm
+    imm --- N_immbe
+    ipg --- N_immbe
+    ird --- N_immbe
+    mosq --- N_home
+    frig --- N_home
+    z2m --- N_home
+    ha --- N_home
+    ha --- N_orgb
+    orgb --- N_orgb
+    graf --- N_mon
+    loki --- N_mon
+    pap --- N_papbe
+    ppg --- N_papbe
+    prd --- N_papbe
+
+    N_mon --- prom
+    N_auth === prom
+    N_rest === prom
+    N_nut === prom
+    N_imm === prom
+    N_home === prom
+
+    linkStyle 23,24,25,26,27 stroke:#c92a2a,stroke-width:3px
+
+    classDef locked fill:#d3f9d8,stroke:#2b8a3e,color:#14401f
+    classDef pinned fill:#fff3bf,stroke:#e67700,color:#5c3c00
+    classDef open fill:#ffe3e3,stroke:#c92a2a,color:#5c1010
+    classDef net fill:#f1f3f5,stroke:#495057,color:#212529
+    classDef netopen fill:#f1f3f5,stroke:#c92a2a,color:#5c1010,stroke-width:2px
+```
+
+Boxes are containers, coloured by what they can reach: 🟩 nothing outside · 🟨 only named addresses · 🟥 the internet. A container can reach as much as its most open network allows. Hexagons are the networks shared by more than one container (Caddy aside); a red outline means that network itself has a way out to the internet, which every container on it gets too. `★` means the container also has its own front-door network, shared only with Caddy. The thick red lines are Prometheus reaching into the other stacks. Not drawn, because they share a network with nobody but Caddy: Homepage, Vaultwarden, the scanner bridge, and Pi-hole (which uses the host's network stack).
+
+<details>
+<summary>Every network and who is on it</summary>
+
+| Network | Type | Members |
+|:--|:-:|:--|
+| `authelia` | 🟩 | caddy, authelia, prometheus |
+| `homepage` | 🟩 | caddy, homepage |
+| `frigate` | 🟨 | caddy, frigate |
+| `vaultwarden` | 🟥 | caddy, vaultwarden |
+| `zigbee2mqtt` | 🟥 | caddy, zigbee2mqtt |
+| `restic` | 🟩 | caddy, prometheus, restic |
+| `homeassistant` | 🟥 | caddy, homeassistant |
+| `immich` | 🟥 | caddy, immich, immich-machine-learning, prometheus |
+| `prometheus` | 🟩 | caddy, prometheus |
+| `loki` | 🟩 | caddy, loki |
+| `grafana` | 🟥 | caddy, grafana |
+| `paperless` | 🟨 | caddy, paperless |
+| `authelia-backend` | 🟩 | authelia, authelia-postgres, authelia-redis |
+| `immich-backend` | 🟩 | immich, immich-postgres, immich-redis |
+| `monitoring-backend` | 🟩 | grafana, loki, prometheus |
+| `home` | 🟩 | frigate, homeassistant, mosquitto, prometheus, zigbee2mqtt |
+| `openrgb` | 🟩 | homeassistant, openrgb |
+| `nut-exporter` | 🟨 | nut-exporter, prometheus |
+| `paperless-backend` | 🟩 | paperless, paperless-postgres, paperless-redis |
+| `paperless-scanner` | 🟨 | paperless-scanner |
+
+🟩 internal, or no route out · 🟨 no default route, only pinned `/32` routes · 🟥 has a default route
+
+</details>
+
 ---
 
 [← Ansible](03-ansible.md) · [Contents](../README.md#docs) · [Services Overview →](05-services-intro.md)
