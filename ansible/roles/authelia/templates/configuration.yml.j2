@@ -303,12 +303,6 @@ ntp:
 
 identity_providers:
   oidc:
-    authorization_policies:
-      admin:
-        default_policy: 'deny'
-        rules:
-          - policy: 'two_factor'
-            subject: 'group:admin'
     jwks:
       - algorithm: 'RS256'
         use: 'sig'
