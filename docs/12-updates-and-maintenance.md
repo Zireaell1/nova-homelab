@@ -31,6 +31,7 @@ There are a few exceptions to the rules above:
 * **The front door** (Caddy, its Cloudflare plugin, Authelia and Vaultwarden): patch releases come any day, after 3 days instead of 7. Security fixes for what guards everything else shouldn't wait a whole month.
 * **Postgres major versions** (Authelia, Paperless) need to be approved by hand on the dashboard. A major version needs a data migration (dump and restore), not just a merge.
 * **Immich's Postgres and Valkey** follow Immich's own compose file instead of their own releases, and a CI check makes sure they match.
+* **Frigate** gets its beta and RC releases too, not only the stable ones. I like its new features, its pre-releases are rare, and they haven't caused me much trouble so far. Like every `ghcr.io` image, they come without the 7-day wait, so I read the release notes before merging one.
 
 Automerge is turned on only for GitHub Actions (minor, patch and digest updates), since they only run CI and nothing gets deployed from them. Those PRs merge themselves shortly after CI passes. Everything else is merged by hand: merging a PR doesn't change the server, only the next deploy does.
 

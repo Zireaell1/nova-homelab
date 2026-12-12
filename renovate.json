@@ -54,6 +54,7 @@
   ],
   "packageRules": [
     {
+      "description": "Frigate: betas and RCs too, on purpose (new features, rare pre-releases; docs/12).",
       "matchPackageNames": [
         "ghcr.io/blakeblackshear/frigate"
       ],

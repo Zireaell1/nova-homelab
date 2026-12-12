@@ -9,7 +9,7 @@ While this repository is tailored to my personal infrastructure, I am always ope
 
 ## Linting and Standards
 
-This repository has an automated GitHub Actions workflow configured to run **Ansible Lint**. Your code will need to pass this check.
+Every pull request runs the CI workflow: ansible-lint, yamllint, ruff, shellcheck, the repository's own structural checks, and an end-to-end test of the backup. Your change will need to pass it. Run the same checks locally from `ansible/` with `make lint check` (shellcheck and the backup test run in CI only); [docs/14](docs/14-testing-and-ci.md) explains each one.
 
 > [!TIP]
 > If you use Visual Studio Code, I highly recommend installing the [official Ansible extension](https://marketplace.visualstudio.com/items?itemName=redhat.ansible). It catches most linting errors and formatting issues directly in the editor as you type.
