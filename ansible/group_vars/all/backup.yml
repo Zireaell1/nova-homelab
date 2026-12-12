@@ -1,4 +1,6 @@
 ---
+backup_timeout_hours: 6
+
 git_backup_repos:
   - name: "nova-homelab.git"
     url: "https://github.com/Zireaell1/nova-homelab.git"

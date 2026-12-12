@@ -20,7 +20,7 @@ ExecStopPost=-/usr/bin/systemctl --user start --no-block podman-prune.service
 StandardOutput=journal
 StandardError=journal
 
-TimeoutStartSec=6h
+TimeoutStartSec={{ backup_timeout_hours }}h
 TimeoutStopSec=5m
 
 CPUWeight=idle

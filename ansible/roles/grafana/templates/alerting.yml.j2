@@ -2458,7 +2458,7 @@ groups:
               datasourceUid: "{{ grafana_prometheus_datasource_name }}"
               model:
                 editorMode: code
-                expr: homelab_backup_duration_seconds > 2700
+                expr: homelab_backup_duration_seconds > {{ (backup_timeout_hours * 3600 * 0.8) | int }}
                 instant: true
                 intervalMs: 1000
                 legendFormat: __auto
@@ -2472,9 +2472,9 @@ groups:
           labels:
             severity: warning
           annotations:
-            summary: "The last backup took {{ '{{' }} with $values.A.Value {{ '}}' }}{{ '{{' }} humanizeDuration . {{ '}}' }}{{ '{{' }} end {{ '}}' }}, close to its 1h limit."
+            summary: "The last backup took {{ '{{' }} with $values.A.Value {{ '}}' }}{{ '{{' }} humanizeDuration . {{ '}}' }}{{ '{{' }} end {{ '}}' }}, close to its {{ backup_timeout_hours }}h limit."
             impact: "A little more data and the backup will be killed mid-run."
-            action: "Stage timings: `journalctl --user -u homelab-backup.service` · trim `backup_targets` or raise TimeoutStartSec"
+            action: "Stage timings: `journalctl --user -u homelab-backup.service` · trim `backup_targets`, or raise `backup_timeout_hours` (group_vars/all/backup.yml)"
           notification_settings:
             receiver: Discord
 
