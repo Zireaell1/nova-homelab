@@ -68,7 +68,6 @@
         owner: root
         group: root
         mode: "0644"
-        backup: true
       notify: Restart smartd
 
 - name: Intel GPU metrics block
