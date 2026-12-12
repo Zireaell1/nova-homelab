@@ -7,4 +7,4 @@ prometheus_image: "docker.io/prom/prometheus"
 # renovate: datasource=docker depName=docker.io/prom/prometheus
 prometheus_version: "v3.16.0-distroless"
 
-prometheus_retention_size: "20GB"
+prometheus_retention_size: "12GB"
