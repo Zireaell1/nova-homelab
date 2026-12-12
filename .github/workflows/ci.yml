@@ -96,7 +96,7 @@ jobs:
     timeout-minutes: 10
     env:
       # renovate: datasource=github-releases depName=restic/restic
-      E2E_RESTIC_VERSION: "0.19.1"
+      E2E_RESTIC_VERSION: "0.20.0"
       # renovate: datasource=github-releases depName=rclone/rclone
       E2E_RCLONE_VERSION: "1.76.0"
     steps:
