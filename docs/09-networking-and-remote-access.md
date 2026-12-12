@@ -69,6 +69,34 @@ Why not just use Podman's built-in `host.containers.internal`? It isn't `127.0.0
 
 For DNS there is Pi-hole, with a couple of public resolvers as a fallback. systemd-resolved, which Fedora runs by default, has its local DNS listener disabled to free port 53 for Pi-hole. Pi-hole is available on the LAN and over Tailscale (thanks to the subnet route above).
 
+```mermaid
+flowchart LR
+    lan["LAN devices"]:::ext
+    ts["Tailscale devices<br/>tailnet DNS = Pi-hole"]:::ext
+    nova["Nova itself<br/>127.0.0.1 first,<br/>Quad9 as fallback"]:::host
+    caddy{{"Caddy"}}:::edge
+    pih["Pi-hole<br/>:53 on Nova's LAN address + 127.0.0.1<br/>host network (pasta)"]:::open
+    rec[("Pi-hole local DNS records<br/>one per subdomain in endpoints.yml,<br/>all pointing to Nova")]:::host
+    q9(("Quad9")):::ext
+    gw["the home networks' gateways<br/>home, homelab, IoT"]:::ext
+
+    lan -- ":53" --> pih
+    ts -- ":53, through the /32 route" --> pih
+    nova --> pih
+    nova -. "fallback" .-> q9
+    caddy -- "web UI: host bus :8080" --> pih
+    rec --- pih
+    pih -- "public names" --> q9
+    pih -. "reverse lookups<br/>(device names)" .-> gw
+
+    classDef edge fill:#dbe4ff,stroke:#364fc7,color:#1b2a6b
+    classDef open fill:#ffe3e3,stroke:#c92a2a,color:#5c1010
+    classDef host fill:#f1f3f5,stroke:#495057,color:#212529,stroke-width:2px
+    classDef ext fill:#f1f3f5,stroke:#868e96,color:#212529,stroke-dasharray:4 3
+```
+
+🟦 Caddy · 🟥 can reach the internet · ⬜ Nova (solid) and everything outside it (dashed). The local records are generated from `endpoints.yml` (`pihole.env.j2` loops over it), so a new subdomain gets its DNS name with no extra step.
+
 ## Useful commands
 
 ```bash
