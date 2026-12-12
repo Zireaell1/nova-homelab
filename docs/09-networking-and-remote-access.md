@@ -18,6 +18,41 @@ Each interface has its own firewall zone:
 
 The ports open in each zone are listed in [`firewall/defaults/main.yml`](../ansible/roles/firewall/defaults/main.yml).
 
+```mermaid
+flowchart TB
+    inet(("Internet")):::ext
+    cgnat["LTE carrier<br/>CGNAT, no inbound"]:::ext
+    modem["Modem<br/>bridge mode"]:::ext
+    router["Router + access point<br/>gateway, DHCP, Wi-Fi"]:::ext
+    ts(("Tailnet<br/>remote devices")):::ext
+
+    subgraph LAN["LAN (its VLANs drawn as one)"]
+        n1["Nova, primary NIC<br/>firewalld zone: public"]:::host
+        orion["Orion, Raspberry Pi<br/>e-ink display, Wi-Fi"]:::ext
+        other["Other devices<br/>wired + Wi-Fi"]:::ext
+    end
+    subgraph VC["CCTV segment: no gateway"]
+        n2["Nova, secondary NIC, static /24<br/>firewalld zone: isolated<br/>DROP + ntp"]:::locked
+        sw["PoE switch"]:::ext
+        cams["cameras"]:::ext
+    end
+
+    inet --- cgnat --- modem -- "WAN" --- router
+    router --- n1
+    router -. "Wi-Fi" .- orion
+    router --- other
+    n1 == "same host" === n2
+    n2 --- sw --- cams
+    cams -. "NTP" .-> n2
+    n1 -. "Tailscale, outbound only<br/>advertises Nova's /32" .- ts
+
+    classDef host fill:#f1f3f5,stroke:#495057,color:#212529,stroke-width:2px
+    classDef locked fill:#d3f9d8,stroke:#2b8a3e,color:#14401f
+    classDef ext fill:#f1f3f5,stroke:#868e96,color:#212529,stroke-dasharray:4 3
+```
+
+🟩 no route out · ⬜ Nova (solid) and everything outside it (dashed)
+
 ## Remote access: Tailscale
 
 Access from outside goes through Tailscale. I know a lot of people prefer a public setup, but I'm currently behind CGNAT (no incoming connections are possible at all), and I don't have that much time to follow every vulnerability and update everything right away. So Tailscale seems like the safer solution: no port forwards, and no public DNS records.

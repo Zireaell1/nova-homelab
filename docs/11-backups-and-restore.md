@@ -15,6 +15,37 @@ Backups are probably the most important part of this whole setup, so I spent a l
 
 This is the classic 3-2-1: the live data, a local copy on a second disk, and an offsite copy.
 
+```mermaid
+flowchart LR
+    gh(("GitHub")):::ext
+    devs["Other devices<br/>restic over HTTPS"]:::ext
+    b2(("Backblaze B2")):::ext
+
+    subgraph NOVA["Nova"]
+        gs["git-sync<br/>right before the backup"]:::host
+        data[("service data<br/>backup.yml, repo mirrors, vault")]:::host
+        bak["homelab-backup, nightly<br/>stop · snapshot · start · check · B2 · prune"]:::host
+        hrepo[("/mnt/backup/homelab")]:::host
+        gate{{"Caddy + Authelia<br/>one user per device"}}:::edge
+        rest["rest-server :8000"]:::locked
+        drepo[("/mnt/backup/rest-server-data<br/>one repo per device")]:::host
+    end
+
+    gh -- "mirrors pulled" --> gs --> data
+    data --> bak
+    bak -- "restic snapshot" --> hrepo
+    hrepo -- "rclone sync" --> b2
+    devs --> gate --> rest --> drepo
+    drepo -- "rclone sync, cloud tier only" --> b2
+
+    classDef edge fill:#dbe4ff,stroke:#364fc7,color:#1b2a6b
+    classDef locked fill:#d3f9d8,stroke:#2b8a3e,color:#14401f
+    classDef host fill:#f1f3f5,stroke:#495057,color:#212529,stroke-width:2px
+    classDef ext fill:#f1f3f5,stroke:#868e96,color:#212529,stroke-dasharray:4 3
+```
+
+🟦 Caddy + Authelia · 🟩 no route out · ⬜ Nova (solid) and everything outside it (dashed)
+
 ## What is backed up?
 
 It's not only the containers:

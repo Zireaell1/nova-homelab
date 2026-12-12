@@ -55,6 +55,37 @@ For the services that *are* behind Authelia, there are three ways authentication
 
 All the ACL (Access Control List) rules defining exactly which users can access which subdomains are located in `roles/authelia/templates/configuration.yml.j2`.
 
+```mermaid
+flowchart LR
+    cli["Browsers and apps<br/>LAN + Tailscale"]:::ext
+    svc["Service accounts<br/>Orion, backup clients"]:::ext
+    pap["Paperless<br/>OIDC back-channel"]:::pinned
+    bus["host bus :443"]:::host
+    caddy{{"Caddy :443"}}:::edge
+    authelia["Authelia :9091"]:::edge
+    apg["Postgres"]:::locked
+    ard["Redis"]:::locked
+    cf(("Cloudflare API")):::ext
+    ups["The services<br/>if the rule allows it"]:::ext
+
+    cli --> caddy
+    svc --> caddy
+    pap -.-> bus --> caddy
+    caddy -- "forward_auth on every subdomain<br/>+ the auth portal and OIDC" --> authelia
+    authelia -- "authelia-backend" --> apg
+    authelia -- "authelia-backend" --> ard
+    caddy -- "ACME DNS-01<br/>wildcard certificate" --> cf
+    caddy --> ups
+
+    classDef edge fill:#dbe4ff,stroke:#364fc7,color:#1b2a6b
+    classDef locked fill:#d3f9d8,stroke:#2b8a3e,color:#14401f
+    classDef pinned fill:#fff3bf,stroke:#e67700,color:#5c3c00
+    classDef host fill:#f1f3f5,stroke:#495057,color:#212529,stroke-width:2px
+    classDef ext fill:#f1f3f5,stroke:#868e96,color:#212529,stroke-dasharray:4 3
+```
+
+🟦 Caddy + Authelia · 🟩 no route out · 🟨 only named addresses · ⬜ Nova (solid) and everything outside it (dashed)
+
 ---
 
 ## Vaultwarden
