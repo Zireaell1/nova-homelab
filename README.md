@@ -128,6 +128,10 @@ Third-party material that lives in or is fetched by this repo (the services them
 * Service icons in `roles/homepage/files/icons/` — [selfh.st/icons](https://github.com/selfhst/icons), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); unchanged apart from the file names. The logos are trademarks of their projects, used only to identify each service.
 * 3D-printed rack parts — credited in [docs/01-hardware-and-rack.md](docs/01-hardware-and-rack.md).
 
+## Useful resources
+Projects and write-ups that shaped how parts of this repo work:
+* [eriksjolund/podman-caddy-socket-activation](https://github.com/eriksjolund/podman-caddy-socket-activation) — rootless Caddy started by a systemd `.socket`, which is how `caddy.socket` binds 80/443 without root and keeps the client source IP.
+
 ## License
 
 MIT: you can take whatever you want. And if you improve something or find a better way, an issue or a PR is always welcome. That's how the knowledge comes back.
