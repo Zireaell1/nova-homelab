@@ -4,19 +4,28 @@
     name: nut-driver-enumerator.service
     state: restarted
     daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: nut_restart_nut_enumerator
+  failed_when: >-
+    nut_restart_nut_enumerator is failed
+    and not (ansible_check_mode and nut_restart_nut_enumerator.msg is search("Could not find the requested service"))
 
 - name: Restart NUT server
   ansible.builtin.systemd:
     name: nut-server.service
     state: restarted
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: nut_restart_nut_server
+  failed_when: >-
+    nut_restart_nut_server is failed
+    and not (ansible_check_mode and nut_restart_nut_server.msg is search("Could not find the requested service"))
 
 - name: Restart NUT monitor
   ansible.builtin.systemd:
     name: nut-monitor.service
     state: restarted
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: nut_restart_nut_monitor
+  failed_when: >-
+    nut_restart_nut_monitor is failed
+    and not (ansible_check_mode and nut_restart_nut_monitor.msg is search("Could not find the requested service"))
 
 - name: Reload udev rules
   ansible.builtin.command: udevadm control --reload

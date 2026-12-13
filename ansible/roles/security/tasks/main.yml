@@ -44,4 +44,7 @@
     name: "fail2ban.service"
     state: started
     enabled: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: security_core_os
+  failed_when: >-
+    security_core_os is failed
+    and not (ansible_check_mode and security_core_os.msg is search("Could not find the requested service"))

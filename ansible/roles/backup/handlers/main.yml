@@ -5,7 +5,10 @@
     scope: user
     state: restarted
     daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: backup_restart_homelab_backup_timer
+  failed_when: >-
+    backup_restart_homelab_backup_timer is failed
+    and not (ansible_check_mode and backup_restart_homelab_backup_timer.msg is search("Could not find the requested service"))
 
 - name: Restart device-backup-freshness timer
   ansible.builtin.systemd:
@@ -13,4 +16,7 @@
     scope: user
     state: restarted
     daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: backup_restart_device_backup_freshness
+  failed_when: >-
+    backup_restart_device_backup_freshness is failed
+    and not (ansible_check_mode and backup_restart_device_backup_freshness.msg is search("Could not find the requested service"))

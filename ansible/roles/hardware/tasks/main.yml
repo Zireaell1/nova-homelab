@@ -22,7 +22,10 @@
     dev: "/dev/{{ hardware_vg_name }}/{{ item.name }}"
   loop: "{{ hardware_target_lvs }}"
   when: item.manage_fs_and_mount | default(false) | bool
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: hardware_xfs_filesystem_formatted_lvs
+  failed_when: >-
+    hardware_xfs_filesystem_formatted_lvs is failed
+    and not (ansible_check_mode and hardware_xfs_filesystem_formatted_lvs.msg is search("Device .* not found"))
 
 - name: Ensure required LVs are in fstab and mounted
   ansible.posix.mount:
@@ -113,4 +116,7 @@
     daemon_reload: true
   loop:
     - fstrim.timer
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: hardware_hardware_timers
+  failed_when: >-
+    hardware_hardware_timers is failed
+    and not (ansible_check_mode and hardware_hardware_timers.msg is search("Could not find the requested service"))

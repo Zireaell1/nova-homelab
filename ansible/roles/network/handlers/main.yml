@@ -3,7 +3,10 @@
   ansible.builtin.systemd:
     name: systemd-resolved.service
     state: restarted
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: network_restart_systemd_resolved
+  failed_when: >-
+    network_restart_systemd_resolved is failed
+    and not (ansible_check_mode and network_restart_systemd_resolved.msg is search("Could not find the requested service"))
 
 - name: Apply primary network interface changes
   community.general.nmcli:
@@ -21,4 +24,7 @@
   ansible.builtin.service:
     name: chronyd.service
     state: restarted
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: network_restart_chronyd
+  failed_when: >-
+    network_restart_chronyd is failed
+    and not (ansible_check_mode and network_restart_chronyd.msg is search("Could not find the requested service"))

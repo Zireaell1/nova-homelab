@@ -127,7 +127,10 @@
     enabled: true
     state: "{{ 'restarted' if (rpi_base_watchdog_script is changed or rpi_base_watchdog_unit is changed) else 'started' }}"
     daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: rpi_base_run_wifi_watchdog
+  failed_when: >-
+    rpi_base_run_wifi_watchdog is failed
+    and not (ansible_check_mode and rpi_base_run_wifi_watchdog.msg is search("Could not find the requested service"))
 
 - name: Enable the nightly reboot timer
   ansible.builtin.systemd:
@@ -135,7 +138,10 @@
     enabled: true
     state: started
     daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: rpi_base_enable_nightly_reboot_timer
+  failed_when: >-
+    rpi_base_enable_nightly_reboot_timer is failed
+    and not (ansible_check_mode and rpi_base_enable_nightly_reboot_timer.msg is search("Could not find the requested service"))
 
 - name: Flush rpi_base handlers
   ansible.builtin.meta: flush_handlers

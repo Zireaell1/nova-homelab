@@ -249,7 +249,10 @@
     state: started
     enabled: true
   when: alloy_enable_smartmon
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_smartmon_daemon
+  failed_when: >-
+    alloy_smartmon_daemon is failed
+    and not (ansible_check_mode and alloy_smartmon_daemon.msg is search("Could not find the requested service"))
 
 - name: Ensure Intel GPU metrics service is enabled and running
   ansible.builtin.systemd:
@@ -257,7 +260,10 @@
     state: started
     enabled: true
   when: alloy_enable_intel_gpu
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_intel_gpu_metrics
+  failed_when: >-
+    alloy_intel_gpu_metrics is failed
+    and not (ansible_check_mode and alloy_intel_gpu_metrics.msg is search("Could not find the requested service"))
 
 - name: Ensure Intel NPU metrics service is enabled and running
   ansible.builtin.systemd:
@@ -265,7 +271,10 @@
     state: started
     enabled: true
   when: alloy_enable_intel_npu
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_intel_npu_metrics
+  failed_when: >-
+    alloy_intel_npu_metrics is failed
+    and not (ansible_check_mode and alloy_intel_npu_metrics.msg is search("Could not find the requested service"))
 
 - name: Ensure the modem metrics service is enabled and running
   ansible.builtin.systemd:
@@ -274,7 +283,10 @@
     enabled: true
     daemon_reload: true
   when: alloy_enable_modem_metrics
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_modem_metrics
+  failed_when: >-
+    alloy_modem_metrics is failed
+    and not (ansible_check_mode and alloy_modem_metrics.msg is search("Could not find the requested service"))
 
 - name: Ensure smartd is enabled and running
   ansible.builtin.systemd:
@@ -282,11 +294,17 @@
     state: started
     enabled: true
   when: alloy_enable_smartmon
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_smartd
+  failed_when: >-
+    alloy_smartd is failed
+    and not (ansible_check_mode and alloy_smartd.msg is search("Could not find the requested service"))
 
 - name: Ensure Alloy is enabled and running
   ansible.builtin.systemd:
     name: alloy.service
     state: started
     enabled: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_alloy
+  failed_when: >-
+    alloy_alloy is failed
+    and not (ansible_check_mode and alloy_alloy.msg is search("Could not find the requested service"))

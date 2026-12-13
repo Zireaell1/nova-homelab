@@ -216,4 +216,7 @@
   loop:
     - homelab-backup.timer
     - device-backup-freshness.timer
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: backup_enable_start_timers
+  failed_when: >-
+    backup_enable_start_timers is failed
+    and not (ansible_check_mode and backup_enable_start_timers.msg is search("Could not find the requested service"))

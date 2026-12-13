@@ -156,4 +156,7 @@
           | select('search', '\.container$')
           | map('regex_replace', '\.container$', '.service')
           | list) }}
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: podman_service_units_desired_state
+  failed_when: >-
+    podman_service_units_desired_state is failed
+    and not (ansible_check_mode and podman_service_units_desired_state.msg is search("Could not find the requested service"))

@@ -3,14 +3,20 @@
   ansible.builtin.systemd:
     name: alloy.service
     state: restarted
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_restart_alloy
+  failed_when: >-
+    alloy_restart_alloy is failed
+    and not (ansible_check_mode and alloy_restart_alloy.msg is search("Could not find the requested service"))
 
 - name: Restart smartmon service
   ansible.builtin.systemd:
     name: smartmon.service
     state: restarted
     daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_restart_smartmon
+  failed_when: >-
+    alloy_restart_smartmon is failed
+    and not (ansible_check_mode and alloy_restart_smartmon.msg is search("Could not find the requested service"))
 
 - name: Restart updates timer
   ansible.builtin.systemd:
@@ -19,7 +25,10 @@
     enabled: true
     daemon_reload: true
   when: alloy_enable_updates
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_restart_updates_timer
+  failed_when: >-
+    alloy_restart_updates_timer is failed
+    and not (ansible_check_mode and alloy_restart_updates_timer.msg is search("Could not find the requested service"))
 
 - name: Restart boot metrics timer
   ansible.builtin.systemd:
@@ -28,31 +37,46 @@
     enabled: true
     daemon_reload: true
   when: alloy_enable_boot_metrics
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_restart_boot_metrics_timer
+  failed_when: >-
+    alloy_restart_boot_metrics_timer is failed
+    and not (ansible_check_mode and alloy_restart_boot_metrics_timer.msg is search("Could not find the requested service"))
 
 - name: Restart smartd
   ansible.builtin.systemd:
     name: smartd.service
     state: restarted
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_restart_smartd
+  failed_when: >-
+    alloy_restart_smartd is failed
+    and not (ansible_check_mode and alloy_restart_smartd.msg is search("Could not find the requested service"))
 
 - name: Restart intel gpu metrics service
   ansible.builtin.systemd:
     name: intel-gpu-metrics.service
     state: restarted
     daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_restart_intel_gpu_metrics
+  failed_when: >-
+    alloy_restart_intel_gpu_metrics is failed
+    and not (ansible_check_mode and alloy_restart_intel_gpu_metrics.msg is search("Could not find the requested service"))
 
 - name: Restart intel npu metrics service
   ansible.builtin.systemd:
     name: intel-npu-metrics.service
     state: restarted
     daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_restart_intel_npu_metrics
+  failed_when: >-
+    alloy_restart_intel_npu_metrics is failed
+    and not (ansible_check_mode and alloy_restart_intel_npu_metrics.msg is search("Could not find the requested service"))
 
 - name: Restart modem metrics service
   ansible.builtin.systemd:
     name: modem-metrics.service
     state: restarted
     daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: alloy_restart_modem_metrics
+  failed_when: >-
+    alloy_restart_modem_metrics is failed
+    and not (ansible_check_mode and alloy_restart_modem_metrics.msg is search("Could not find the requested service"))

@@ -58,10 +58,16 @@
     - nut-server.service
     - nut-monitor.service
     - nut.target
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: nut_continuous_nut_started
+  failed_when: >-
+    nut_continuous_nut_started is failed
+    and not (ansible_check_mode and nut_continuous_nut_started.msg is search("Could not find the requested service"))
 
 - name: Ensure NUT enumerator service is enabled
   ansible.builtin.systemd:
     name: nut-driver-enumerator.service
     enabled: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: nut_nut_enumerator
+  failed_when: >-
+    nut_nut_enumerator is failed
+    and not (ansible_check_mode and nut_nut_enumerator.msg is search("Could not find the requested service"))

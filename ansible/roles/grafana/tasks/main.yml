@@ -34,7 +34,10 @@
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0644"
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: grafana_fetch_node_exporter_full
+  failed_when: >-
+    grafana_fetch_node_exporter_full is failed
+    and not (ansible_check_mode and grafana_fetch_node_exporter_full.msg is search("Destination .* does not exist"))
 
 - name: Deploy Grafana
   ansible.builtin.include_role:

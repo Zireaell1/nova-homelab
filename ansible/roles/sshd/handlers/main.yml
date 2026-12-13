@@ -3,4 +3,7 @@
   ansible.builtin.service:
     name: "{{ sshd_service_name[ansible_facts['os_family']] }}.service"
     state: reloaded
-  ignore_errors: "{{ ansible_check_mode }}"
+  register: sshd_reload_sshd
+  failed_when: >-
+    sshd_reload_sshd is failed
+    and not (ansible_check_mode and sshd_reload_sshd.msg is search("Could not find the requested service"))
