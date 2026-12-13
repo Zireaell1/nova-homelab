@@ -21,7 +21,12 @@ Keep reading below if you want to know more about the hardware, the services I'm
 
 > [!NOTE]
 > **Project status**
-> The project is mostly done: the Ansible code, the configs and all the tools are stable. Changes still come regularly: fixes, adjustments when an update needs them, and sometimes new features. What's left are a few TODOs in the docs, mostly photos, which will come over time.
+> The project is mostly done: the Ansible code, the configs and all the tools are stable. Changes still come regularly: fixes, adjustments when an update needs them, and sometimes new features. What's still open:
+>
+> * photos for the docs (the `(image: …)` markers);
+> * Cockpit: installed, but closed at the firewall until I decide whether it stays;
+>
+> The docs are also a website: **[zireaell1.github.io/nova-homelab](https://zireaell1.github.io/nova-homelab/)**.
 
 > [!NOTE]
 > **AI Transparency Notice**
