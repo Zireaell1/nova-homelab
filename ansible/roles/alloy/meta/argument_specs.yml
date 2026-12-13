@@ -61,7 +61,7 @@ argument_specs:
         description: Extra packages the updates collector needs, keyed by ansible_facts['os_family'].
       alloy_updates_on_calendar:
         type: str
-        default: "*-*-* 06:00:00"
+        default: "*-*-* 03:00:00"
         description: systemd OnCalendar= for homelab-updates.timer.
       alloy_enable_boot_metrics:
         type: bool

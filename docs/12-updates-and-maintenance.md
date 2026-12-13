@@ -42,7 +42,7 @@ There are two ways to update the OS packages:
 * **`make nova_update` / `make orion_update`.** On Nova, the backup guard stops the playbook if the backup is running at that moment. After the upgrade, both playbooks check whether a reboot is needed and refresh the update metrics. Nova never reboots on its own, so that one is up to me. Orion reboots itself at night (04:45) when an update needs it.
 * **The `up` command** in the shell, on the server itself. It upgrades the packages and refreshes the metrics, but it has no backup guard and no reboot check.
 
-Every morning around 06:00, an update collector runs on both hosts and reports:
+Every night at 03:00, an update collector runs on both hosts and reports:
 
 * whether a reboot is required;
 * config files left over after an upgrade (`.rpmnew`, `.rpmsave`);

@@ -27,7 +27,7 @@ alloy_updates_packages:
     - python3
   Debian: []
 
-alloy_updates_on_calendar: "*-*-* 06:00:00"
+alloy_updates_on_calendar: "*-*-* 03:00:00"
 
 alloy_smartd_conf_path: /etc/smartmontools/smartd.conf
 

@@ -125,6 +125,16 @@ So if the logs suggest DNS issues, let's check the DNS metrics: and indeed, the 
 
 One more note about Grafana itself: remember that everything there is configured through provisioning. That means if you edit an existing dashboard or alert in Grafana, it can't be saved there. It has to be exported, pasted into the repo properly, and then deployed with Ansible.
 
+## Useful commands
+
+```bash
+sudo smartctl -a /dev/nvme0                                         # everything SMART knows about a disk
+sudo smartctl -l selftest /dev/sdX | head -8                        # the last self-tests: "Completed without error", or why not
+sudo smartctl -c /dev/sdX | grep -iA1 'extended self-test'          # HDD: how long the drive says a long test takes
+sudo smartctl -c /dev/sdX | grep -iA1 'self-test execution status'  # HDD: a test running now, how much is left
+sudo smartctl -l selftest /dev/nvme0 | grep 'Self-test status'      # NVMe: a test running now, % completed
+```
+
 ## Not automated
 
 If you want Discord notifications, create a webhook in the Discord channel's settings (Integrations → Webhooks) and copy its URL into the Ansible vault.
