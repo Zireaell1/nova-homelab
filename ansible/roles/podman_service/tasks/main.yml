@@ -33,6 +33,7 @@
   loop: "{{ podman_service_templates }}"
   loop_control:
     label: "{{ item.dest }}"
+  when: item.enabled | default(true) | bool
   no_log: "{{ item.no_log | default(false) }}"
   register: podman_service_config
 

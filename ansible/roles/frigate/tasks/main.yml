@@ -1,9 +1,25 @@
 ---
+- name: Look for the pinned Frigate image
+  containers.podman.podman_image_info:
+    name: "{{ frigate_image }}:{{ frigate_version }}"
+  register: frigate_pinned_image
+  check_mode: false
+
 - name: Pull the pinned Frigate image
   containers.podman.podman_image:
     name: "{{ frigate_image }}:{{ frigate_version }}"
     state: present
-  check_mode: false
+
+- name: Can nginx.conf be read from the image
+  ansible.builtin.set_fact:
+    frigate_nginx_readable: "{{ not ansible_check_mode or frigate_pinned_image.images | length > 0 }}"
+
+- name: Dry run before the new image is pulled
+  ansible.builtin.debug:
+    msg: >-
+      {{ frigate_image }}:{{ frigate_version }} isn't pulled yet, and a dry run doesn't download it:
+      nginx.conf is left out of this dry run. A real run pulls the image and patches it as usual.
+  when: not frigate_nginx_readable
 
 - name: Read the image's own nginx.conf
   ansible.builtin.command:
@@ -20,6 +36,7 @@
   register: frigate_nginx_stock
   changed_when: false
   check_mode: false
+  when: frigate_nginx_readable
 
 - name: Patch it
   ansible.builtin.set_fact:
@@ -34,6 +51,7 @@
       \1    default 1;
       \1}
       \1access_log /dev/stdout main if=$frigate_access_log;
+  when: frigate_nginx_readable
 
 - name: Every patch applied exactly once
   ansible.builtin.assert:
@@ -46,6 +64,7 @@
       (worker_processes auto; / access_log /dev/stdout main;). Update the patch in
       roles/frigate/tasks/main.yml. Nothing was deployed.
     quiet: true
+  when: frigate_nginx_readable
 
 - name: Deploy Frigate
   ansible.builtin.include_role:
@@ -71,5 +90,6 @@
       - src: nginx.conf.j2
         dest: "{{ stacks_path }}/frigate/nginx/nginx.conf"
         mode: "0644"
+        enabled: "{{ frigate_nginx_readable }}"
     podman_service_quadlets: ["frigate.container"]
     podman_service_images: ["{{ frigate_image }}:{{ frigate_version }}"]
