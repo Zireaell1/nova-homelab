@@ -26,7 +26,7 @@ RUN git -c advice.detachedHead=false clone --depth 1 --branch {{ openrgb_version
     mkdir build && \
     cd build && \
     qmake6 CONFIG+=release ../OpenRGB.pro && \
-    make -j$(($(nproc) > 3 ? $(nproc) - 2 : 1)) && \
+    make -j$(($(nproc) > 5 ? $(nproc) - 4 : 1)) && \
     strip openrgb
 
 FROM docker.io/library/debian:{{ openrgb_base_image_version }} AS runtime
@@ -60,4 +60,4 @@ EXPOSE 6742
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
 
-CMD [ "/app/openrgb", "--server", "--server-port", "6742" ]
+CMD [ "/app/openrgb", "--server", "--server-host", "0.0.0.0", "--server-port", "6742" ]
