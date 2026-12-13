@@ -32,6 +32,7 @@ GANTT_CSS = (
     ".taskText,[class*=taskTextOutside],.sectionTitle,.titleText"
     "{font-size:17px!important}"
     ".tick text{font-size:14px!important}"
+    ".taskText[class*=doneText]{fill:#1f2328!important}"
 )
 GANTT_CONFIG = f"---\nconfig:\n  gantt:\n    barHeight: 26\n    barGap: 8\n  themeCSS: '{GANTT_CSS}'\n---\n"
 SHALLOW_ITEM = re.compile(r"^( {2,3})((?:\d+[.)]|[-*+]) .*)$", re.S)

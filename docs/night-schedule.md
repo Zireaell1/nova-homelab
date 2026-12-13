@@ -30,7 +30,7 @@ gantt
     section Other
     Paperless sanity check (Sunday)  : 00:30, 10m
     Paperless empties its trash      : 03:00, 5m
-    Pending-updates check            : 03:00, 2m
+    Pending-updates check            : 03:00, 5m
 
     section Maintenance
     Device maintenance, alerts muted (Sunday) : done, 01:55, 55m
