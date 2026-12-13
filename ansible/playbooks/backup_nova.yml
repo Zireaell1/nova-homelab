@@ -11,7 +11,7 @@
         scope: user
         state: started
       register: backup_nova_run
-      async: 21600
+      async: "{{ backup_timeout_hours * 3600 + 600 }}"
       poll: 30
       ignore_errors: true
 
