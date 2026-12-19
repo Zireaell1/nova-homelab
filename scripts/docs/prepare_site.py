@@ -34,7 +34,7 @@ GANTT_CSS = (
     ".tick text{font-size:14px!important}"
     ".taskText[class*=doneText]{fill:#1f2328!important}"
 )
-GANTT_CONFIG = f"---\nconfig:\n  gantt:\n    barHeight: 26\n    barGap: 8\n  themeCSS: '{GANTT_CSS}'\n---\n"
+GANTT_CONFIG = f"---\nconfig:\n  gantt:\n    barHeight: 26\n    barGap: 8\n    fontSize: 17\n  themeCSS: '{GANTT_CSS}'\n---\n"
 SHALLOW_ITEM = re.compile(r"^( {2,3})((?:\d+[.)]|[-*+]) .*)$", re.S)
 # lines a list may follow directly: another item, indented text, a quote, a table, a heading
 NO_GAP_NEEDED = re.compile(r"^(?:\d+[.)] |[-*+] |\s|>|\||#)")
