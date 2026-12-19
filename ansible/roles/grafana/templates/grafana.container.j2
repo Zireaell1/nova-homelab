@@ -29,7 +29,7 @@ Volume={{ monitoring_path }}/grafana/dashboards:/var/lib/grafana/dashboards:ro,Z
 Volume={{ monitoring_path }}/grafana/data:/var/lib/grafana:Z
 
 # --- Networking ---
-Network=grafana.network
+Network=grafana.network:ip={{ podman_service_ips['grafana'] }}
 Network=monitoring-backend.network
 
 # --- Configuration / Env ---
