@@ -5,7 +5,7 @@ podman_user_env:
 podman_unprivileged_port_start: 53
 
 # every network has a pinned /24 = <prefix>.<id>.0/24.
-#   .1 gateway | .2 caddy, .3 the service (front doors only) | .128-.254 dynamic (IPRange)
+#   .1 gateway | .2 caddy, .3 the service (front doors only) | .129+ dynamic (IPRange .128/25)
 # caddy: true   -> caddy joins it at .2 (rendered in caddy.container.j2), the container of
 #                  the same name at .3 (podman_service_ips); CI checks both
 # egress: false -> no default route: reachable through published ports, no internet
