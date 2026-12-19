@@ -44,6 +44,10 @@
 	forward_auth authelia:9091 {
 		uri /api/authz/forward-auth
 	}
+	request_header -Remote-User
+	request_header -Remote-Groups
+	request_header -Remote-Email
+	request_header -Remote-Name
 }
 
 (standard) {
