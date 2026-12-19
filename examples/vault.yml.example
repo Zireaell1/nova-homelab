@@ -112,7 +112,7 @@ vault_mosquitto_zigbee2mqtt_password: "" # [pair:mqtt]
 vault_mosquitto_frigate_user: "" # [pair:mqtt]
 vault_mosquitto_frigate_password: "" # [pair:mqtt]
 
-vault_mosquitto_homeassistant_user: "" # [record][pair:mqtt] typed into HA's MQTT integration
+vault_mosquitto_homeassistant_user: "" # [pair:mqtt] typed into HA's MQTT integration; Mosquitto's ACL names it too
 vault_mosquitto_homeassistant_password: "" # [record][pair:mqtt]
 
 vault_mosquitto_pwfile_content: "" # [pair:mqtt] mosquitto_passwd output for all three users
