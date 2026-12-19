@@ -224,7 +224,9 @@
         group: root
         mode: "0755"
         validate: "bash -n %s"
-      notify: Restart boot metrics timer
+      notify:
+        - Restart boot metrics timer
+        - Run boot metrics collector
 
     - name: Deploy boot metrics service and timer
       ansible.builtin.template:
@@ -238,7 +240,9 @@
         - { src: boot-metrics.timer.j2, dest: homelab-boot-metrics.timer }
       loop_control:
         label: "{{ item.dest }}"
-      notify: Restart boot metrics timer
+      notify:
+        - Restart boot metrics timer
+        - Run boot metrics collector
 
 - name: Flush handlers to restart Alloy if configurations changed
   ansible.builtin.meta: flush_handlers

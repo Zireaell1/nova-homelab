@@ -42,6 +42,17 @@
     alloy_restart_boot_metrics_timer is failed
     and not (ansible_check_mode and alloy_restart_boot_metrics_timer.msg is search("Could not find the requested service"))
 
+- name: Run boot metrics collector
+  ansible.builtin.systemd:
+    name: homelab-boot-metrics.service
+    state: started
+    no_block: true
+  when: alloy_enable_boot_metrics
+  register: alloy_run_boot_metrics
+  failed_when: >-
+    alloy_run_boot_metrics is failed
+    and not (ansible_check_mode and alloy_run_boot_metrics.msg is search("Could not find the requested service"))
+
 - name: Restart smartd
   ansible.builtin.systemd:
     name: smartd.service
