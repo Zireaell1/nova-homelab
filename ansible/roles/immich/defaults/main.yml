@@ -11,7 +11,7 @@ immich_image: "ghcr.io/immich-app/immich-server"
 # renovate: datasource=docker depName=immich packageName=ghcr.io/immich-app/immich-server
 immich_version: "v3.4.2"
 
-immich_machine_learning_memory_limit: "6g"
+immich_machine_learning_memory_limit: "10g"
 
 immich_machine_learning_image: "ghcr.io/immich-app/immich-machine-learning"
 
