@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nova's colours</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 24px;
+            background: {{ theme.bg }};
+            color: {{ theme.fg }};
+            font: 15px/1.5 system-ui, sans-serif;
+        }
+
+        h1, h2 { color: {{ theme.fg_bright }}; font-weight: 600; }
+        h1 span { color: {{ theme.accent }}; }
+        a { color: {{ theme.accent_light }}; }
+        code { font: 13px ui-monospace, monospace; color: {{ theme.muted }}; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .swatch {
+            border: 1px solid {{ theme.border }};
+            border-radius: 8px;
+            overflow: hidden;
+            background: {{ theme.bg_raised }};
+        }
+
+        .swatch div { height: 64px; }
+        .swatch p { margin: 6px 10px 8px; }
+    </style>
+</head>
+
+<body>
+    <h1><span>✦</span> Nova's colours</h1>
+    <p>From <code>ansible/group_vars/all/theme.yml</code>. Change a line there, run <code>make preview</code> again, reload.</p>
+{% for key, value in theme.items() %}
+{% if value is mapping %}
+    <h2>{{ key }}</h2>
+    <div class="grid">
+{% for sub, colour in value.items() %}
+        <div class="swatch"><div style="background: {{ colour }}"></div><p>{{ sub }}<br><code>{{ colour }}</code></p></div>
+{% endfor %}
+    </div>
+{% else %}
+{% if loop.first or loop.previtem[1] is mapping %}
+    <h2>terminal and accents</h2>
+    <div class="grid">
+{% endif %}
+        <div class="swatch"><div style="background: {{ value }}"></div><p>{{ key }}<br><code>{{ value }}</code></p></div>
+{% if loop.last or loop.nextitem[1] is mapping %}
+    </div>
+{% endif %}
+{% endif %}
+{% endfor %}
+
+    <h2>Rendered files</h2>
+    <ul>
+{% for file in preview_files %}
+        <li><a href="{{ file }}">{{ file }}</a></li>
+{% endfor %}
+    </ul>
+</body>
+
+</html>

@@ -1,0 +1,66 @@
+---
+# Renders every template that takes colours from theme.yml, plus a swatch page of the palette.
+#
+# Output: <repo>/.cache/preview, emptied on every run.
+
+- name: Render the themed files for a preview
+  hosts: nova
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    preview_dest: "{{ playbook_dir }}/../../.cache/preview"
+    preview_roles: "{{ playbook_dir }}/../../ansible/roles"
+  tasks:
+    - name: Find the role defaults
+      ansible.builtin.find:
+        paths: "{{ preview_roles }}"
+        patterns: main.yml
+        recurse: true
+        depth: 3
+      register: preview_defaults
+
+    - name: Load every role's defaults and constants
+      ansible.builtin.include_vars:
+        file: "{{ item }}"
+      loop: "{{ preview_defaults.files | map(attribute='path') | select('search', '/(defaults|vars)/main\\.yml$') | sort }}"
+      loop_control:
+        label: "{{ item | regex_replace('^.*/roles/', '') }}"
+
+    - name: Find the themed templates
+      ansible.builtin.find:
+        paths: "{{ preview_roles }}"
+        patterns: "*.j2"
+        contains: '.*\btheme\.(?!yml\b)[a-z_]'
+        recurse: true
+        depth: 4
+      register: preview_templates
+
+    - name: Remove the previous preview (a deleted template must not leave its file behind)
+      ansible.builtin.file:
+        path: "{{ preview_dest }}"
+        state: absent
+
+    - name: Create the output directory
+      ansible.builtin.file:
+        path: "{{ preview_dest }}"
+        state: directory
+        mode: "0755"
+
+    - name: Render
+      ansible.builtin.template:
+        src: "{{ item }}"
+        dest: "{{ preview_dest }}/{{ item | regex_replace('^.*/roles/([^/]+)/templates/', '\\1__') | regex_replace('/', '__') | regex_replace('\\.j2$', '') }}"
+        mode: "0644"
+      loop: "{{ preview_templates.files | map(attribute='path') | sort }}"
+      loop_control:
+        label: "{{ item | regex_replace('^.*/roles/', '') }}"
+      register: preview_rendered
+
+    - name: Write the index (the palette and links to every rendered file)
+      ansible.builtin.template:
+        src: preview-index.html.j2
+        dest: "{{ preview_dest }}/index.html"
+        mode: "0644"
+      vars:
+        preview_files: "{{ preview_rendered.results | map(attribute='dest') | map('basename') | list }}"

@@ -34,7 +34,7 @@ CMD = uv run ansible-playbook $(TAG_FLAG) $(SKIP_FLAG) $(CHECK_FLAG) $(BECOME_FL
 ROOT_PLAYBOOKS := site
 DIR_PLAYBOOKS := nova_system nova_services orion_system orion_services nova_update nova_update_check orion_update versions backup_nova
 
-.PHONY: help deps lint fmt check docs_build docs_serve restore_nova $(ROOT_PLAYBOOKS) $(DIR_PLAYBOOKS)
+.PHONY: help deps lint fmt check preview docs_build docs_serve restore_nova $(ROOT_PLAYBOOKS) $(DIR_PLAYBOOKS)
 
 help:
 	@echo "Usage:"
@@ -53,6 +53,7 @@ help:
 	@echo "  make fmt                 (ruff: fix what it can, then format the Python scripts)"
 	@echo "  make check               (structural checks from scripts/ci, same as CI)"
 	@echo "  make versions            (read-only; watched package versions on both hosts, diff vs the last run)"
+	@echo "  make preview             (themed files rendered from theme.yml into .cache/preview, open index.html)"
 	@echo "  make docs_serve          (the docs website locally, http://localhost:8000)"
 	@echo "  make docs_build          (the docs website into build/site, like CI)"
 	@echo ""
@@ -96,6 +97,9 @@ fmt:
 
 check:
 	uv run python ../scripts/ci/run.py
+
+preview:
+	uv run ansible-playbook ../scripts/dev/preview_theme.yml
 
 # --- DOCS WEBSITE (zensical.toml; README + docs/ -> build/docs -> build/site) ---
 docs_build:

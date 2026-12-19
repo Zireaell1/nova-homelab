@@ -26,6 +26,7 @@
 			"*.socket.j2": "ini",
 			"*.path.j2": "ini",
 			"*.sh.j2": "shellscript",
+			"*.tmTheme.j2": "xml",
 			"*.container": "ini",
 			"*.network": "ini",
 			"*.service": "ini",
