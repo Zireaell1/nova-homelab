@@ -3399,6 +3399,38 @@ groups:
           notification_settings:
             receiver: Discord
 
+        - uid: ha_tablet_battery_out_of_range
+          title: Wall Tablet Battery Out of Range
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: "{{ grafana_prometheus_datasource_name }}"
+              model:
+                editorMode: code
+                expr: homeassistant_tablet_battery_percent < 15 or homeassistant_tablet_battery_percent > 90
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          for: 30m
+          isPaused: false
+          labels:
+            severity: warning
+          annotations:
+            summary: "Wall tablet battery at {{ '{{' }} printf `%.0f` $values.A.Value {{ '}}' }}%."
+            impact: "Home Assistant keeps the tablet between 20 and 80 % by switching its charger; outside that, the automation or the plug stopped working (always full wears the battery, empty turns the tablet off)."
+            action: "HA: the tablet-charging automation's traces and the charger plug's state; plug it in or out by hand meanwhile."
+          notification_settings:
+            receiver: Discord
+
         - uid: ha_device_unavailable
           title: Home Device Unavailable
           condition: B

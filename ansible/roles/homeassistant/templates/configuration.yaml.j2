@@ -61,5 +61,7 @@ prometheus:
       override_metric: energy_kwh
     sensor.*_battery:
       override_metric: battery_percent
+    sensor.*dashboard*_battery_level:
+      override_metric: tablet_battery_percent
 
   filter: !include ansible_managed/prometheus_filter.yaml
