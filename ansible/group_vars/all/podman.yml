@@ -48,6 +48,7 @@ podman_networks:
     egress: false
     routes: ["{{ host_svc_address }}/32"]
   - { name: paperless-backend, id: 36, internal: true, ifname: pn-paperless-be }
+  - { name: immich-metrics, id: 38, internal: true, ifname: pn-immich-metr }
   # The bridge talks to the printer and nothing else
   - name: paperless-scanner
     id: 37

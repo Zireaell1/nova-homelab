@@ -35,8 +35,11 @@ scrape_configs:
       - targets: ['authelia:9959']
 
   - job_name: 'restic'
+    metrics_path: '/restic/metrics'
     static_configs:
-      - targets: ['restic:8000']
+      - targets: ['{{ podman_caddy_ips['prometheus'] }}:9091']
+        labels:
+          instance: restic:8000
 
   - job_name: 'homeassistant'
     metrics_path: /api/prometheus

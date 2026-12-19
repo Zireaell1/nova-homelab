@@ -114,6 +114,11 @@ http://{{ vault_primary_ip }}, http://{{ vault_tailscale_ip }} {
 
 	respond /healthz "OK" 200
 	metrics /metrics
+
+	handle /restic/metrics {
+		rewrite * /metrics
+		reverse_proxy restic:8000
+	}
 }
 
 # ===============================================================================
