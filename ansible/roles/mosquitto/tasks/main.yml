@@ -12,6 +12,9 @@
       - src: mosquitto.conf.j2
         dest: "{{ stacks_path }}/mosquitto/config/mosquitto.conf"
         mode: "0644"
+      - src: aclfile.j2
+        dest: "{{ stacks_path }}/mosquitto/config/aclfile"
+        mode: "0600"
     podman_service_secrets:
       - content: "{{ vault_mosquitto_pwfile_content }}"
         dest: "{{ stacks_path }}/mosquitto/config/pwfile"

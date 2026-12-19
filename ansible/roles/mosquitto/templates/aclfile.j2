@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+# Home Assistant is the controller: it reads and sends everywhere.
+user {{ vault_mosquitto_homeassistant_user }}
+topic readwrite #
+
+# Frigate: its own tree
+user {{ vault_mosquitto_frigate_user }}
+topic readwrite frigate/#
+
+# Zigbee2MQTT: its own tree, plus Home Assistant discovery
+user {{ vault_mosquitto_zigbee2mqtt_user }}
+topic readwrite zigbee2mqtt/#
+topic readwrite homeassistant/#

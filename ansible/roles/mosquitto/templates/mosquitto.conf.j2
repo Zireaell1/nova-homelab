@@ -13,3 +13,7 @@ listener_allow_anonymous false
 
 plugin /usr/lib/mosquitto_password_file.so
 plugin_opt_password_file /mosquitto/config/pwfile
+
+# Each account only on its own topics; an account with no lines here can do nothing
+plugin /usr/lib/mosquitto_acl_file.so
+plugin_opt_acl_file /mosquitto/config/aclfile
