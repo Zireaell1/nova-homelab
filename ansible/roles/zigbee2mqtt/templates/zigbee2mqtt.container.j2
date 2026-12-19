@@ -35,15 +35,15 @@ Volume={{ stacks_path }}/zigbee2mqtt/config/devices.yaml:/app/data/devices.yaml:
 Volume={{ stacks_path }}/zigbee2mqtt/config/groups.yaml:/app/data/groups.yaml:Z
 
 # --- Networking ---
-Network=zigbee2mqtt.network
-Network=home.network
+Network=zigbee2mqtt.network:ip={{ zigbee2mqtt_frontend_ip }}
+Network=mqtt.network
 
 # --- Configuration / Env ---
 Timezone={{ timezone }}
 
 Environment=TZ={{ timezone }}
 
-HealthCmd=["node", "-e", "require('net').connect(8080,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+HealthCmd=["node", "-e", "require('net').connect(8080,'{{ zigbee2mqtt_frontend_ip }}').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
 HealthInterval=60s
 HealthTimeout=10s
 HealthRetries=3

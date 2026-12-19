@@ -40,7 +40,8 @@ PublishPort={{ vault_primary_ip }}:8555:8555/tcp
 PublishPort={{ vault_primary_ip }}:8555:8555/udp
 
 Network=frigate.network
-Network=home.network
+Network=mqtt.network
+Network=home-api.network
 
 # --- Configuration / Env ---
 Timezone={{ timezone }}

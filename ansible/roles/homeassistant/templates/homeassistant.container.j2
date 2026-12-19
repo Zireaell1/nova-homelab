@@ -27,7 +27,8 @@ Volume={{ stacks_path }}/homeassistant/config:/config:Z
 
 # --- Networking ---
 Network=homeassistant.network
-Network=home.network
+Network=mqtt.network
+Network=home-api.network
 Network=openrgb.network
 
 AddHost=host.svc.internal:{{ host_svc_address }}

@@ -12,3 +12,5 @@ zigbee2mqtt_silabs_flasher_version: "1.1.0"
 
 # renovate: datasource=docker depName=ghcr.io/koenkk/zigbee2mqtt
 zigbee2mqtt_version: "2.14.3"
+
+zigbee2mqtt_frontend_ip: "{{ podman_network_prefix }}.{{ (podman_networks | selectattr('name', 'eq', 'zigbee2mqtt') | first).id }}.3"

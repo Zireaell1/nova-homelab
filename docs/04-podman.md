@@ -52,7 +52,7 @@ The isolation between the containers is built on three simple rules:
 2. **Databases sit on a separate internal network** that only their app joins.
 3. **Caddy is the hub.** It joins every service's network and always has the `.2` address there, so "trust the proxy" is one address per service.
 
-Every network also has `isolate=strict`, so two containers can only talk to each other if they share a network. There are only two exceptions to the rules: Prometheus, which joins six networks to reach everything it scrapes, and Home Assistant, which joins three.
+Every network also has `isolate=strict`, so two containers can only talk to each other if they share a network. There are only two exceptions to the rules: Prometheus, which joins six networks to reach everything it scrapes, and Home Assistant, which joins four.
 
 ```mermaid
 flowchart LR
@@ -82,7 +82,8 @@ flowchart LR
         z2m["★ zigbee2mqtt"]:::open
         ha["★ homeassistant"]:::open
         orgb["openrgb"]:::locked
-        N_home{{"home (MQTT)"}}:::net
+        N_mqtt{{"mqtt"}}:::net
+        N_hapi{{"home-api"}}:::net
         N_orgb{{"openrgb"}}:::net
     end
     subgraph S5["Monitoring"]
@@ -109,10 +110,12 @@ flowchart LR
     ipg --- N_immbe
     ird --- N_immbe
     imm --- N_immmet
-    mosq --- N_home
-    frig --- N_home
-    z2m --- N_home
-    ha --- N_home
+    mosq --- N_mqtt
+    frig --- N_mqtt
+    z2m --- N_mqtt
+    ha --- N_mqtt
+    frig --- N_hapi
+    ha --- N_hapi
     ha --- N_orgb
     orgb --- N_orgb
     graf --- N_mon
@@ -125,9 +128,9 @@ flowchart LR
     N_auth === prom
     N_nut === prom
     N_immmet === prom
-    N_home === prom
+    N_hapi === prom
 
-    linkStyle 23,24,25,26 stroke:#c92a2a,stroke-width:3px
+    linkStyle 25,26,27,28 stroke:#c92a2a,stroke-width:3px
 
     classDef locked fill:#d3f9d8,stroke:#2b8a3e,color:#14401f
     classDef pinned fill:#fff3bf,stroke:#e67700,color:#5c3c00
@@ -158,7 +161,8 @@ Boxes are containers, coloured by what they can reach: 🟩 nothing outside · �
 | `authelia-backend` | 🟩 | authelia, authelia-postgres, authelia-redis |
 | `immich-backend` | 🟩 | immich, immich-postgres, immich-redis |
 | `monitoring-backend` | 🟩 | grafana, loki, prometheus |
-| `home` | 🟩 | frigate, homeassistant, mosquitto, prometheus, zigbee2mqtt |
+| `mqtt` | 🟩 | frigate, homeassistant, mosquitto, zigbee2mqtt |
+| `home-api` | 🟩 | frigate, homeassistant, prometheus |
 | `openrgb` | 🟩 | homeassistant, openrgb |
 | `nut-exporter` | 🟨 | nut-exporter, prometheus |
 | `immich-metrics` | 🟩 | immich, prometheus |
