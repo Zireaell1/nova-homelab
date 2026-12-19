@@ -8,12 +8,22 @@ firewall_zones:
       - dns
       - http
       - https
-      - ssh
       - dhcpv6-client
     ports:
       - "443/udp" # HTTP/3 (Caddy)
       - "41641/udp" # tailscaled's default listen port: direct peer connections instead of DERP relays
       - "8555/tcp" # Frigate WebRTC (go2rtc)
+      - "8555/udp"
+
+  - name: tailscale
+    interfaces:
+      - tailscale0
+    services:
+      - dns
+      - https
+    ports:
+      - "443/udp"
+      - "8555/tcp"
       - "8555/udp"
 
   - name: isolated
@@ -24,3 +34,5 @@ firewall_zones:
 firewall_rich_rules:
   - zone: public
     rule: 'rule family="ipv4" destination address="{{ host_svc_address }}/32" drop'
+  - zone: public
+    rule: 'rule family="ipv4" source address="{{ vault_network_home }}" service name="ssh" accept'

@@ -13,8 +13,9 @@ As described in the [hardware chapter](01-hardware-and-rack.md), the server has 
 
 Each interface has its own firewall zone:
 
-* **public** belongs to the primary interface;
-* **isolated** belongs to the secondary one.
+* **public** belongs to the primary interface; SSH is open there only to the home network, not to every VLAN that can reach the server;
+* **isolated** belongs to the secondary one;
+* **tailscale** belongs to Tailscale's interface, with the same three things the Tailscale policy allows (HTTPS, DNS, Frigate's live video). So even a wrong policy on Tailscale's side can't open more.
 
 The ports open in each zone are listed in [`firewall/defaults/main.yml`](../ansible/roles/firewall/defaults/main.yml).
 

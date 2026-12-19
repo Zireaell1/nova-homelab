@@ -10,6 +10,12 @@
     state: started
     enabled: true
 
+- name: Read the zones firewalld already has
+  ansible.builtin.command: firewall-cmd --permanent --get-zones
+  register: firewall_existing_zones
+  changed_when: false
+  check_mode: false
+
 - name: Create custom firewalld zones
   ansible.posix.firewalld:
     zone: "{{ item.name }}"
@@ -29,6 +35,7 @@
   loop: "{{ firewall_zones | selectattr('target', 'defined') | list }}"
   loop_control:
     label: "{{ item.name }} -> {{ item.target }}"
+  when: not ansible_check_mode or item.name in firewall_existing_zones.stdout.split()
   notify: Reload firewalld
 
 - name: Allow services per zone
@@ -40,6 +47,7 @@
   loop: "{{ firewall_zones | subelements('services', skip_missing=true) }}"
   loop_control:
     label: "{{ item.0.name }}/{{ item.1 }}"
+  when: not ansible_check_mode or item.0.name in firewall_existing_zones.stdout.split()
   notify: Reload firewalld
 
 - name: Allow ports per zone
@@ -51,6 +59,19 @@
   loop: "{{ firewall_zones | subelements('ports', skip_missing=true) }}"
   loop_control:
     label: "{{ item.0.name }}/{{ item.1 }}"
+  when: not ansible_check_mode or item.0.name in firewall_existing_zones.stdout.split()
+  notify: Reload firewalld
+
+- name: Bind the interfaces NetworkManager doesn't manage (tailscale0)
+  ansible.posix.firewalld:
+    zone: "{{ item.0.name }}"
+    interface: "{{ item.1 }}"
+    state: enabled
+    permanent: true
+  loop: "{{ firewall_zones | subelements('interfaces', skip_missing=true) }}"
+  loop_control:
+    label: "{{ item.0.name }}/{{ item.1 }}"
+  when: not ansible_check_mode or item.0.name in firewall_existing_zones.stdout.split()
   notify: Reload firewalld
 
 - name: Apply firewalld rich rules
@@ -69,7 +90,9 @@
     that: >-
       'ssh' in (firewall_zones | selectattr('name', 'eq', firewall_default_zone)
                 | map(attribute='services') | first | default([]))
-    fail_msg: "firewall_zones has no ssh in {{ firewall_default_zone }}; refusing to remove anything."
+      or (firewall_rich_rules | selectattr('zone', 'eq', firewall_default_zone) | map(attribute='rule')
+          | select('search', 'service name="ssh" accept') | list | length > 0)
+    fail_msg: "Neither firewall_zones nor firewall_rich_rules let ssh into {{ firewall_default_zone }}; refusing to remove anything."
     quiet: true
 
 - name: Read the services each managed zone allows
