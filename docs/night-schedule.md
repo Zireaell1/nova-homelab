@@ -4,6 +4,8 @@ Everything heavy on Nova runs in one window after midnight, **in order, not in p
 
 ## A normal night
 
+*Chart too small? GitHub draws it with zoom and pan: [this page on GitHub](https://github.com/Zireaell1/nova-homelab/blob/main/docs/night-schedule.md).*
+
 ```mermaid
 gantt
     title Nova, a normal night
