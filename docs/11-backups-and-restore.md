@@ -111,6 +111,15 @@ The repo has CI tests for backing up and restoring, which can catch problems ear
 make backup_nova                                # (laptop) run the nightly backup now and wait for it
 journalctl --user -u homelab-backup -n 1        # (server) how the last run ended, stage by stage
 journalctl --user -u homelab-backup -f          # follow a running backup
+homelab-restore --list                          # snapshots, free space, the targets
+```
+
+To look around in a snapshot like in a folder (copying one file out, say), restic can mount the repository.
+
+```bash
+mkdir -p ~/restic-mnt
+restic -r /mnt/backup/homelab -p ~/.config/restic/.repo_pass mount --no-lock ~/restic-mnt
+ls ~/restic-mnt/snapshots/latest/               # in a second shell; Ctrl+C in the first unmounts
 ```
 
 All the backup scripts run with my user's permissions, not as root.

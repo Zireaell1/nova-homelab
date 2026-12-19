@@ -100,6 +100,7 @@ flowchart LR
 ## Useful commands
 
 ```bash
+sudo ss -tulpn                                # what listens on which address and port (and which process)
 ip -br addr                                   # interfaces and their addresses
 sudo firewall-cmd --get-active-zones          # which interface is in which zone
 sudo firewall-cmd --zone=public --list-all    # what a zone allows
