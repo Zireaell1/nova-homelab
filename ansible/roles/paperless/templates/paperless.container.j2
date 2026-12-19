@@ -34,7 +34,7 @@ Volume={{ stacks_path }}/paperless/consume:/usr/src/paperless/consume:z
 Volume={{ stacks_path }}/paperless/secrets:/secrets:ro,Z
 
 # --- Networking ---
-Network=paperless.network
+Network=paperless.network:ip={{ podman_service_ips['paperless'] }}
 Network=paperless-backend.network
 
 AddHost={{ service_endpoints['authelia']['subdomain'] }}.{{ vault_domain }}:{{ host_svc_address }}

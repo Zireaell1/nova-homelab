@@ -50,7 +50,7 @@ The isolation between the containers is built on three simple rules:
 
 1. **Every service gets its own network.** Whoever needs to talk to it joins that network: Caddy for the web, Prometheus for metrics, Home Assistant for MQTT.
 2. **Databases sit on a separate internal network** that only their app joins.
-3. **Caddy is the hub.** It joins every service's network and always has the `.2` address there, so "trust the proxy" is one address per service.
+3. **Caddy is the hub.** It joins every service's network and always has the `.2` address there, so "trust the proxy" is one address per service. The service itself is always `.3` on its own network; everything else (sidecars, Prometheus, Immich's ML) gets a dynamic address from `.128` up and is found by name.
 
 Every network also has `isolate=strict`, so two containers can only talk to each other if they share a network. There are only two exceptions to the rules: Prometheus, which joins six networks to reach everything it scrapes, and Home Assistant, which joins four.
 

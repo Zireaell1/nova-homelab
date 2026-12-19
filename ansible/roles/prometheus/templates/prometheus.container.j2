@@ -34,7 +34,7 @@ Volume={{ monitoring_path }}/prometheus/data:/prometheus:Z
 # --- Networking ---
 PublishPort=127.0.0.1:9080:9090
 
-Network=prometheus.network
+Network=prometheus.network:ip={{ podman_service_ips['prometheus'] }}
 Network=monitoring-backend.network
 
 Network=home-api.network

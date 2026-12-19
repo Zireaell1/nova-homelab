@@ -5,8 +5,9 @@ podman_user_env:
 podman_unprivileged_port_start: 53
 
 # every network has a pinned /24 = <prefix>.<id>.0/24.
-#   .1 gateway | .2 caddy (front doors only) | .128-.254 dynamic (IPRange)
-# caddy: true   -> caddy joins it at .2 (rendered in caddy.container.j2)
+#   .1 gateway | .2 caddy, .3 the service (front doors only) | .128-.254 dynamic (IPRange)
+# caddy: true   -> caddy joins it at .2 (rendered in caddy.container.j2), the container of
+#                  the same name at .3 (podman_service_ips); CI checks both
 # egress: false -> no default route: reachable through published ports, no internet
 # routes: [cidr] -> with egress: false, the only destinations outside the network (via its gateway)
 # ifname: x     -> bridge name when pn-<name> would pass 15 chars (kernel limit)
@@ -63,6 +64,14 @@ podman_caddy_ips: >-
   {{ dict(podman_networks | selectattr('caddy', 'defined') | selectattr('caddy') | map(attribute='name')
           | zip(podman_networks | selectattr('caddy', 'defined') | selectattr('caddy') | map(attribute='id')
                 | map('string') | map('regex_replace', '^', podman_network_prefix ~ '.') | map('regex_replace', '$', '.2'))) }}
+
+# The service's own address on its front door, e.g. podman_service_ips['grafana'] -> 10.89.20.3:
+# the container named like the network. Anything else on a network (sidecars, Prometheus, Immich's
+# ML) stays dynamic and is found by name.
+podman_service_ips: >-
+  {{ dict(podman_networks | selectattr('caddy', 'defined') | selectattr('caddy') | map(attribute='name')
+          | zip(podman_networks | selectattr('caddy', 'defined') | selectattr('caddy') | map(attribute='id')
+                | map('string') | map('regex_replace', '^', podman_network_prefix ~ '.') | map('regex_replace', '$', '.3'))) }}
 
 # Services removed from the repo. For each entry podman_user stops the unit,
 # deletes its quadlet files and reloads systemd. Nothing else is restarted, and

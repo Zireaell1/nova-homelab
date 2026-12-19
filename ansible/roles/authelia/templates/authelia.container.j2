@@ -29,7 +29,7 @@ Volume={{ stacks_path }}/authelia/config:/config:Z
 Volume={{ stacks_path }}/authelia/secrets:/secrets:ro,Z
 
 # --- Networking ---
-Network=authelia.network
+Network=authelia.network:ip={{ podman_service_ips['authelia'] }}
 Network=authelia-backend.network
 
 # --- Configuration / Env ---

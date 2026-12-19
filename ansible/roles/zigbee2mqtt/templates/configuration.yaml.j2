@@ -29,7 +29,7 @@ advanced:
       z2m:mqtt: warning
 frontend:
   enabled: true
-  host: {{ zigbee2mqtt_frontend_ip }}
+  host: {{ podman_service_ips['zigbee2mqtt'] }}
   url: https://{{ service_endpoints['zigbee2mqtt']['subdomain'] }}.{{ vault_domain }}
 homeassistant:
   enabled: true

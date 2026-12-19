@@ -26,7 +26,7 @@ Memory={{ restic_memory_limit }}
 Volume={{ restic_server_path }}:/data:Z
 
 # --- Networking ---
-Network=restic.network
+Network=restic.network:ip={{ podman_service_ips['restic'] }}
 
 # --- Configuration / Env ---
 Timezone={{ timezone }}

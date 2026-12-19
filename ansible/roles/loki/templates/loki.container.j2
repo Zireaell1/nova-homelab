@@ -28,7 +28,7 @@ Volume={{ monitoring_path }}/loki/data:/loki:Z
 # --- Networking ---
 PublishPort=127.0.0.1:3100:3100
 
-Network=loki.network
+Network=loki.network:ip={{ podman_service_ips['loki'] }}
 Network=monitoring-backend.network
 
 # --- Configuration / Env ---

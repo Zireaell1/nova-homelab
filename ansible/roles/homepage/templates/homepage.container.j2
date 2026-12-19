@@ -29,7 +29,7 @@ Volume={{ frigate_mount }}/homepage_monitoring:{{ frigate_mount }}:Z,ro
 Volume={{ backup_mount }}/homepage_monitoring:{{ backup_mount }}:Z,ro
 
 # --- Networking ---
-Network=homepage.network
+Network=homepage.network:ip={{ podman_service_ips['homepage'] }}
 
 # --- Configuration / Env ---
 Timezone={{ timezone }}

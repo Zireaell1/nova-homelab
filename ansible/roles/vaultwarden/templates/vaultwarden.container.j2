@@ -26,7 +26,7 @@ Memory={{ vaultwarden_memory_limit }}
 Volume={{ stacks_path }}/vaultwarden/data:/data:Z
 
 # --- Networking ---
-Network=vaultwarden.network
+Network=vaultwarden.network:ip={{ podman_service_ips['vaultwarden'] }}
 
 # --- Configuration / Env ---
 Timezone={{ timezone }}

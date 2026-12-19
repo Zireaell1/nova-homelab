@@ -39,7 +39,7 @@ Tmpfs=/tmp/cache:rw,size=1g,mode=1777
 PublishPort={{ vault_primary_ip }}:8555:8555/tcp
 PublishPort={{ vault_primary_ip }}:8555:8555/udp
 
-Network=frigate.network
+Network=frigate.network:ip={{ podman_service_ips['frigate'] }}
 Network=mqtt.network
 Network=home-api.network
 
