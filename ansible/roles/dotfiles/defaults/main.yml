@@ -3,8 +3,8 @@ dotfiles_fastfetch_status: false
 
 dotfiles_fastfetch_ups: ""
 
-dotfiles_prompt_accent: "5b8cff"
+dotfiles_prompt_accent: "{{ theme.accent | replace('#', '') }}"
 
-dotfiles_prompt_accent_light: "8fb0ff"
+dotfiles_prompt_accent_light: "{{ theme.accent_light | replace('#', '') }}"
 
-dotfiles_prompt_muted: "8b949e"
+dotfiles_prompt_muted: "{{ theme.muted | replace('#', '') }}"

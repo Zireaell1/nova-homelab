@@ -1,0 +1,38 @@
+---
+theme:
+  # Nova's blue and the star (the logo)
+  accent: "#5b8cff"
+  accent_light: "#8fb0ff"
+  accent_deep: "#2a4b8d" # selection backgrounds
+  star: "#e8f1ff"
+  accent_on_light: "#3d6fe0" # the logo on a light background
+  star_on_light: "#1f3f8f"
+
+  # terminal surfaces and text (dark)
+  bg: "#0d1117"
+  bg_raised: "#161b22"
+  bg_alt: "#21262d"
+  border: "#30363d"
+  fg: "#c9d1d9"
+  fg_bright: "#e8f1ff"
+  muted: "#8b949e"
+  faint: "#6e7681"
+
+  # hues: syntax and status
+  cyan: "#39c5cf"
+  green: "#3fb950"
+  purple: "#bc8cff"
+  yellow: "#d29922"
+  red: "#f85149"
+
+  # web pages: warm neutrals, light and dark (the accent and star come from above)
+  page_light:
+    bg: "#f6f6f4"
+    fg: "#1d1d1b"
+    muted: "#6b6b66"
+    code: "#e9e8e3"
+  page_dark:
+    bg: "#141413"
+    fg: "#ecebe6"
+    muted: "#9a9993"
+    code: "#22221f"

@@ -22,13 +22,16 @@
     mode: "0644"
   loop: "{{ caddy_static_files }}"
 
-- name: Copy Caddy error pages
-  ansible.builtin.copy:
-    src: errors/
-    dest: "{{ stacks_path }}/caddy/errors/"
+- name: Deploy Caddy's own pages (5xx and the IP page)
+  ansible.builtin.template:
+    src: "errors/{{ item }}.j2"
+    dest: "{{ stacks_path }}/caddy/errors/{{ item }}"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0644"
+  loop:
+    - 5xx.html
+    - up.html
 
 - name: Upload Containerfile
   ansible.builtin.template:

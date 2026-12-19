@@ -119,8 +119,8 @@
     mode: "0644"
 
 - name: Upload Zellij theme
-  ansible.builtin.copy:
-    src: "zellij/themes/nova.kdl"
+  ansible.builtin.template:
+    src: "zellij-nova.kdl.j2"
     dest: "{{ user_config_path }}/zellij/themes/nova.kdl"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
@@ -143,8 +143,8 @@
     mode: "0644"
 
 - name: Upload the Nova bat theme
-  ansible.builtin.copy:
-    src: "bat/themes/Nova.tmTheme"
+  ansible.builtin.template:
+    src: "bat-nova.tmTheme.j2"
     dest: "{{ user_config_path }}/bat/themes/Nova.tmTheme"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"

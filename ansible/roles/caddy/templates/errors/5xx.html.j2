@@ -9,20 +9,20 @@
     <style>
         :root {
             color-scheme: light dark;
-            --bg: #f6f6f4;
-            --fg: #1d1d1b;
-            --muted: #6b6b66;
-            --accent: #3d6fe0;
-            --star: #1f3f8f;
+            --bg: {{ theme.page_light.bg }};
+            --fg: {{ theme.page_light.fg }};
+            --muted: {{ theme.page_light.muted }};
+            --accent: {{ theme.accent_on_light }};
+            --star: {{ theme.star_on_light }};
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg: #141413;
-                --fg: #ecebe6;
-                --muted: #9a9993;
-                --accent: #5b8cff;
-                --star: #e8f1ff;
+                --bg: {{ theme.page_dark.bg }};
+                --fg: {{ theme.page_dark.fg }};
+                --muted: {{ theme.page_dark.muted }};
+                --accent: {{ theme.accent }};
+                --star: {{ theme.star }};
             }
         }
 
