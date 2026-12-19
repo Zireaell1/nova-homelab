@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Watch bat for updates (its theme cache must match its version)
+
+[Path]
+PathChanged=/usr/bin/{{ dotfiles_bat_command }}
+Unit=bat-cache.service
+
+[Install]
+WantedBy=default.target

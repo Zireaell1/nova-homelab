@@ -34,6 +34,15 @@
     - path: "{{ user_config_path }}/micro"
       mode: "0755"
 
+    - path: "{{ user_config_path }}/bat"
+      mode: "0755"
+
+    - path: "{{ user_config_path }}/bat/themes"
+      mode: "0755"
+
+    - path: "{{ user_units_path }}"
+      mode: "0755"
+
     - path: "{{ user_bin_path }}"
       mode: "0755"
 
@@ -124,3 +133,62 @@
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0644"
+
+- name: Upload bat config
+  ansible.builtin.copy:
+    src: "bat/config"
+    dest: "{{ user_config_path }}/bat/config"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+
+- name: Upload the Nova bat theme
+  ansible.builtin.copy:
+    src: "bat/themes/Nova.tmTheme"
+    dest: "{{ user_config_path }}/bat/themes/Nova.tmTheme"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+  register: dotfiles_bat_theme
+
+- name: Read the themes bat knows
+  ansible.builtin.command:
+    argv: ["{{ dotfiles_bat_command }}", "--list-themes"]
+  register: dotfiles_bat_themes
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Build bat's theme cache
+  ansible.builtin.command:
+    argv: ["{{ dotfiles_bat_command }}", "cache", "--build"]
+    chdir: /
+  when: >-
+    dotfiles_bat_theme is changed
+    or dotfiles_bat_themes.rc != 0
+    or 'Nova' not in dotfiles_bat_themes.stdout_lines
+  changed_when: true
+
+- name: Deploy the bat cache units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ user_units_path }}/{{ item }}"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+  loop:
+    - bat-cache.path
+    - bat-cache.service
+  register: dotfiles_bat_units
+
+- name: Rebuild bat's cache whenever bat is updated
+  ansible.builtin.systemd:
+    name: bat-cache.path
+    scope: user
+    enabled: true
+    state: "{{ 'restarted' if dotfiles_bat_units is changed else 'started' }}"
+    daemon_reload: true
+  register: dotfiles_bat_path_unit
+  failed_when: >-
+    dotfiles_bat_path_unit is failed
+    and not (ansible_check_mode and dotfiles_bat_path_unit.msg is search("Could not find the requested service"))

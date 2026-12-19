@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Rebuild bat theme cache for the installed bat (Nova theme)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/
+ExecStart=/usr/bin/{{ dotfiles_bat_command }} cache --build

@@ -1,0 +1,14 @@
+# Managed by Ansible (dotfiles role)
+
+--theme="Nova"
+
+--style="numbers,changes,header,snip"
+--italic-text=always
+
+--map-syntax="*.container:INI"
+--map-syntax="*.network:INI"
+--map-syntax="*.socket:INI"
+--map-syntax="*.timer:INI"
+--map-syntax="*.service:INI"
+--map-syntax="*.path:INI"
+--map-syntax="*.alloy:Terraform"

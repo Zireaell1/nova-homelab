@@ -5,3 +5,5 @@ dotfiles_clean_cmd: "sudo dnf autoremove"
 
 dotfiles_update_label: "dnf upgrade"
 dotfiles_update_clean_label: "dnf autoremove"
+
+dotfiles_bat_command: "bat"

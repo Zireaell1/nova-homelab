@@ -5,3 +5,5 @@ dotfiles_clean_cmd: "sudo apt autoremove --purge"
 
 dotfiles_update_label: "apt upgrade"
 dotfiles_update_clean_label: "apt autoremove"
+
+dotfiles_bat_command: "batcat"
