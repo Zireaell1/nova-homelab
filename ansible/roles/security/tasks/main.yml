@@ -4,6 +4,20 @@
     policy: targeted
     state: enforcing
 
+- name: Kernel hardening toggles
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    sysctl_set: true
+    state: present
+    reload: true
+    sysctl_file: /etc/sysctl.d/99-homelab-hardening.conf
+  loop:
+    - { name: "kernel.yama.ptrace_scope", value: "1" }
+    - { name: "kernel.kexec_load_disabled", value: "1" }
+    - { name: "kernel.kptr_restrict", value: "1" }
+    - { name: "net.core.bpf_jit_harden", value: "2" }
+
 - name: Software install
   ansible.builtin.dnf:
     name:
