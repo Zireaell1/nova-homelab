@@ -82,6 +82,14 @@
     - /etc/motd.d/cockpit
     - /etc/issue.d/cockpit.issue
 
+- name: Login banner on the local console
+  ansible.builtin.template:
+    src: issue.j2
+    dest: /etc/issue
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Verify if group exists
   ansible.builtin.group:
     name: "{{ item }}"

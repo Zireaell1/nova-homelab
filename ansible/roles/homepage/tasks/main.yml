@@ -47,6 +47,9 @@
       - src: widgets.yaml.j2
         dest: "{{ stacks_path }}/homepage/config/widgets.yaml"
         mode: "0644"
+      - src: custom.css.j2
+        dest: "{{ stacks_path }}/homepage/config/custom.css"
+        mode: "0644"
     podman_service_quadlets: ["homepage.container"]
     podman_service_images: ["{{ homepage_image }}:{{ homepage_version }}"]
     podman_service_changed_extra: "{{ homepage_sync_assets is changed }}"

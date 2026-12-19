@@ -1,0 +1,23 @@
+/* Managed by Ansible (homepage role). */
+{% macro rgb(hex) %}{{ hex[1:3] | int(base=16) }} {{ hex[3:5] | int(base=16) }} {{ hex[5:7] | int(base=16) }}{% endmacro %}
+
+:root.theme-slate {
+  --color-50: {{ rgb(theme.star) }};
+  --color-100: {{ rgb(theme.fg_bright) }};
+  --color-200: {{ rgb(theme.fg) }};
+  --color-300: {{ rgb(theme.accent_light) }};
+  --color-400: {{ rgb(theme.muted) }};
+  --color-500: {{ rgb(theme.accent) }};
+  --color-600: {{ rgb(theme.accent_deep) }};
+  --color-700: {{ rgb(theme.border) }};
+  --color-800: {{ rgb(theme.bg) }};
+  --color-900: {{ rgb(theme.bg_raised) }};
+
+  --color-logo-start: {{ rgb(theme.accent_light) }};
+  --color-logo-stop: {{ rgb(theme.accent) }};
+}
+
+::selection {
+  background: {{ theme.accent_deep }};
+  color: {{ theme.star }};
+}

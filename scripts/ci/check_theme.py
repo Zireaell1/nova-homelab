@@ -6,10 +6,10 @@ TITLE = (
     "Themed roles take every colour from theme.yml, and every theme.* they use exists"
 )
 
-THEMED_ROLES = ["caddy", "dotfiles"]
+THEMED_ROLES = ["caddy", "dotfiles", "homepage", "system_base"]
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
 COLOUR = re.compile(r"^#[0-9a-f]{6}$")
-REFERENCE = re.compile(r"(?<![\w/])theme((?:\.[a-z_]+)+)")
+REFERENCE = re.compile(r"(?<![\w/])theme((?:\.(?!yml\b)[a-z_]+)+)")
 THEME_FILE = GROUP_VARS / "all" / "theme.yml"
 
 

@@ -1,0 +1,9 @@
+{%- macro rgb(hex) -%}{{ hex[1:3] | int(base=16) }};{{ hex[3:5] | int(base=16) }};{{ hex[5:7] | int(base=16) }}{%- endmacro -%}
+
+{%- set name = '\\e[1;38;2;' ~ rgb(theme.accent) ~ 'm' -%}
+{%- set text = '\\e[38;2;' ~ rgb(theme.fg) ~ 'm' -%}
+{%- set dim = '\\e[38;2;' ~ rgb(theme.muted) ~ 'm' -%}
+{%- set off = '\\e[0m' %}
+
+  {{ name }}\n{{ off }}  {{ text }}\S{PRETTY_NAME}{{ off }}
+  {{ dim }}kernel \r  ·  \4{{ '{' }}{{ primary_network_interface_name }}{{ '}' }}  ·  \l{{ off }}
