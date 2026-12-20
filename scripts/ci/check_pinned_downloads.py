@@ -1,10 +1,9 @@
 import hashlib
 import re
-import sys
 import urllib.error
 import urllib.request
 
-from _common import ROLES, read, role_vars
+from _common import ROLES, read, role_vars, skipped
 
 TITLE = "Pinned downloads match their sha256 (prints the right one when a pin moved)"
 
@@ -52,7 +51,7 @@ def check() -> list[str]:
                 with urllib.request.urlopen(url, timeout=60) as r:
                     digest = hashlib.sha256(r.read()).hexdigest()
             except (urllib.error.URLError, TimeoutError) as e:
-                print(f"       (skipped {url}: {e})", file=sys.stderr)
+                skipped(f"{url}: {e}")
                 continue
             if digest != sha:
                 bad.append(

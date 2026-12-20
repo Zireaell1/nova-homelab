@@ -1,9 +1,8 @@
 import re
-import sys
 import urllib.error
 import urllib.request
 
-from _common import ROLES, load
+from _common import ROLES, load, skipped
 
 TITLE = "Immich's Postgres and Valkey pins match the compose file of the pinned Immich release"
 
@@ -21,10 +20,7 @@ def check() -> list[str]:
         with urllib.request.urlopen(COMPOSE.format(version=version), timeout=20) as r:
             compose = r.read().decode()
     except (urllib.error.URLError, TimeoutError) as e:
-        print(
-            f"       (skipped: cannot fetch Immich {version} compose: {e})",
-            file=sys.stderr,
-        )
+        skipped(f"Immich {version} compose: {e}")
         return []
     bad = []
     for key, pattern in PINS.items():

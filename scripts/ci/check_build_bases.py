@@ -1,13 +1,12 @@
 import json
 import re
-import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 
 import jinja2
 
-from _common import ROLES, read, role_vars
+from _common import ROLES, read, role_vars, skipped
 
 TITLE = "Every image a Containerfile builds FROM exists in its registry"
 
@@ -77,13 +76,11 @@ def check() -> list[str]:
             try:
                 code = status(ref)
             except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as e:
-                print(f"       (skipped {ref}: {e})", file=sys.stderr)
+                skipped(f"{ref}: {e}")
                 continue
             # Only a 404 means "missing"; a rate limit (429) or an outage (5xx) skips.
             if code == 404:
                 bad.append(f"{path}: {ref} does not exist (yet) in its registry")
             elif code != 200:
-                print(
-                    f"       (skipped {ref}: registry answered {code})", file=sys.stderr
-                )
+                skipped(f"{ref}: registry answered {code}")
     return bad

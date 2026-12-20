@@ -1,8 +1,12 @@
+import os
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+GHA = os.environ.get("GITHUB_ACTIONS") == "true"
 
 ROOT = Path(__file__).resolve().parents[2]
 ROLES = Path("ansible/roles")
@@ -16,6 +20,16 @@ def load(path: Path) -> Any:
 
 def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
+
+
+def skipped(what: str) -> None:
+    """A check that could not run (registry or GitHub unreachable): passes, but visibly.
+
+    In GitHub Actions a warning annotation, so the run and the PR show it."""
+    if GHA:
+        print(f"::warning title=Not checked::{what}")
+    else:
+        print(f"       (skipped {what})", file=sys.stderr)
 
 
 def role_vars(role: Path) -> dict:
