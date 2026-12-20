@@ -17,6 +17,18 @@
     "dependencies"
   ],
   "semanticCommits": "enabled",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "* * 1 * *"
+    ]
+  },
+  "vulnerabilityAlerts": {
+    "labels": [
+      "dependencies",
+      "security"
+    ]
+  },
   "ignorePaths": [
     "**/node_modules/**",
     "**/bower_components/**",
