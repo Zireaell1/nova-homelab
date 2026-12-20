@@ -9,3 +9,7 @@ shell_login_shell: "/usr/bin/fish"
 
 # renovate: datasource=github-releases depName=zellij-org/zellij
 shell_zellij_version: "0.46.1"
+
+shell_zellij_sha256:
+  x86_64: "f3819946d8fd129b46c68890413168bf3abe13f797e620627d7d569b7565f0bf"
+  aarch64: "c0d303cc8a8af1ac3ffb41be5b96fecdb7658ac0131ea03902039bcc4a0fc7cd"

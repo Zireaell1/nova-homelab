@@ -18,14 +18,32 @@
   changed_when: false
 
 - name: Install Zellij from GitHub releases
-  ansible.builtin.unarchive:
-    src: "{{ shell_zellij_link }}"
-    dest: /usr/local/bin
-    remote_src: true
-    owner: root
-    group: root
-    mode: "0755"
   when: shell_zellij_cmd_output.rc != 0 or shell_zellij_version not in shell_zellij_cmd_output.stdout
+  block:
+    - name: Download the Zellij release, checked against its pinned sha256
+      ansible.builtin.get_url:
+        url: "{{ shell_zellij_link }}"
+        dest: "/tmp/{{ shell_zellij_filename }}"
+        checksum: "sha256:{{ shell_zellij_sha256[ansible_facts['architecture']] }}"
+        mode: "0600"
+
+    - name: Unpack Zellij into /usr/local/bin
+      ansible.builtin.unarchive:
+        src: "/tmp/{{ shell_zellij_filename }}"
+        dest: /usr/local/bin
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0755"
+      register: shell_zellij_unpack
+      failed_when: >-
+        shell_zellij_unpack is failed
+        and not (ansible_check_mode and shell_zellij_unpack.msg is search("does not exist"))
+  always:
+    - name: Remove the downloaded Zellij release
+      ansible.builtin.file:
+        path: "/tmp/{{ shell_zellij_filename }}"
+        state: absent
 
 - name: Change default shell to Fish
   ansible.builtin.user:
