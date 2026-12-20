@@ -115,9 +115,35 @@ http://{{ vault_primary_ip }}, http://{{ vault_tailscale_ip }} {
 	respond /healthz "OK" 200
 	metrics /metrics
 
+	# The metrics gateway: Prometheus reads every other stack's metrics here
 	handle /restic/metrics {
 		rewrite * /metrics
 		reverse_proxy restic:8000
+	}
+
+	handle /authelia/metrics {
+		rewrite * /metrics
+		reverse_proxy authelia:9959
+	}
+
+	handle /frigate/metrics {
+		rewrite * /api/metrics
+		reverse_proxy frigate:5000
+	}
+
+	handle /homeassistant/metrics {
+		rewrite * /api/prometheus
+		reverse_proxy homeassistant:8123
+	}
+
+	handle /immich/api/metrics {
+		rewrite * /metrics
+		reverse_proxy immich:8081
+	}
+
+	handle /immich/workers/metrics {
+		rewrite * /metrics
+		reverse_proxy immich:8082
 	}
 }
 

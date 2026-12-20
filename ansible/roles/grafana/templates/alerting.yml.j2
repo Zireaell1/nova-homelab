@@ -564,7 +564,9 @@ groups:
               datasourceUid: "{{ grafana_prometheus_datasource_name }}"
               model:
                 editorMode: code
-                expr: up == 0
+                # Targets behind Caddy's metrics gateway stay quiet while Caddy itself is down:
+                # then only job="caddy" fires, the one cause.
+                expr: up{via!="caddy"} == 0 or (up{via="caddy"} == 0 unless on() up{job="caddy"} == 0)
                 instant: true
                 intervalMs: 1000
                 legendFormat: __auto

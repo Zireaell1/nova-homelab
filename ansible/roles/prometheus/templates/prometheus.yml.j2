@@ -7,9 +7,12 @@ scrape_configs:
       - targets: ['localhost:9090']
 
   - job_name: 'frigate'
-    metrics_path: '/api/metrics'
+    metrics_path: '/frigate/metrics'
     static_configs:
-      - targets: ['frigate:5000']
+      - targets: ['{{ podman_caddy_ips['prometheus'] }}:9091']
+        labels:
+          instance: frigate:5000
+          via: caddy
 
   - job_name: 'loki'
     static_configs:
@@ -31,8 +34,12 @@ scrape_configs:
       - targets: ['nut-exporter:9199']
 
   - job_name: 'authelia'
+    metrics_path: '/authelia/metrics'
     static_configs:
-      - targets: ['authelia:9959']
+      - targets: ['{{ podman_caddy_ips['prometheus'] }}:9091']
+        labels:
+          instance: authelia:9959
+          via: caddy
 
   - job_name: 'restic'
     metrics_path: '/restic/metrics'
@@ -40,16 +47,28 @@ scrape_configs:
       - targets: ['{{ podman_caddy_ips['prometheus'] }}:9091']
         labels:
           instance: restic:8000
+          via: caddy
 
   - job_name: 'homeassistant'
-    metrics_path: /api/prometheus
+    metrics_path: /homeassistant/metrics
     static_configs:
-      - targets: ['homeassistant:8123']
+      - targets: ['{{ podman_caddy_ips['prometheus'] }}:9091']
+        labels:
+          instance: homeassistant:8123
+          via: caddy
 
   - job_name: immich_api
+    metrics_path: /immich/api/metrics
     static_configs:
-      - targets: ['immich:8081']
+      - targets: ['{{ podman_caddy_ips['prometheus'] }}:9091']
+        labels:
+          instance: immich:8081
+          via: caddy
 
   - job_name: immich_microservices
+    metrics_path: /immich/workers/metrics
     static_configs:
-      - targets: ['immich:8082']
+      - targets: ['{{ podman_caddy_ips['prometheus'] }}:9091']
+        labels:
+          instance: immich:8082
+          via: caddy

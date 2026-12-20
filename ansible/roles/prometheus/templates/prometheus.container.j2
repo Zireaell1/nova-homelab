@@ -36,11 +36,7 @@ PublishPort=127.0.0.1:9080:9090
 
 Network=prometheus.network:ip={{ podman_service_ips['prometheus'] }}
 Network=monitoring-backend.network
-
-Network=home-api.network
 Network=nut-exporter.network
-Network=authelia.network
-Network=immich-metrics.network
 
 # --- Configuration / Env ---
 Timezone={{ timezone }}
