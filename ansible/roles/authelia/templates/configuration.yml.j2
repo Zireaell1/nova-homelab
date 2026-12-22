@@ -6,6 +6,16 @@ server:
   buffers:
     read: 16384
     write: 16384
+  endpoints:
+    authz:
+      forward-auth:
+        implementation: 'ForwardAuth'
+        authn_strategies:
+          - name: 'HeaderAuthorization'
+            schemes:
+              - 'Basic'
+            scheme_basic_cache_lifespan: '5 minutes'
+          - name: 'CookieSession'
 
 telemetry:
   metrics:
