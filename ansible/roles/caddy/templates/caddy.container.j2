@@ -23,6 +23,7 @@ UserNS=keep-id:uid=0,gid=0
 # --- Security / Capabilities ---
 DropCapability=all
 NoNewPrivileges=true
+ReadOnly=true
 # Kept on purpose: Caddy didn't start without it. Not for the ports (caddy.socket binds 80/443);
 # most likely the binary's cap_net_bind_service file capability, which makes exec fail when the
 # capability isn't in the bounding set.
@@ -35,7 +36,7 @@ Memory={{ caddy_memory_limit }}
 Volume={{ stacks_path }}/caddy/Caddyfile:/etc/caddy/Caddyfile:ro,Z
 Volume={{ stacks_path }}/caddy/data:/data:Z
 Volume={{ stacks_path }}/caddy/config:/config:Z
-Volume={{ stacks_path }}/caddy/srv:/srv:Z
+Volume={{ stacks_path }}/caddy/srv:/srv:ro,Z
 Volume={{ stacks_path }}/caddy/errors:/errors:ro,Z
 
 # --- Networking ---
