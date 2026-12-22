@@ -34,6 +34,7 @@ nav = [
   { "Appendices" = [
     "night-schedule.md",
     "quadlet-systemd-template.md",
+    "nova-look.md",
   ] },
 ]
 

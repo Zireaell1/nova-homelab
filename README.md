@@ -120,6 +120,7 @@ If you want to see exactly how this was built, check out the docs:
 Appendices:
 * [The night: what runs when](docs/night-schedule.md)
 * [Quadlet template](docs/quadlet-systemd-template.md)
+* [Nova's look: the colour palette](docs/nova-look.md)
 
 ## Credits
 Third-party material that lives in or is fetched by this repo (the services themselves are linked under *Deployed Services*):

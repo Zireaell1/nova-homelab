@@ -6,15 +6,20 @@
 The Markdown in docs/ and the README stays the only source and keeps reading well on GitHub.
 """
 
+import html
 import re
 import shutil
 import sys
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "docs"
 OUT = ROOT / "build" / "docs"
 GITHUB = "https://github.com/Zireaell1/nova-homelab"
+THEME = ROOT / "ansible" / "group_vars" / "all" / "theme.yml"
+SWATCHES = re.compile(r"^<!-- swatches:.*?^<!-- /swatches -->\n", re.M | re.S)
 BRANCH = "main"
 
 # [text](target "title") and ![alt](target); src="target" in HTML
@@ -136,12 +141,44 @@ def drop_nav_lines(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(keep)).strip("\n") + "\n"
 
 
+def swatches() -> str:
+    theme = yaml.safe_load(THEME.read_text(encoding="utf-8"))["theme"]
+    groups: list[tuple[str, list[tuple[str, str]]]] = []
+    for line in THEME.read_text(encoding="utf-8").splitlines():
+        comment = re.match(r"^  # (.+)$", line)
+        key = re.match(r"^  ([a-z_]+):", line)
+        if comment:
+            groups.append((comment.group(1), []))
+        elif key:
+            name = key.group(1)
+            value = theme[name]
+            items = value.items() if isinstance(value, dict) else [("", value)]
+            for sub_name, colour in items:
+                label = f"{name}.{sub_name}" if sub_name else name
+                groups[-1][1].append((label, str(colour).split()[0]))
+    out = []
+    for title, items in groups:
+        out.append(f"### {html.escape(title[0].upper() + title[1:])}\n")
+        out.append(
+            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.6rem">'
+        )
+        for label, colour in items:
+            out.append(
+                '<div style="border:1px solid var(--md-default-fg-color--lightest);border-radius:6px;overflow:hidden">'
+                f'<div style="height:3rem;background:{html.escape(colour)}"></div>'
+                f'<div style="padding:.3rem .5rem;font-size:.7rem"><code>{html.escape(label)}</code><br>'
+                f"<code>{html.escape(colour)}</code></div></div>"
+            )
+        out.append("</div>\n")
+    return "\n".join(out) + "\n"
+
+
 def main() -> int:
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SRC, OUT)
     for page in sorted(OUT.glob("*.md")):
-        text = page.read_text(encoding="utf-8")
+        text = SWATCHES.sub(lambda _: swatches(), page.read_text(encoding="utf-8"))
         page.write_text(
             rewrite_links(separate_lists(drop_nav_lines(text)), from_readme=False),
             encoding="utf-8",
