@@ -12,7 +12,7 @@ def check() -> list[str]:
                 if h.get("name"):
                     defined.add(h["name"])
                 defined |= set(as_list(h.get("listen")))
-        for tf in role.glob("tasks/*.yml"):
+        for tf in role.glob("tasks/**/*.yml"):
             for t in walk(load(tf)):
                 for target in as_list(t.get("notify")):
                     if target not in defined:

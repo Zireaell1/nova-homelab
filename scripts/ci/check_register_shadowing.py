@@ -15,7 +15,7 @@ def check() -> list[str]:
             for k in d:
                 defined.setdefault(k, []).append(str(f))
     bad = []
-    for f in sorted(ROLES.glob("*/tasks/*.yml")):
+    for f in sorted(ROLES.glob("*/tasks/**/*.yml")):
         for t in walk(load(f)):
             reg = t.get("register")
             if reg in defined:

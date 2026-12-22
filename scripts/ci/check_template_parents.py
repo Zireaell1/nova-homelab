@@ -65,7 +65,7 @@ def destinations(tasks: list[dict]) -> list[tuple[str, str]]:
 def check() -> list[str]:
     bad = []
     for role in sorted(p for p in ROLES.iterdir() if p.is_dir()):
-        tasks = [t for f in sorted(role.glob("tasks/*.yml")) for t in walk(load(f))]
+        tasks = [t for f in sorted(role.glob("tasks/**/*.yml")) for t in walk(load(f))]
         defaults = role_vars(role)
         dirs = created_dirs(tasks)
         for name, raw_dest in destinations(tasks):

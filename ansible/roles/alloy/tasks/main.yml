@@ -11,7 +11,7 @@
 
 - name: Deploy Alloy configuration
   ansible.builtin.template:
-    src: "{{ alloy_config_template }}"
+    src: "config/{{ alloy_config_template }}"
     dest: /etc/alloy/config.alloy
     owner: root
     group: alloy
@@ -56,298 +56,32 @@
     - /usr/local/bin/intel_npu_metrics.sh
     - /usr/local/bin/modem_metrics.py
 
-- name: Smartmon block
+- name: S.M.A.R.T. collector
+  ansible.builtin.import_tasks: collectors/smartmon.yml
   when: alloy_enable_smartmon
-  block:
-    - name: Install smartmontools
-      ansible.builtin.package:
-        name: smartmontools
-        state: present
 
-    - name: Deploy smartmon script
-      ansible.builtin.copy:
-        src: smartmon.sh
-        dest: /usr/local/bin/homelab-smartmon.sh
-        owner: root
-        group: root
-        mode: "0755"
-      notify: Restart smartmon service
-
-    - name: Deploy smartmon daemon wrapper
-      ansible.builtin.template:
-        src: smartmon_daemon.sh.j2
-        dest: /usr/local/bin/homelab-smartmon-daemon.sh
-        owner: root
-        group: root
-        mode: "0755"
-      notify: Restart smartmon service
-
-    - name: Deploy smartmon systemd service
-      ansible.builtin.template:
-        src: smartmon.service.j2
-        dest: /etc/systemd/system/homelab-smartmon.service
-        owner: root
-        group: root
-        mode: "0644"
-      notify: Restart smartmon service
-
-    - name: Deploy smartd configuration (self-test schedule)
-      ansible.builtin.template:
-        src: smartd.conf.j2
-        dest: "{{ alloy_smartd_conf_path }}"
-        owner: root
-        group: root
-        mode: "0644"
-      notify: Restart smartd
-
-- name: Intel GPU metrics block
+- name: Intel GPU collector
+  ansible.builtin.import_tasks: collectors/gpu.yml
   when: alloy_enable_intel_gpu
-  block:
-    - name: Install igt-gpu-tools (intel_gpu_top)
-      ansible.builtin.package:
-        name: igt-gpu-tools
-        state: present
 
-    - name: Deploy Intel GPU metrics script
-      ansible.builtin.copy:
-        src: intel_gpu_metrics.py
-        dest: /usr/local/bin/homelab-gpu-metrics.py
-        owner: root
-        group: root
-        mode: "0644"
-      notify: Restart intel gpu metrics service
-
-    - name: Deploy Intel GPU metrics systemd service
-      ansible.builtin.template:
-        src: intel-gpu-metrics.service.j2
-        dest: /etc/systemd/system/homelab-gpu-metrics.service
-        owner: root
-        group: root
-        mode: "0644"
-      notify: Restart intel gpu metrics service
-
-- name: Intel NPU metrics block
+- name: Intel NPU collector
+  ansible.builtin.import_tasks: collectors/npu.yml
   when: alloy_enable_intel_npu
-  block:
-    - name: Deploy Intel NPU metrics script
-      ansible.builtin.copy:
-        src: intel_npu_metrics.sh
-        dest: /usr/local/bin/homelab-npu-metrics.sh
-        owner: root
-        group: root
-        mode: "0755"
-      notify: Restart intel npu metrics service
 
-    - name: Deploy Intel NPU metrics systemd service
-      ansible.builtin.template:
-        src: intel-npu-metrics.service.j2
-        dest: /etc/systemd/system/homelab-npu-metrics.service
-        owner: root
-        group: root
-        mode: "0644"
-      notify: Restart intel npu metrics service
-
-- name: Modem metrics block
+- name: Modem collector
+  ansible.builtin.import_tasks: collectors/modem.yml
   when: alloy_enable_modem_metrics
-  block:
-    - name: Deploy the modem collector
-      ansible.builtin.copy:
-        src: modem_metrics.py
-        dest: /usr/local/bin/homelab-modem-metrics.py
-        owner: root
-        group: root
-        mode: "0755"
-      notify: Restart modem metrics service
 
-    - name: Deploy modem-pause
-      ansible.builtin.template:
-        src: modem-pause.sh.j2
-        dest: /usr/local/bin/modem-pause
-        owner: root
-        group: root
-        mode: "0755"
-        validate: "bash -n %s"
-
-    - name: Create the system fish completions directory
-      ansible.builtin.file:
-        path: /etc/fish/completions
-        state: directory
-        owner: root
-        group: root
-        mode: "0755"
-
-    - name: Deploy Tab completion for modem-pause
-      ansible.builtin.template:
-        src: modem-pause.fish.j2
-        dest: /etc/fish/completions/modem-pause.fish
-        owner: root
-        group: root
-        mode: "0644"
-
-    - name: Create the credentials directory
-      ansible.builtin.file:
-        path: /etc/homelab
-        state: directory
-        owner: root
-        group: root
-        mode: "0700"
-
-    - name: Deploy the modem password
-      ansible.builtin.copy:
-        content: "{{ vault_modem_admin_password }}"
-        dest: /etc/homelab/modem-password
-        owner: root
-        group: root
-        mode: "0600"
-      no_log: true
-      notify: Restart modem metrics service
-
-    - name: Deploy the modem metrics systemd service
-      ansible.builtin.template:
-        src: modem-metrics.service.j2
-        dest: /etc/systemd/system/homelab-modem-metrics.service
-        owner: root
-        group: root
-        mode: "0644"
-      notify: Restart modem metrics service
-
-- name: Updates collector block
+- name: Updates collector
+  ansible.builtin.import_tasks: collectors/updates.yml
   when: alloy_enable_updates
-  block:
-    - name: Install packages the updates collector needs
-      ansible.builtin.package:
-        name: "{{ alloy_updates_packages[ansible_facts['os_family']] }}"
-        state: present
-      when: alloy_updates_packages[ansible_facts['os_family']] | length > 0
 
-    - name: Refresh apt package lists daily without upgrading (Debian)
-      ansible.builtin.copy:
-        dest: /etc/apt/apt.conf.d/99homelab-periodic
-        owner: root
-        group: root
-        mode: "0644"
-        content: |
-          // Managed by Ansible
-          APT::Periodic::Update-Package-Lists "1";
-          APT::Periodic::Unattended-Upgrade "0";
-          APT::Update::Post-Invoke-Success { "mkdir -p /var/lib/apt/periodic && touch /var/lib/apt/periodic/update-success-stamp || true"; };
-      when: ansible_facts['os_family'] == 'Debian'
-
-    - name: Deploy updates collector script
-      ansible.builtin.template:
-        src: "updates_{{ ansible_facts['os_family'] }}.sh.j2"
-        dest: /usr/local/bin/homelab-updates.sh
-        owner: root
-        group: root
-        mode: "0755"
-
-    - name: Deploy updates collector systemd service
-      ansible.builtin.template:
-        src: updates.service.j2
-        dest: /etc/systemd/system/homelab-updates.service
-        owner: root
-        group: root
-        mode: "0644"
-      notify: Restart updates timer
-
-    - name: Deploy updates collector systemd timer
-      ansible.builtin.template:
-        src: updates.timer.j2
-        dest: /etc/systemd/system/homelab-updates.timer
-        owner: root
-        group: root
-        mode: "0644"
-      notify: Restart updates timer
-
-- name: Boot metrics block
+- name: Boot metrics collector
+  ansible.builtin.import_tasks: collectors/boot.yml
   when: alloy_enable_boot_metrics
-  block:
-    - name: Deploy boot metrics script
-      ansible.builtin.template:
-        src: boot_metrics.sh.j2
-        dest: /usr/local/bin/homelab-boot-metrics.sh
-        owner: root
-        group: root
-        mode: "0755"
-        validate: "bash -n %s"
-      notify:
-        - Restart boot metrics timer
-        - Run boot metrics collector
-
-    - name: Deploy boot metrics service and timer
-      ansible.builtin.template:
-        src: "{{ item.src }}"
-        dest: "/etc/systemd/system/{{ item.dest }}"
-        owner: root
-        group: root
-        mode: "0644"
-      loop:
-        - { src: boot-metrics.service.j2, dest: homelab-boot-metrics.service }
-        - { src: boot-metrics.timer.j2, dest: homelab-boot-metrics.timer }
-      loop_control:
-        label: "{{ item.dest }}"
-      notify:
-        - Restart boot metrics timer
-        - Run boot metrics collector
 
 - name: Flush handlers to restart Alloy if configurations changed
   ansible.builtin.meta: flush_handlers
-
-- name: Ensure smartmon daemon is enabled and running
-  ansible.builtin.systemd:
-    name: homelab-smartmon.service
-    state: started
-    enabled: true
-  when: alloy_enable_smartmon
-  register: alloy_smartmon_daemon
-  failed_when: >-
-    alloy_smartmon_daemon is failed
-    and not (ansible_check_mode and alloy_smartmon_daemon.msg is search("Could not find the requested service"))
-
-- name: Ensure Intel GPU metrics service is enabled and running
-  ansible.builtin.systemd:
-    name: homelab-gpu-metrics.service
-    state: started
-    enabled: true
-  when: alloy_enable_intel_gpu
-  register: alloy_intel_gpu_metrics
-  failed_when: >-
-    alloy_intel_gpu_metrics is failed
-    and not (ansible_check_mode and alloy_intel_gpu_metrics.msg is search("Could not find the requested service"))
-
-- name: Ensure Intel NPU metrics service is enabled and running
-  ansible.builtin.systemd:
-    name: homelab-npu-metrics.service
-    state: started
-    enabled: true
-  when: alloy_enable_intel_npu
-  register: alloy_intel_npu_metrics
-  failed_when: >-
-    alloy_intel_npu_metrics is failed
-    and not (ansible_check_mode and alloy_intel_npu_metrics.msg is search("Could not find the requested service"))
-
-- name: Ensure the modem metrics service is enabled and running
-  ansible.builtin.systemd:
-    name: homelab-modem-metrics.service
-    state: started
-    enabled: true
-    daemon_reload: true
-  when: alloy_enable_modem_metrics
-  register: alloy_modem_metrics
-  failed_when: >-
-    alloy_modem_metrics is failed
-    and not (ansible_check_mode and alloy_modem_metrics.msg is search("Could not find the requested service"))
-
-- name: Ensure smartd is enabled and running
-  ansible.builtin.systemd:
-    name: smartd.service
-    state: started
-    enabled: true
-  when: alloy_enable_smartmon
-  register: alloy_smartd
-  failed_when: >-
-    alloy_smartd is failed
-    and not (ansible_check_mode and alloy_smartd.msg is search("Could not find the requested service"))
 
 - name: Ensure Alloy is enabled and running
   ansible.builtin.systemd:

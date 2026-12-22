@@ -32,7 +32,10 @@ def check() -> list[str]:
         for key in ("StartLimitBurst", "StartLimitIntervalSec"):
             if re.search(rf"^{key}=", svc, re.MULTILINE):
                 bad.append(f"{name}: {key} belongs in [Unit], not [Service]")
-    units = [*ROLES.glob("*/templates/*.service.j2"), *ROLES.glob("*/files/*.service")]
+    units = [
+        *ROLES.glob("*/templates/**/*.service.j2"),
+        *ROLES.glob("*/files/**/*.service"),
+    ]
     for f in sorted(units):
         bad += _backoff(f.name, read(f))
     return bad

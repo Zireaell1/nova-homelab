@@ -1,5 +1,5 @@
 ---
-# Renders every roles/*/templates/*.sh.j2 so CI can shellcheck what actually lands on the hosts.
+# Renders every roles/*/templates/**/*.sh.j2 so CI can shellcheck what actually lands on the hosts.
 #
 # Output: <repo>/.cache/render, emptied on every run.
 #
@@ -34,7 +34,7 @@
         paths: "{{ render_roles }}"
         patterns: "*.sh.j2"
         recurse: true
-        depth: 3
+        depth: 4
       register: render_scripts
 
     - name: Refuse to pass on nothing
@@ -56,8 +56,8 @@
     - name: Render
       ansible.builtin.template:
         src: "{{ item }}"
-        dest: "{{ render_dest }}/{{ item | dirname | dirname | basename }}__{{ item | basename | regex_replace('\\.j2$', '') }}"
+        dest: "{{ render_dest }}/{{ item | regex_replace('^.*/roles/([^/]+)/.*$', '\\1') }}__{{ item | basename | regex_replace('\\.j2$', '') }}"
         mode: "0644"
       loop: "{{ render_scripts.files | map(attribute='path') | sort }}"
       loop_control:
-        label: "{{ item | dirname | dirname | basename }}/{{ item | basename }}"
+        label: "{{ item | regex_replace('^.*/roles/', '') }}"

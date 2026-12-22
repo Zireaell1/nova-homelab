@@ -8,7 +8,7 @@ def check() -> list[str]:
     for hf in sorted(ROLES.glob("*/handlers/main.yml")):
         role = hf.parts[2]
         notified: set[str] = set()
-        for sf in [*sorted(ROLES.glob(f"{role}/tasks/*.yml")), hf]:
+        for sf in [*sorted(ROLES.glob(f"{role}/tasks/**/*.yml")), hf]:
             for t in walk(load(sf)):
                 notified |= set(as_list(t.get("notify")))
         for h in walk(load(hf)):

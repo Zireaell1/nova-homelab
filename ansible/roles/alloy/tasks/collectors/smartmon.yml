@@ -1,0 +1,62 @@
+---
+- name: Install smartmontools
+  ansible.builtin.package:
+    name: smartmontools
+    state: present
+
+- name: Deploy smartmon script
+  ansible.builtin.copy:
+    src: smartmon/homelab-smartmon.sh
+    dest: /usr/local/bin/homelab-smartmon.sh
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart smartmon service
+
+- name: Deploy smartmon daemon wrapper
+  ansible.builtin.template:
+    src: smartmon/homelab-smartmon-daemon.sh.j2
+    dest: /usr/local/bin/homelab-smartmon-daemon.sh
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart smartmon service
+
+- name: Deploy smartmon systemd service
+  ansible.builtin.template:
+    src: smartmon/homelab-smartmon.service.j2
+    dest: /etc/systemd/system/homelab-smartmon.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart smartmon service
+
+- name: Deploy smartd configuration (self-test schedule)
+  ansible.builtin.template:
+    src: smartmon/smartd.conf.j2
+    dest: "{{ alloy_smartd_conf_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart smartd
+
+- name: Ensure smartmon daemon is enabled and running
+  ansible.builtin.systemd:
+    name: homelab-smartmon.service
+    state: started
+    enabled: true
+    daemon_reload: true
+  register: alloy_smartmon_daemon
+  failed_when: >-
+    alloy_smartmon_daemon is failed
+    and not (ansible_check_mode and alloy_smartmon_daemon.msg is search("Could not find the requested service"))
+
+- name: Ensure smartd is enabled and running
+  ansible.builtin.systemd:
+    name: smartd.service
+    state: started
+    enabled: true
+  register: alloy_smartd
+  failed_when: >-
+    alloy_smartd is failed
+    and not (ansible_check_mode and alloy_smartd.msg is search("Could not find the requested service"))

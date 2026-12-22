@@ -10,15 +10,15 @@ argument_specs:
         type: str
         required: true
         choices: [config_nova.alloy.j2, config_orion.alloy.j2]
-        description: Per-host Alloy config under templates/. Set in host_vars.
+        description: Per-host Alloy config under templates/config/. Set in host_vars.
       alloy_enable_smartmon:
         type: bool
         required: true
-        description: Deploy smartmontools, smartmon.sh and its service. Set in host_vars.
+        description: Deploy smartmontools, homelab-smartmon.sh and its service. Set in host_vars.
       alloy_smartmon_interval_seconds:
         type: int
         default: 300
-        description: Seconds between smartmon.sh runs.
+        description: Seconds between homelab-smartmon.sh runs.
       alloy_wan_probe_interval_seconds:
         type: int
         default: 15

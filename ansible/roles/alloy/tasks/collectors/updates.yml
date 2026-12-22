@@ -1,0 +1,45 @@
+---
+- name: Install packages the updates collector needs
+  ansible.builtin.package:
+    name: "{{ alloy_updates_packages[ansible_facts['os_family']] }}"
+    state: present
+  when: alloy_updates_packages[ansible_facts['os_family']] | length > 0
+
+- name: Refresh apt package lists daily without upgrading (Debian)
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/99homelab-periodic
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      // Managed by Ansible
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "0";
+      APT::Update::Post-Invoke-Success { "mkdir -p /var/lib/apt/periodic && touch /var/lib/apt/periodic/update-success-stamp || true"; };
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Deploy updates collector script
+  ansible.builtin.template:
+    src: "updates/homelab-updates_{{ ansible_facts['os_family'] }}.sh.j2"
+    dest: /usr/local/bin/homelab-updates.sh
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy updates collector systemd service
+  ansible.builtin.template:
+    src: updates/homelab-updates.service.j2
+    dest: /etc/systemd/system/homelab-updates.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart updates timer
+
+- name: Deploy updates collector systemd timer
+  ansible.builtin.template:
+    src: updates/homelab-updates.timer.j2
+    dest: /etc/systemd/system/homelab-updates.timer
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart updates timer

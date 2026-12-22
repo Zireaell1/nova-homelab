@@ -72,7 +72,9 @@ jobs:
           done
 
       - name: shellcheck role scripts
-        run: shellcheck ansible/roles/*/files/*.sh ansible/roles/*/files/*/*.sh ansible/vault-pass.sh scripts/test/backup/e2e.sh scripts/test/backup/shims/*
+        run: |
+          shopt -s globstar failglob
+          shellcheck ansible/roles/*/files/**/*.sh ansible/vault-pass.sh scripts/test/backup/e2e.sh scripts/test/backup/shims/*
 
       - name: Lint Python
         run: |
