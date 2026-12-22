@@ -107,8 +107,8 @@
 
 - name: Generate Git sync script
   ansible.builtin.template:
-    src: git-sync.sh.j2
-    dest: "{{ user_bin_path }}/git-sync.sh"
+    src: homelab-git-sync.sh.j2
+    dest: "{{ user_bin_path }}/homelab-git-sync.sh"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0700"
@@ -178,8 +178,8 @@
 
 - name: Generate device freshness script from Jinja2 template (with Bash validation)
   ansible.builtin.template:
-    src: "device-backup-freshness.sh.j2"
-    dest: "{{ user_bin_path }}/device-backup-freshness.sh"
+    src: "homelab-device-backup-freshness.sh.j2"
+    dest: "{{ user_bin_path }}/homelab-device-backup-freshness.sh"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0700"
@@ -187,21 +187,42 @@
 
 - name: Deploy device freshness Systemd Service file
   ansible.builtin.template:
-    src: "device-backup-freshness.service.j2"
-    dest: "{{ user_units_path }}/device-backup-freshness.service"
+    src: "homelab-device-backup-freshness.service.j2"
+    dest: "{{ user_units_path }}/homelab-device-backup-freshness.service"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0644"
-  notify: Restart device-backup-freshness timer
+  notify: Restart homelab-device-backup-freshness timer
 
 - name: Deploy device freshness Systemd Timer file
   ansible.builtin.template:
-    src: "device-backup-freshness.timer.j2"
-    dest: "{{ user_units_path }}/device-backup-freshness.timer"
+    src: "homelab-device-backup-freshness.timer.j2"
+    dest: "{{ user_units_path }}/homelab-device-backup-freshness.timer"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0644"
-  notify: Restart device-backup-freshness timer
+  notify: Restart homelab-device-backup-freshness timer
+
+- name: Stop and disable the old device freshness timer
+  ansible.builtin.systemd:
+    name: device-backup-freshness.timer
+    scope: user
+    state: stopped
+    enabled: false
+  register: backup_old_timer
+  failed_when: >-
+    backup_old_timer is failed
+    and not (backup_old_timer.msg | default('')) is search("Could not find the requested service")
+
+- name: Remove the old device freshness files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ user_bin_path }}/git-sync.sh"
+    - "{{ user_bin_path }}/device-backup-freshness.sh"
+    - "{{ user_units_path }}/device-backup-freshness.service"
+    - "{{ user_units_path }}/device-backup-freshness.timer"
 
 - name: Flush handlers to restart Timers if configurations changed
   ansible.builtin.meta: flush_handlers
@@ -215,7 +236,7 @@
     daemon_reload: true
   loop:
     - homelab-backup.timer
-    - device-backup-freshness.timer
+    - homelab-device-backup-freshness.timer
   register: backup_enable_start_timers
   failed_when: >-
     backup_enable_start_timers is failed

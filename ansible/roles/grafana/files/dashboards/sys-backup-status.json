@@ -551,7 +551,7 @@
                                             "spec": {
                                                 "direction": "backward",
                                                 "editorMode": "builder",
-                                                "expr": "{syslog_identifier=\"git-sync.sh\"}",
+                                                "expr": "{syslog_identifier=~\"(homelab-)?git-sync.sh\"}",
                                                 "queryType": "range"
                                             },
                                             "version": "v0"

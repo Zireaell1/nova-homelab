@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Freshness of the device repositories on the rest-server (<user>/<tier>/<device>); device-backup-freshness.timer, hourly.
+# Freshness of the device repositories on the rest-server (<user>/<tier>/<device>); homelab-device-backup-freshness.timer, hourly.
 #
 # ==============================================================================
 # Commands used in this script (all read-only; the repositories are encrypted with client keys, so only files are counted):
@@ -37,7 +37,7 @@ trap 'on_err "${LINENO}" "$?"' ERR
 
 emit_header() {
     cat <<'EOF'
-# Written by device-backup-freshness.service (user unit): {{ user_bin_path }}/device-backup-freshness.sh, Ansible role backup
+# Written by homelab-device-backup-freshness.service (user unit): {{ user_bin_path }}/homelab-device-backup-freshness.sh, Ansible role backup
 # HELP homelab_device_backup_last_snapshot_timestamp_seconds Unix time of the newest snapshot file in a client repository
 # TYPE homelab_device_backup_last_snapshot_timestamp_seconds gauge
 # HELP homelab_device_backup_snapshot_count Number of snapshots retained in a client repository

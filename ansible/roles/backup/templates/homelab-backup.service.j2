@@ -12,7 +12,7 @@ OnSuccess=homelab-verify-backup.service
 [Service]
 Type=oneshot
 
-ExecStartPre=-{{ user_bin_path }}/git-sync.sh
+ExecStartPre=-{{ user_bin_path }}/homelab-git-sync.sh
 ExecStart={{ user_bin_path }}/homelab-backup.sh
 ExecStopPost={{ user_bin_path }}/homelab-backup-result.sh
 ExecStopPost=-/usr/bin/systemctl --user start --no-block podman-prune.service

@@ -2602,7 +2602,7 @@ groups:
           annotations:
             summary: "Device backup freshness could not be read."
             impact: "`device_backup_stale` is blind."
-            action: "`findmnt {{ backup_mount }}` · `journalctl --user -u device-backup-freshness.service -n 20`"
+            action: "`findmnt {{ backup_mount }}` · `journalctl --user -u homelab-device-backup-freshness.service -n 20`"
           notification_settings:
             receiver: Discord
 
@@ -3585,6 +3585,6 @@ groups:
           annotations:
             summary: "The certificate expiry check failed."
             impact: "`cert_expiring` is blind."
-            action: "`journalctl --user -u caddy-cert-expiry.service -n 20`"
+            action: "`journalctl --user -u homelab-caddy-cert-expiry.service -n 20`"
           notification_settings:
             receiver: Discord

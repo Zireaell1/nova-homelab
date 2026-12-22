@@ -44,7 +44,7 @@ emit_certs() {
 main() {
     mkdir -p "$PROM_DIR"
     {
-        echo "# Written by caddy-cert-expiry.service (user unit): {{ user_bin_path }}/caddy-cert-expiry.sh, Ansible role caddy"
+        echo "# Written by homelab-caddy-cert-expiry.service (user unit): {{ user_bin_path }}/homelab-caddy-cert-expiry.sh, Ansible role caddy"
         echo "# HELP homelab_cert_not_after_timestamp_seconds Unix time at which a stored Caddy certificate expires"
         echo "# TYPE homelab_cert_not_after_timestamp_seconds gauge"
         emit_certs

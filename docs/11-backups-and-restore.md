@@ -22,7 +22,7 @@ flowchart LR
     b2(("Backblaze B2")):::ext
 
     subgraph NOVA["Nova"]
-        gs["git-sync<br/>right before the backup"]:::host
+        gs["homelab-git-sync<br/>right before the backup"]:::host
         data[("service data<br/>backup.yml, repo mirrors, vault")]:::host
         bak["homelab-backup, nightly<br/>stop · snapshot · start · check · B2 · prune"]:::host
         hrepo[("/mnt/backup/homelab")]:::host
