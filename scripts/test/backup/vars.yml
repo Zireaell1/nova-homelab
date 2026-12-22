@@ -20,6 +20,12 @@ vault_backup_rclone_b2_key_id: "e2e"
 vault_backup_rclone_b2_app_key: "e2e"
 vault_backup_rclone_bucket_name: "e2e"
 
+git_backup_dir: "{{ work }}/mirrors"
+backup_git_timeout: "2s"
+git_backup_repos:
+  - name: "one.git"
+    url: "{{ work }}/upstream.git"
+
 podman_user_env:
   XDG_RUNTIME_DIR: "{{ work }}/run"
 

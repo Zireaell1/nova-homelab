@@ -16,6 +16,7 @@
       loop:
         - homelab-backup.sh
         - homelab-verify-backup.sh
+        - homelab-git-sync.sh
 
     - name: Render the restore guide
       ansible.builtin.template:

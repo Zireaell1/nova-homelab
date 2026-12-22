@@ -12,6 +12,8 @@ backup_canary_file: "{{ user_backups_path }}/canary.txt"
 backup_restore_readme: "{{ user_backups_path }}/RESTORE.md"
 backup_canary_max_age: 172800
 
+backup_git_timeout: "10m"
+
 backup_b2_hard_delete: true
 
 backup_rclone_max_delete_percent: 25

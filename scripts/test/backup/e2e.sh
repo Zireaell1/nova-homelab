@@ -397,6 +397,18 @@ rm -f "$D/vaultwarden/big.bin"
 backup run10c.log
 
 # ------------------------------------------------------------------------------
+section "10b. GitHub stops answering while the mirrors update"
+# ------------------------------------------------------------------------------
+RC=0
+timeout 20 "$WORK/bin/homelab-git-sync.sh" > "$WORK/git10a.log" 2>&1 || RC=$?
+check "a working mirror: exits 0" test "$RC" -eq 0
+RC=0
+E2E_HANG_GIT=1 timeout 20 "$WORK/bin/homelab-git-sync.sh" > "$WORK/git10b.log" 2>&1 || RC=$?
+check "a hung one is cut off (the script ends by itself, exit 1)" test "$RC" -eq 1
+check "...and counts as failed" \
+    grep -qx 'homelab_git_mirror_success{repo="one.git"} 0' "$WORK/metrics/homelab_git_mirror.prom"
+
+# ------------------------------------------------------------------------------
 section "11. B2 cannot be reached"
 # ------------------------------------------------------------------------------
 fingerprint "$WORK/b2" > "$WORK/b2.before"

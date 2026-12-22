@@ -55,6 +55,10 @@ argument_specs:
         type: int
         default: 172800
         description: Seconds; older restored canary fails verification.
+      backup_git_timeout:
+        type: str
+        default: "10m"
+        description: Longest one git mirror may take. Without it, a hung connection keeps the backup from starting that night.
       backup_b2_hard_delete:
         type: bool
         default: true

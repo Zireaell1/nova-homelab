@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Test stand-in for git.
+#   E2E_HANG_GIT=1   hangs, like a connection that stopped answering
+[ "${E2E_HANG_GIT:-0}" = "1" ] && exec sleep 60
+exit 0

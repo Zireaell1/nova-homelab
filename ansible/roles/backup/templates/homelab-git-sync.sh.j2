@@ -8,6 +8,8 @@
 #
 # * git -c gc.autoDetach=false clone --mirror <url> <dir>        : First run: a bare mirror (all branches, tags, refs).
 # * git -c gc.autoDetach=false -C <dir> remote update --prune    : Later runs: fetch everything, drop refs deleted upstream.
+# * timeout -k 30 {{ backup_git_timeout }}                                          : Around both. git has no timeout of its own, and a hang here
+#                                                                  would keep the backup from ever starting.
 #       gc.autoDetach=false: a background gc must not still be writing when the backup reads the mirror.
 #
 # Writes: homelab_git_mirror.prom (per repo: success, last success time; a failure keeps the previous time).
@@ -16,6 +18,7 @@
 set -Euo pipefail
 
 TARGET_DIR="{{ git_backup_dir }}"
+GIT_TIMEOUT="{{ backup_git_timeout }}"
 PROM_DIR="{{ textfile_metrics_path }}"
 PROM_FILE="${PROM_DIR}/homelab_git_mirror.prom"
 PROM_TMP="${PROM_DIR}/.homelab_git_mirror.prom.$$"
@@ -38,10 +41,10 @@ sync_repo() {
     local name="$1" url="$2" path="$TARGET_DIR/$1"
     if [ -d "$path" ]; then
         echo "[INFO] Updating mirror: $name"
-        git -c gc.autoDetach=false -C "$path" remote update --prune
+        timeout -k 30 "$GIT_TIMEOUT" git -c gc.autoDetach=false -C "$path" remote update --prune
     else
         echo "[INFO] Cloning mirror: $name"
-        git -c gc.autoDetach=false clone --mirror "$url" "$path"
+        timeout -k 30 "$GIT_TIMEOUT" git -c gc.autoDetach=false clone --mirror "$url" "$path"
     fi
 }
 
