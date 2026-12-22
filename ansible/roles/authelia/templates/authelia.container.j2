@@ -26,7 +26,7 @@ ReadOnly=true
 Memory={{ authelia_memory_limit }}
 
 # --- Storage ---
-Volume={{ stacks_path }}/authelia/config:/config:Z
+Volume={{ stacks_path }}/authelia/config:/config:ro,Z
 Volume={{ stacks_path }}/authelia/secrets:/secrets:ro,Z
 
 # --- Networking ---
