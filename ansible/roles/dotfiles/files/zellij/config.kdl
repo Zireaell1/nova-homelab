@@ -14,9 +14,4 @@ ui {
     }
 }
 
-keybinds {
-    shared_except "locked" {
-        unbind "Ctrl q"
-        bind "Ctrl Alt q" { Quit; }
-    }
-}
+keybinds preset="unlock-first"
