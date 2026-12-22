@@ -141,7 +141,7 @@ A few things Ansible doesn't set up for this part:
 
 * **Caddy:** the domain itself and its DNS at Cloudflare are set up once in Cloudflare's dashboard, together with the API token Caddy uses to get its certificates (the token then goes into the vault).
 * **Pi-hole:** the block lists live in Pi-hole's UI (that's why they are listed above). The local names and all the other settings come from Ansible.
-* **Authelia:** the users come from the vault, so that part is automated, but every user sets up their own two-factor app on the first login.
+* **Authelia:** the users come from the vault, so that part is automated, but every user sets up their own two-factor app on the first login. Authelia asks for a one-time code before it lets anyone do that, and because there is no mail server, it writes the code to a file instead of sending it: `podman exec authelia cat /tmp/notification.txt` shows it, and it works for 5 minutes. Passwords can't be changed in the portal: a new one goes into the vault, followed by a deploy.
 * **Vaultwarden:** the accounts (and an organisation, if you share passwords) are created through its `/admin` page, and everything inside the vaults lives in its database.
 
 ---
