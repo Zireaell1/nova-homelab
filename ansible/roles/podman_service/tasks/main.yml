@@ -80,7 +80,14 @@
       {{
         (podman_service_config is changed) or
         (podman_service_secret_files is changed) or
-        (podman_service_unit_files is changed) or
+        (podman_service_unit_files.results | default([])
+          | selectattr('changed') | map(attribute='item')
+          | reject('search', '\.timer$')
+          | reject('in', podman_service_units
+                         | select('search', '\.timer$')
+                         | map('regex_replace', '\.timer$', '.service')
+                         | list)
+          | list | length > 0) or
         (podman_service_changed_extra | bool) or
         (podman_service_quadlet_files.results | default([])
           | selectattr('changed') | map(attribute='item')
