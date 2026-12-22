@@ -50,7 +50,7 @@
   ansible.builtin.import_tasks: collectors/boot.yml
   when: alloy_enable_boot_metrics
 
-- name: Flush handlers to restart Alloy if configurations changed
+- name: Flush handlers to restart Alloy if its configuration changed
   ansible.builtin.meta: flush_handlers
 
 - name: Ensure Alloy is enabled and running

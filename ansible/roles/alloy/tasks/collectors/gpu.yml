@@ -11,7 +11,7 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Restart intel gpu metrics service
+  register: alloy_gpu_script
 
 - name: Deploy Intel GPU metrics systemd service
   ansible.builtin.template:
@@ -20,12 +20,12 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Restart intel gpu metrics service
+  register: alloy_gpu_unit
 
 - name: Ensure Intel GPU metrics service is enabled and running
   ansible.builtin.systemd:
     name: homelab-gpu-metrics.service
-    state: started
+    state: "{{ 'restarted' if (alloy_gpu_script is changed or alloy_gpu_unit is changed) else 'started' }}"
     enabled: true
     daemon_reload: true
   register: alloy_intel_gpu_metrics

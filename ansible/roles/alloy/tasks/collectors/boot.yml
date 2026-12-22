@@ -7,9 +7,7 @@
     group: root
     mode: "0755"
     validate: "bash -n %s"
-  notify:
-    - Restart boot metrics timer
-    - Run boot metrics collector
+  register: alloy_boot_script
 
 - name: Deploy boot metrics service and timer
   ansible.builtin.template:
@@ -25,6 +23,26 @@
       dest: homelab-boot-metrics.timer
   loop_control:
     label: "{{ item.dest }}"
-  notify:
-    - Restart boot metrics timer
-    - Run boot metrics collector
+  register: alloy_boot_units
+
+- name: Ensure the boot metrics timer is enabled and running
+  ansible.builtin.systemd:
+    name: homelab-boot-metrics.timer
+    state: "{{ 'restarted' if alloy_boot_units is changed else 'started' }}"
+    enabled: true
+    daemon_reload: true
+  register: alloy_boot_timer
+  failed_when: >-
+    alloy_boot_timer is failed
+    and not (ansible_check_mode and alloy_boot_timer.msg is search("Could not find the requested service"))
+
+- name: Run the boot metrics collector once after a change
+  ansible.builtin.systemd:
+    name: homelab-boot-metrics.service
+    state: started
+    no_block: true
+  when: alloy_boot_script is changed or alloy_boot_units is changed
+  register: alloy_boot_run
+  failed_when: >-
+    alloy_boot_run is failed
+    and not (ansible_check_mode and alloy_boot_run.msg is search("Could not find the requested service"))

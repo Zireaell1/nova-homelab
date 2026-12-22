@@ -25,6 +25,8 @@
     owner: root
     group: root
     mode: "0755"
+    validate: "bash -n %s"
+  register: alloy_updates_script
 
 - name: Deploy updates collector systemd service
   ansible.builtin.template:
@@ -33,7 +35,7 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Restart updates timer
+  register: alloy_updates_unit
 
 - name: Deploy updates collector systemd timer
   ansible.builtin.template:
@@ -42,4 +44,26 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Restart updates timer
+  register: alloy_updates_timer_unit
+
+- name: Ensure the updates timer is enabled and running
+  ansible.builtin.systemd:
+    name: homelab-updates.timer
+    state: "{{ 'restarted' if alloy_updates_timer_unit is changed else 'started' }}"
+    enabled: true
+    daemon_reload: true
+  register: alloy_updates_timer
+  failed_when: >-
+    alloy_updates_timer is failed
+    and not (ansible_check_mode and alloy_updates_timer.msg is search("Could not find the requested service"))
+
+- name: Run the updates collector once after a change
+  ansible.builtin.systemd:
+    name: homelab-updates.service
+    state: started
+    no_block: true
+  when: alloy_updates_script is changed or alloy_updates_unit is changed
+  register: alloy_updates_run
+  failed_when: >-
+    alloy_updates_run is failed
+    and not (ansible_check_mode and alloy_updates_run.msg is search("Could not find the requested service"))

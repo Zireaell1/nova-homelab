@@ -6,6 +6,8 @@ FINAL_FILE="{{ textfile_metrics_path }}/homelab_smartmon.prom"
 TMP_FILE="{{ textfile_metrics_path }}/.homelab_smartmon.prom.$$"
 HEADER="# Written by homelab-smartmon.service (system unit): /usr/local/bin/homelab-smartmon-daemon.sh running /usr/local/bin/homelab-smartmon.sh, Ansible role alloy"
 
+rm -f "{{ textfile_metrics_path }}/.homelab_smartmon.prom."*
+
 echo "Starting S.M.A.R.T. monitoring daemon (Interval: ${INTERVAL}s)..."
 
 while true; do

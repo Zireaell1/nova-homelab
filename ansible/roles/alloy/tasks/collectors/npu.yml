@@ -6,7 +6,7 @@
     owner: root
     group: root
     mode: "0755"
-  notify: Restart intel npu metrics service
+  register: alloy_npu_script
 
 - name: Deploy Intel NPU metrics systemd service
   ansible.builtin.template:
@@ -15,12 +15,12 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Restart intel npu metrics service
+  register: alloy_npu_unit
 
 - name: Ensure Intel NPU metrics service is enabled and running
   ansible.builtin.systemd:
     name: homelab-npu-metrics.service
-    state: started
+    state: "{{ 'restarted' if (alloy_npu_script is changed or alloy_npu_unit is changed) else 'started' }}"
     enabled: true
     daemon_reload: true
   register: alloy_intel_npu_metrics

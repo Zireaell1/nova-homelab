@@ -11,7 +11,7 @@
     owner: root
     group: root
     mode: "0755"
-  notify: Restart smartmon service
+  register: alloy_smartmon_script
 
 - name: Deploy smartmon daemon wrapper
   ansible.builtin.template:
@@ -20,7 +20,7 @@
     owner: root
     group: root
     mode: "0755"
-  notify: Restart smartmon service
+  register: alloy_smartmon_wrapper
 
 - name: Deploy smartmon systemd service
   ansible.builtin.template:
@@ -29,7 +29,7 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Restart smartmon service
+  register: alloy_smartmon_unit
 
 - name: Deploy smartd configuration (self-test schedule)
   ansible.builtin.template:
@@ -38,12 +38,17 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Restart smartd
+  register: alloy_smartd_conf
 
 - name: Ensure smartmon daemon is enabled and running
   ansible.builtin.systemd:
     name: homelab-smartmon.service
-    state: started
+    state: >-
+      {{ 'restarted'
+         if alloy_smartmon_script is changed
+           or alloy_smartmon_wrapper is changed
+           or alloy_smartmon_unit is changed
+         else 'started' }}
     enabled: true
     daemon_reload: true
   register: alloy_smartmon_daemon
@@ -54,7 +59,7 @@
 - name: Ensure smartd is enabled and running
   ansible.builtin.systemd:
     name: smartd.service
-    state: started
+    state: "{{ 'restarted' if alloy_smartd_conf is changed else 'started' }}"
     enabled: true
   register: alloy_smartd
   failed_when: >-
