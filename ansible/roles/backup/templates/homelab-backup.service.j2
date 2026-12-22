@@ -7,6 +7,10 @@ ConditionPathIsMountPoint={{ backup_mount }}
 Wants=podman-user-wait-network-online.service
 After=podman-user-wait-network-online.service
 
+{% for t in backup_targets if t.stop | default(false) %}
+After={{ t.name }}.service
+{% endfor %}
+
 OnSuccess=homelab-verify-backup.service
 
 [Service]
