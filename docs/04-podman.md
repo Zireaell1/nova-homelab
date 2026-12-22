@@ -175,7 +175,7 @@ journalctl --user -u caddy -f                 # follow its log
 systemctl --user list-units --failed          # anything broken among the user services
 podman ps --format "{{.Names}}  {{.Status}}"  # every container, with its health
 podman healthcheck run caddy && echo healthy  # run one health check now
-podman image tree localhost/custom-caddy:<version>   # what a locally built image is made of
+podman image tree localhost/custom-caddy:<tag>       # what a locally built image is made of
 ```
 
 Every service is a systemd user unit, so it's `systemctl --user` and `journalctl --user`, without `sudo`.

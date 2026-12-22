@@ -1,2 +1,4 @@
 ---
 caddy_local_image: "localhost/custom-caddy"
+
+caddy_local_tag: "{{ caddy_version }}-cloudflare-{{ caddy_cloudflare_dns_version }}"
