@@ -26,36 +26,6 @@
     group: "alloy"
     mode: "0775"
 
-- name: Stop and disable the collectors' old units
-  ansible.builtin.systemd:
-    name: "{{ item }}"
-    state: stopped
-    enabled: false
-  loop:
-    - smartmon.service
-    - intel-gpu-metrics.service
-    - intel-npu-metrics.service
-    - modem-metrics.service
-  register: alloy_old_units
-  failed_when: >-
-    alloy_old_units is failed
-    and not (alloy_old_units.msg | default('')) is search("Could not find the requested service")
-
-- name: Remove the collectors' old scripts and units
-  ansible.builtin.file:
-    path: "{{ item }}"
-    state: absent
-  loop:
-    - /etc/systemd/system/smartmon.service
-    - /etc/systemd/system/intel-gpu-metrics.service
-    - /etc/systemd/system/intel-npu-metrics.service
-    - /etc/systemd/system/modem-metrics.service
-    - /usr/local/bin/smartmon.sh
-    - /usr/local/bin/smartmon_daemon.sh
-    - /usr/local/bin/intel_gpu_metrics.py
-    - /usr/local/bin/intel_npu_metrics.sh
-    - /usr/local/bin/modem_metrics.py
-
 - name: S.M.A.R.T. collector
   ansible.builtin.import_tasks: collectors/smartmon.yml
   when: alloy_enable_smartmon
@@ -82,16 +52,6 @@
 
 - name: Flush handlers to restart Alloy if configurations changed
   ansible.builtin.meta: flush_handlers
-
-- name: Remove the collectors' old .prom files
-  ansible.builtin.file:
-    path: "{{ textfile_metrics_path }}/{{ item }}"
-    state: absent
-  loop:
-    - smart.prom
-    - intel_gpu.prom
-    - intel_npu.prom
-    - modem.prom
 
 - name: Ensure Alloy is enabled and running
   ansible.builtin.systemd:
