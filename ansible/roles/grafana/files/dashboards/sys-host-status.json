@@ -3562,7 +3562,7 @@
                             "transformations": []
                         }
                     },
-                    "description": "0 while paused is normal; FAILING = journalctl -u modem-metrics",
+                    "description": "0 while paused is normal; FAILING = journalctl -u homelab-modem-metrics",
                     "id": 39,
                     "links": [],
                     "title": "Collector",

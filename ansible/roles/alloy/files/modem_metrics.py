@@ -1,6 +1,6 @@
 """ZTE web API -> Prometheus textfile.
 
-Usage: python3 -I modem_metrics.py <modem_host> <interval_seconds> <output.prom> <pause_file>
+Usage: python3 -I homelab-modem-metrics.py <modem_host> <interval_seconds> <output.prom> <pause_file>
 Password: $CREDENTIALS_DIRECTORY/password (systemd LoadCredential). Logs go to stderr.
 
 The modem allows one web session and the newest login wins, so every poll logs out again

@@ -1,6 +1,6 @@
 """intel_gpu_top -J -> Prometheus textfile. One long-running intel_gpu_top, one .prom per sample.
 
-Usage: python3 -I intel_gpu_metrics.py <interval_seconds> <output.prom>
+Usage: python3 -I homelab-gpu-metrics.py <interval_seconds> <output.prom>
 Exits when intel_gpu_top exits; systemd restarts it. Logs go to stderr (the journal).
 
 Everything it touches:

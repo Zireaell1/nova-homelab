@@ -10,7 +10,7 @@
 
 - name: Restart smartmon service
   ansible.builtin.systemd:
-    name: smartmon.service
+    name: homelab-smartmon.service
     state: restarted
     daemon_reload: true
   register: alloy_restart_smartmon
@@ -64,7 +64,7 @@
 
 - name: Restart intel gpu metrics service
   ansible.builtin.systemd:
-    name: intel-gpu-metrics.service
+    name: homelab-gpu-metrics.service
     state: restarted
     daemon_reload: true
   register: alloy_restart_intel_gpu_metrics
@@ -74,7 +74,7 @@
 
 - name: Restart intel npu metrics service
   ansible.builtin.systemd:
-    name: intel-npu-metrics.service
+    name: homelab-npu-metrics.service
     state: restarted
     daemon_reload: true
   register: alloy_restart_intel_npu_metrics
@@ -84,7 +84,7 @@
 
 - name: Restart modem metrics service
   ansible.builtin.systemd:
-    name: modem-metrics.service
+    name: homelab-modem-metrics.service
     state: restarted
     daemon_reload: true
   register: alloy_restart_modem_metrics

@@ -847,7 +847,7 @@ groups:
           annotations:
             summary: "The modem collector logs in but cannot read the modem."
             impact: "Modem panels go empty; the WAN probes still work."
-            action: "`journalctl -u modem-metrics -n 30` (the field check lists refused or unexpected fields) · a firmware update may have renamed fields"
+            action: "`journalctl -u homelab-modem-metrics -n 30` (the field check lists refused or unexpected fields) · a firmware update may have renamed fields"
           notification_settings:
             receiver: Discord
 
@@ -911,7 +911,7 @@ groups:
           annotations:
             summary: "The modem collector has not written metrics for {{ '{{' }} with $values.A.Value {{ '}}' }}{{ '{{' }} humanizeDuration . {{ '}}' }}{{ '{{' }} end {{ '}}' }}."
             impact: "Modem panels freeze on old values; a pause still counts as running."
-            action: "`systemctl status modem-metrics` · `journalctl -u modem-metrics -n 30`"
+            action: "`systemctl status homelab-modem-metrics` · `journalctl -u homelab-modem-metrics -n 30`"
           notification_settings:
             receiver: Discord
 
@@ -1009,7 +1009,7 @@ groups:
           annotations:
             summary: "The modem's firmware or network mode changed in the last two hours."
             impact: "A firmware update can reset settings (network mode, band locks) and rename fields the collector reads."
-            action: "Modem tab: Firmware and Network mode stats · web panel (after `sudo modem-pause`): network mode still LTE only, band settings as intended · `journalctl -u modem-metrics -n 30` for the field check"
+            action: "Modem tab: Firmware and Network mode stats · web panel (after `sudo modem-pause`): network mode still LTE only, band settings as intended · `journalctl -u homelab-modem-metrics -n 30` for the field check"
           notification_settings:
             receiver: Discord
             repeat_interval: 24h
@@ -3080,7 +3080,7 @@ groups:
           annotations:
             summary: "The GPU metrics collector on {{ '{{' }} $labels.instance {{ '}}' }} is failing."
             impact: "GPU panels are empty; Frigate/Immich GPU use is unmonitored."
-            action: "`journalctl -u intel-gpu-metrics -n 30` — the line above the [ERROR] is intel_gpu_top's own message"
+            action: "`journalctl -u homelab-gpu-metrics -n 30` — the line above the [ERROR] is intel_gpu_top's own message"
           notification_settings:
             receiver: Discord
 
@@ -3177,7 +3177,7 @@ groups:
           annotations:
             summary: "GPU metrics on {{ '{{' }} $labels.instance {{ '}}' }} are {{ '{{' }} with $values.A.Value {{ '}}' }}{{ '{{' }} humanizeDuration . {{ '}}' }}{{ '{{' }} end {{ '}}' }} old."
             impact: "GPU panels show frozen numbers."
-            action: "`systemctl status intel-gpu-metrics` · `journalctl -u intel-gpu-metrics -n 30`"
+            action: "`systemctl status homelab-gpu-metrics` · `journalctl -u homelab-gpu-metrics -n 30`"
           notification_settings:
             receiver: Discord
 
@@ -3208,7 +3208,7 @@ groups:
           annotations:
             summary: "smart.prom on {{ '{{' }} $labels.instance {{ '}}' }} is {{ '{{' }} with $values.A.Value {{ '}}' }}{{ '{{' }} humanizeDuration . {{ '}}' }}{{ '{{' }} end {{ '}}' }} old."
             impact: "Every SMART alert (health, sectors, temperature) is evaluating frozen data."
-            action: "`systemctl status smartmon` · `journalctl -u smartmon -n 30` · `sudo /usr/local/bin/smartmon.sh | head`"
+            action: "`systemctl status homelab-smartmon` · `journalctl -u homelab-smartmon -n 30` · `sudo /usr/local/bin/homelab-smartmon.sh | head`"
           notification_settings:
             receiver: Discord
 
@@ -3239,7 +3239,7 @@ groups:
           annotations:
             summary: "NPU metrics on {{ '{{' }} $labels.instance {{ '}}' }} are {{ '{{' }} with $values.A.Value {{ '}}' }}{{ '{{' }} humanizeDuration . {{ '}}' }}{{ '{{' }} end {{ '}}' }} old."
             impact: "NPU panels show frozen numbers."
-            action: "`systemctl status intel-npu-metrics` · `journalctl -u intel-npu-metrics -n 30`"
+            action: "`systemctl status homelab-npu-metrics` · `journalctl -u homelab-npu-metrics -n 30`"
           notification_settings:
             receiver: Discord
 
@@ -3271,7 +3271,7 @@ groups:
           annotations:
             summary: "The NPU collector on {{ '{{' }} $labels.instance {{ '}}' }} runs but cannot read the NPU counters."
             impact: "NPU panels show zeros instead of real usage."
-            action: "`ls /sys/class/accel/` · `journalctl -u intel-npu-metrics -n 30` · usually the intel_vpu driver did not load after a kernel update"
+            action: "`ls /sys/class/accel/` · `journalctl -u homelab-npu-metrics -n 30` · usually the intel_vpu driver did not load after a kernel update"
           notification_settings:
             receiver: Discord
 

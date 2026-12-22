@@ -9,7 +9,7 @@
 #           or npu_{current,max}_frequency_mhz (older)
 #   writes  <output.prom>.<pid>, renamed to <output.prom>
 #
-# Usage: intel_npu_metrics.sh <interval_seconds> <output.prom>
+# Usage: homelab-npu-metrics.sh <interval_seconds> <output.prom>
 
 set -uo pipefail
 

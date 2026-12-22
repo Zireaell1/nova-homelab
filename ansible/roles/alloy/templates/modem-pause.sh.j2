@@ -52,7 +52,7 @@ if [ "$secs" -gt 43200 ]; then
     exit 2
 fi
 if [ ! -d "$(dirname "$PAUSE_FILE")" ]; then
-    echo >&2 "$(dirname "$PAUSE_FILE") is missing: is modem-metrics.service running?"
+    echo >&2 "$(dirname "$PAUSE_FILE") is missing: is homelab-modem-metrics.service running?"
     exit 1
 fi
 
