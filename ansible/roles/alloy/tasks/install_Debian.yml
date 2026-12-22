@@ -24,6 +24,7 @@
     components: main
     signed_by: /etc/apt/keyrings/grafana.asc
     state: present
+    include: alloy
 
 - name: Install Grafana Alloy
   ansible.builtin.apt:

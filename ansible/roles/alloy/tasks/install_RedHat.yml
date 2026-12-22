@@ -7,6 +7,7 @@
     gpgcheck: true
     repo_gpgcheck: true
     gpgkey: https://rpm.grafana.com/gpg.key
+    includepkgs: alloy
     enabled: true
     sslverify: true
     priority: "10"

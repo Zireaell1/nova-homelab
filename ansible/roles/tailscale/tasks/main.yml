@@ -9,6 +9,7 @@
     gpgcheck: true
     repo_gpgcheck: true
     gpgkey: https://pkgs.tailscale.com/stable/fedora/repo.gpg
+    includepkgs: tailscale
     enabled: true
     sslverify: true
     priority: "10"
