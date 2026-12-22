@@ -138,6 +138,22 @@
         mode: "0755"
         validate: "bash -n %s"
 
+    - name: Create the system fish completions directory
+      ansible.builtin.file:
+        path: /etc/fish/completions
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Deploy Tab completion for modem-pause
+      ansible.builtin.template:
+        src: modem-pause.fish.j2
+        dest: /etc/fish/completions/modem-pause.fish
+        owner: root
+        group: root
+        mode: "0644"
+
     - name: Create the credentials directory
       ansible.builtin.file:
         path: /etc/homelab

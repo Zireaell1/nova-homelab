@@ -15,3 +15,19 @@
     group: "{{ homelab_user }}"
     mode: "0700"
     validate: "bash -n %s"
+
+- name: Verify the fish completions directory
+  ansible.builtin.file:
+    path: "{{ user_config_path }}/fish/completions"
+    state: directory
+    owner: "{{ homelab_user }}"
+    group: "{{ homelab_user }}"
+    mode: "0755"
+
+- name: Install Tab completion for homelab-restore
+  ansible.builtin.template:
+    src: homelab-restore.fish.j2
+    dest: "{{ user_config_path }}/fish/completions/homelab-restore.fish"
+    owner: "{{ homelab_user }}"
+    group: "{{ homelab_user }}"
+    mode: "0644"

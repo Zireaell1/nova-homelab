@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+complete -c homelab-restore -f
+complete -c homelab-restore -l list -d 'snapshots, free space, the targets'
+complete -c homelab-restore -l repo -x -a 'local b2' -d 'repository to read (default local)'
+complete -c homelab-restore -l snapshot -x -d 'snapshot ID (default latest)'
+complete -c homelab-restore -l wait -d 'stay until it has finished'
+complete -c homelab-restore -l force -d 'even while the nightly backup runs'
+complete -c homelab-restore -s h -l help -d 'usage'
+complete -c homelab-restore -a '{{ backup_targets | map(attribute='name') | join(' ') }}' -d 'backup target'
