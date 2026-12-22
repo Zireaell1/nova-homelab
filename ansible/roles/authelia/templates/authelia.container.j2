@@ -20,6 +20,7 @@ UserNS=keep-id:uid=1000,gid=1000
 # --- Security / Capabilities ---
 DropCapability=all
 NoNewPrivileges=true
+ReadOnly=true
 
 # --- Resource Limits ---
 Memory={{ authelia_memory_limit }}
@@ -45,7 +46,7 @@ Environment=AUTHELIA_SESSION_REDIS_PASSWORD_FILE=/secrets/REDIS_PASSWORD
 Environment=AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE=/secrets/HMAC_SECRET
 Environment=X_AUTHELIA_CONFIG_FILTERS=template
 
-HealthCmd=["/app/healthcheck.sh"]
+HealthCmd=["wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:9091/api/health"]
 HealthInterval=60s
 HealthTimeout=10s
 HealthRetries=3
