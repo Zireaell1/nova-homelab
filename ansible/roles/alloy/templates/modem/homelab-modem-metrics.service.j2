@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 -I /usr/local/bin/homelab-modem-metrics.py {{ vault_modem_ip }} {{ alloy_modem_interval_seconds }} {{ textfile_metrics_path }}/modem.prom {{ alloy_modem_pause_file }}
+ExecStart=/usr/bin/python3 -I /usr/local/bin/homelab-modem-metrics.py {{ vault_modem_ip }} {{ alloy_modem_interval_seconds }} {{ textfile_metrics_path }}/homelab_modem.prom {{ alloy_modem_pause_file }}
 Restart=always
 RestartSec=30
 RestartSteps=5

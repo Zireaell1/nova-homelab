@@ -90,6 +90,7 @@ VERIFY_DURATION=$((VERIFY_END_TIME - VERIFY_START_TIME))
 
 echo "[INFO] Generating Prometheus metrics..."
 cat <<EOF > "$PROM_TMP_FILE"
+# Written by homelab-verify-backup.service (user unit): {{ user_bin_path }}/homelab-verify-backup.sh, Ansible role backup
 # HELP homelab_backup_verify_success Whether the cloud B2 verification of the homelab repository succeeded (1) or failed (0); device repositories are encrypted under client keys and are not verified
 # TYPE homelab_backup_verify_success gauge
 homelab_backup_verify_success $SUCCESS
@@ -110,6 +111,7 @@ EOF
 # The weekly check keeps its own file, so the six nights without a check don't overwrite its result.
 if [ "$CHECK_RAN" -eq 1 ] && [ -d "$PROM_TARGET_DIR" ]; then
     cat <<EOF > "${PROM_TARGET_DIR}/.homelab_backup_b2_check.prom.$$"
+# Written by homelab-verify-backup.service (user unit): {{ user_bin_path }}/homelab-verify-backup.sh, Ansible role backup
 # HELP homelab_backup_b2_check_success Whether the last weekly restic check of the B2 copy passed (1) or failed (0)
 # TYPE homelab_backup_b2_check_success gauge
 homelab_backup_b2_check_success $CHECK_SUCCESS

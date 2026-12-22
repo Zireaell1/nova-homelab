@@ -49,6 +49,7 @@ mkdir -p "$TARGET_DIR" "$PROM_DIR"
 echo "[INFO] Starting Git repository sync..."
 
 {
+    echo "# Written by homelab-backup.service (user unit): {{ user_bin_path }}/git-sync.sh (ExecStartPre), Ansible role backup"
     echo "# HELP homelab_git_mirror_last_success_timestamp_seconds Unix time of the last successful mirror update"
     echo "# TYPE homelab_git_mirror_last_success_timestamp_seconds gauge"
     echo "# HELP homelab_git_mirror_success Whether the last mirror update succeeded (1) or failed (0)"

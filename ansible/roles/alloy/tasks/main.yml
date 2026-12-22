@@ -83,6 +83,16 @@
 - name: Flush handlers to restart Alloy if configurations changed
   ansible.builtin.meta: flush_handlers
 
+- name: Remove the collectors' old .prom files
+  ansible.builtin.file:
+    path: "{{ textfile_metrics_path }}/{{ item }}"
+    state: absent
+  loop:
+    - smart.prom
+    - intel_gpu.prom
+    - intel_npu.prom
+    - modem.prom
+
 - name: Ensure Alloy is enabled and running
   ansible.builtin.systemd:
     name: alloy.service

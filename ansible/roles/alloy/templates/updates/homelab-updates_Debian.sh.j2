@@ -90,6 +90,7 @@ emit_config_files() {
 
 emit() {
     cat <<PROM
+# Written by homelab-updates.service (system unit): /usr/local/bin/homelab-updates.sh, Ansible role alloy
 # HELP homelab_updates_pending Packages with a pending upgrade, by severity
 # TYPE homelab_updates_pending gauge
 homelab_updates_pending{severity="all"} ${PENDING_ALL}

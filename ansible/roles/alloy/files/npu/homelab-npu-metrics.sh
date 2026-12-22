@@ -60,6 +60,7 @@ sample() {
     fi
 
     {
+        echo "# Written by homelab-npu-metrics.service (system unit): /usr/local/bin/homelab-npu-metrics.sh, Ansible role alloy"
         echo "# HELP intel_npu_busy_seconds_total Time the NPU spent busy (rate() = utilisation, 0-1)"
         echo "# TYPE intel_npu_busy_seconds_total counter"
         printf '%s' "$l_busy"

@@ -13,6 +13,7 @@ ok=0
 
 tmp="${dir}/.homelab_backup_unit.prom.$$"
 cat > "$tmp" <<PROM
+# Written by homelab-backup.service (user unit): {{ user_bin_path }}/homelab-backup-result.sh (ExecStopPost), Ansible role backup
 # HELP homelab_backup_unit_success 1 when homelab-backup.service ended cleanly. result names how it ended otherwise.
 # TYPE homelab_backup_unit_success gauge
 homelab_backup_unit_success{result="${result}"} ${ok}

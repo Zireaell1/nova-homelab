@@ -278,6 +278,7 @@ write_metrics() {
     tmp="${PROM_TARGET_DIR}/.homelab_backup.prom.$$"
 
     cat <<EOF > "$tmp"
+# Written by homelab-backup.service (user unit): {{ user_bin_path }}/homelab-backup.sh, Ansible role backup
 # HELP homelab_backup_success Whether the local Restic backup succeeded (1) or failed (0)
 # TYPE homelab_backup_success gauge
 homelab_backup_success $GLOBAL_SUCCESS

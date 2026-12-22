@@ -18,6 +18,7 @@ import time
 
 INTERVAL = int(sys.argv[1])
 OUT = sys.argv[2]
+HEADER = "# Written by homelab-gpu-metrics.service (system unit): /usr/local/bin/homelab-gpu-metrics.py, Ansible role alloy\n"
 
 
 def log(level: str, msg: str) -> None:
@@ -184,7 +185,7 @@ def render(s: dict) -> str:
 def write(text: str) -> None:
     tmp = f"{OUT}.{os.getpid()}"
     with open(tmp, "w") as fh:
-        fh.write(text)
+        fh.write(HEADER + text)
     os.chmod(tmp, 0o644)
     os.replace(tmp, OUT)
 

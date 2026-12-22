@@ -65,7 +65,7 @@ flowchart LR
 
 Grafana also has a lot of alerts configured. It can alert about problems with containers, services, hardware and much more. Everything in Grafana is provisioned from the repo and set up by Ansible: the dashboards, the alert rules and the notification channel. Nothing is clicked together by hand.
 
-There are also some custom collector scripts. They read the data and save it to `.prom` files, and Alloy is configured to read those files and push them to Prometheus.
+There are also some custom collector scripts. They read the data and save it to `.prom` files, and Alloy is configured to read those files and push them to Prometheus. Each file is named `homelab_<something>.prom`, and its first line names the unit and the script that wrote it, so `head -n1 *.prom` in that folder shows where every file comes from.
 
 ## What is collected?
 

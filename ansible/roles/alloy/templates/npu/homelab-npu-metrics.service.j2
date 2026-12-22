@@ -4,7 +4,7 @@ After=local-fs.target
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/homelab-npu-metrics.sh {{ alloy_intel_npu_interval_seconds }} {{ textfile_metrics_path }}/intel_npu.prom
+ExecStart=/usr/local/bin/homelab-npu-metrics.sh {{ alloy_intel_npu_interval_seconds }} {{ textfile_metrics_path }}/homelab_npu.prom
 Restart=always
 RestartSec=30
 RestartSteps=5

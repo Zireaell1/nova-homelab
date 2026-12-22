@@ -29,6 +29,7 @@ HOST, INTERVAL, OUT, PAUSE_FILE = (
     sys.argv[3],
     sys.argv[4],
 )
+HEADER = "# Written by homelab-modem-metrics.service (system unit): /usr/local/bin/homelab-modem-metrics.py, Ansible role alloy\n"
 LOGIN_BACKOFF = 900
 TIMEOUT = 10
 # After the first report, field-check changes go to the journal at most this often.
@@ -504,7 +505,8 @@ class Prom:
         tmp = f"{OUT}.{os.getpid()}"
         with open(tmp, "w") as fh:
             fh.write(
-                "\n".join(line for lines in self.families.values() for line in lines)
+                HEADER
+                + "\n".join(line for lines in self.families.values() for line in lines)
                 + "\n"
             )
         os.chmod(tmp, 0o644)

@@ -3192,7 +3192,7 @@ groups:
               datasourceUid: "{{ grafana_prometheus_datasource_name }}"
               model:
                 editorMode: code
-                expr: time() - node_textfile_mtime_seconds{file=~".*/smart\\.prom"} > 1800
+                expr: time() - node_textfile_mtime_seconds{file=~".*/homelab_smartmon\\.prom"} > 1800
                 instant: true
                 intervalMs: 1000
                 legendFormat: __auto
@@ -3206,7 +3206,7 @@ groups:
           labels:
             severity: warning
           annotations:
-            summary: "smart.prom on {{ '{{' }} $labels.instance {{ '}}' }} is {{ '{{' }} with $values.A.Value {{ '}}' }}{{ '{{' }} humanizeDuration . {{ '}}' }}{{ '{{' }} end {{ '}}' }} old."
+            summary: "homelab_smartmon.prom on {{ '{{' }} $labels.instance {{ '}}' }} is {{ '{{' }} with $values.A.Value {{ '}}' }}{{ '{{' }} humanizeDuration . {{ '}}' }}{{ '{{' }} end {{ '}}' }} old."
             impact: "Every SMART alert (health, sectors, temperature) is evaluating frozen data."
             action: "`systemctl status homelab-smartmon` · `journalctl -u homelab-smartmon -n 30` · `sudo /usr/local/bin/homelab-smartmon.sh | head`"
           notification_settings:

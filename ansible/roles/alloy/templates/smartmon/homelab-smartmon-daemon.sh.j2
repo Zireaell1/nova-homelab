@@ -2,13 +2,19 @@
 
 INTERVAL={{ alloy_smartmon_interval_seconds }}
 
-FINAL_FILE="{{ textfile_metrics_path }}/smart.prom"
-TMP_FILE="{{ textfile_metrics_path }}/smart.prom.$$"
+FINAL_FILE="{{ textfile_metrics_path }}/homelab_smartmon.prom"
+TMP_FILE="{{ textfile_metrics_path }}/.homelab_smartmon.prom.$$"
+HEADER="# Written by homelab-smartmon.service (system unit): /usr/local/bin/homelab-smartmon-daemon.sh running /usr/local/bin/homelab-smartmon.sh, Ansible role alloy"
 
 echo "Starting S.M.A.R.T. monitoring daemon (Interval: ${INTERVAL}s)..."
 
 while true; do
-    /usr/local/bin/homelab-smartmon.sh > "$TMP_FILE" && mv "$TMP_FILE" "$FINAL_FILE"
+    if { echo "$HEADER"; /usr/local/bin/homelab-smartmon.sh; } > "$TMP_FILE"; then
+        mv -f "$TMP_FILE" "$FINAL_FILE"
+    else
+        echo >&2 "[ERROR] homelab-smartmon.sh failed; keeping the previous homelab_smartmon.prom."
+        rm -f "$TMP_FILE"
+    fi
 
-    sleep $INTERVAL
+    sleep "$INTERVAL"
 done

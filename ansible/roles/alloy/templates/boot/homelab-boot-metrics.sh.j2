@@ -28,6 +28,7 @@ STATUS_TMP="${PROM_DIR}/.homelab_boot_status.prom.$$"
 
 write_status() {
     cat > "$STATUS_TMP" <<PROM
+# Written by homelab-boot-metrics.service (system unit): /usr/local/bin/homelab-boot-metrics.sh, Ansible role alloy
 # HELP homelab_boot_collector_success Whether the boot collector completed without error (1) or not (0)
 # TYPE homelab_boot_collector_success gauge
 homelab_boot_collector_success $1
@@ -114,6 +115,7 @@ stage_us=(
 )
 
 {
+    echo "# Written by homelab-boot-metrics.service (system unit): /usr/local/bin/homelab-boot-metrics.sh, Ansible role alloy"
     echo "# HELP homelab_boot_stage_seconds Duration of each boot stage, as systemd-analyze time reports it"
     echo "# TYPE homelab_boot_stage_seconds gauge"
     for s in "${stage_us[@]}"; do
