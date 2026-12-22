@@ -34,6 +34,9 @@
     - path: "{{ user_config_path }}/micro"
       mode: "0755"
 
+    - path: "{{ user_config_path }}/micro/colorschemes"
+      mode: "0755"
+
     - path: "{{ user_config_path }}/bat"
       mode: "0755"
 
@@ -130,6 +133,14 @@
   ansible.builtin.copy:
     src: "micro/settings.json"
     dest: "{{ user_config_path }}/micro/settings.json"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+
+- name: Upload the Nova micro theme
+  ansible.builtin.template:
+    src: "micro-nova.micro.j2"
+    dest: "{{ user_config_path }}/micro/colorschemes/nova.micro"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0644"

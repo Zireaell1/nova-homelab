@@ -1,5 +1,10 @@
 set -gx EDITOR micro
 
+if test "$TERM" != linux
+    set -q COLORTERM; or set -gx COLORTERM truecolor
+    set -gx MICRO_TRUECOLOR 1
+end
+
 fish_add_path --global --path {{ user_bin_path }}
 
 if command -q col

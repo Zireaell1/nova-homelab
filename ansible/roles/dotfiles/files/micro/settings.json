@@ -1,5 +1,6 @@
 {
     "clipboard": "terminal",
+    "colorscheme": "nova",
     "diffgutter": true,
     "mkparents": true,
     "savecursor": true,
