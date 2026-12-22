@@ -3212,6 +3212,76 @@ groups:
           notification_settings:
             receiver: Discord
 
+        - uid: smart_collector_failed
+          title: SMART Collector Failed
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: "{{ grafana_prometheus_datasource_name }}"
+              model:
+                editorMode: code
+                expr: homelab_smartmon_collector_success == 0
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          for: 15m
+          isPaused: false
+          labels:
+            severity: warning
+          annotations:
+            summary: "smartctl on {{ '{{' }} $labels.instance {{ '}}' }} finds no disk it can read."
+            impact: "No SMART alert (health, sectors, temperature) can fire for any disk."
+            action: "`journalctl -u homelab-smartmon -n 30` · `sudo smartctl --scan-open` · `rpm -q smartmontools`"
+          notification_settings:
+            receiver: Discord
+
+        - uid: smart_disk_missing
+          title: Disk Without SMART Data
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: "{{ grafana_prometheus_datasource_name }}"
+              model:
+                editorMode: code
+                expr: >-
+                  (
+                    (max_over_time(smartmon_smartctl_run[7d]) unless on(instance, disk) smartmon_smartctl_run)
+                    or on(instance, disk)
+                    (smartmon_smartctl_run unless on(instance, disk) (max_over_time(smartmon_device_active[36h]) == 1))
+                  )
+                  and on(instance) (homelab_smartmon_collector_success == 1)
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          for: 30m
+          isPaused: false
+          labels:
+            severity: warning
+          annotations:
+            summary: "Disk {{ '{{' }} $labels.disk {{ '}}' }} on {{ '{{' }} $labels.instance {{ '}}' }} is gone from the SMART scan, or has given no data for 36 hours."
+            impact: "The disk may have failed or dropped off its port, and its SMART alerts can't fire."
+            action: "`lsblk` · `sudo smartctl --scan-open` · `sudo smartctl -a <disk>` · `journalctl -k -b | grep -iE 'ata|nvme|sd[a-z]'` · removed on purpose: silence it for 7 days"
+          notification_settings:
+            receiver: Discord
+
         - uid: intel_npu_collector_stale
           title: NPU Metrics Collector Has Stopped
           condition: B

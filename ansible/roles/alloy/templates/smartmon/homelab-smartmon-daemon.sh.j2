@@ -10,6 +10,16 @@ echo "Starting S.M.A.R.T. monitoring daemon (Interval: ${INTERVAL}s)..."
 
 while true; do
     if { echo "$HEADER"; /usr/local/bin/homelab-smartmon.sh; } > "$TMP_FILE"; then
+        success=1
+        if ! grep -q '^smartmon_smartctl_run{' "$TMP_FILE"; then
+            success=0
+            echo >&2 "[ERROR] smartctl found no disk it can read."
+        fi
+        {
+            echo "# HELP homelab_smartmon_collector_success 1 when smartctl found at least one disk"
+            echo "# TYPE homelab_smartmon_collector_success gauge"
+            echo "homelab_smartmon_collector_success ${success}"
+        } >> "$TMP_FILE"
         mv -f "$TMP_FILE" "$FINAL_FILE"
     else
         echo >&2 "[ERROR] homelab-smartmon.sh failed; keeping the previous homelab_smartmon.prom."
