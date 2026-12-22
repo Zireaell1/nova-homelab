@@ -9,3 +9,5 @@ homeassistant_version: "2026.11.3"
 
 # renovate: datasource=github-releases depName=home-assistant/android
 homeassistant_android_version: "2026.11.1"
+
+homeassistant_android_sha256: "28abf486cd489ae796c3b4072b2af42b3efdfd149cf82643e92f5ff7656e0215"

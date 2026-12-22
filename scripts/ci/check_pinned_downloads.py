@@ -18,6 +18,13 @@ PINS = [
         None,
     ),
     (
+        "homeassistant",
+        "https://github.com/home-assistant/android/releases/download/"
+        "{homeassistant_android_version}/app-minimal-release.apk",
+        "homeassistant_android_sha256",
+        None,
+    ),
+    (
         "shell",
         "https://github.com/zellij-org/zellij/releases/download/"
         "v{shell_zellij_version}/zellij-no-web-{arch}-unknown-linux-musl.tar.gz",

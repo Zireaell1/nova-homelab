@@ -10,11 +10,11 @@
     - "{{ user_bin_path }}"
     - "{{ user_units_path }}"
 
-- name: Pull latest E-Ink Dashboard app from GitHub
+- name: Check out the pinned E-Ink Dashboard app from GitHub
   ansible.builtin.git:
     repo: "{{ eink_display_repo }}"
     dest: "{{ eink_display_path }}"
-    version: main
+    version: "{{ eink_display_commit }}"
     force: true
   notify: Restart eink-display
 

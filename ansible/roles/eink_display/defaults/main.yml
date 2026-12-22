@@ -1,6 +1,9 @@
 ---
 eink_display_repo: "https://github.com/Zireaell1/nova-eink-display.git"
 
+# renovate-git: depName=Zireaell1/nova-eink-display packageName=https://github.com/Zireaell1/nova-eink-display branch=main
+eink_display_commit: "7c474a7a8ab53e39210e83b9005308a997493b0e"
+
 # renovate: datasource=pypi depName=eink-display-uv packageName=uv
 eink_display_uv_version: "0.13.7"
 

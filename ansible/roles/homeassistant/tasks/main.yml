@@ -29,6 +29,7 @@
   ansible.builtin.get_url:
     url: "https://github.com/home-assistant/android/releases/download/{{ homeassistant_android_version }}/app-minimal-release.apk"
     dest: "{{ caddy_srv_path }}/homeassistant/home-assistant-android-{{ homeassistant_android_version }}.apk"
+    checksum: "sha256:{{ homeassistant_android_sha256 }}"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0644"
