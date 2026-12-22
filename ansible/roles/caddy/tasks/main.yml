@@ -92,6 +92,10 @@
       - src: Caddyfile.j2
         dest: "{{ stacks_path }}/caddy/Caddyfile"
         mode: "0644"
+        validate: >-
+          podman run --rm --pull=never --network=none --log-driver=none
+          -v %s:/tmp/Caddyfile:ro,Z {{ caddy_local_image }}:{{ caddy_version }}
+          caddy adapt --config /tmp/Caddyfile --adapter caddyfile
       - src: caddy.secrets.env.j2
         dest: "{{ stacks_path }}/caddy/caddy.secrets.env"
         mode: "0600"
