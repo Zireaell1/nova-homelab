@@ -9,6 +9,12 @@
     ~ 'model: {refId: B, type: math, expression: "is_number($A)", datasource: {type: __expr__, uid: __expr__}}}' %}
 apiVersion: 1
 
+deleteRules:
+  - orgId: 1
+    uid: caddy_upstream_unhealthy
+  - orgId: 1
+    uid: caddy_config_reload_failed
+
 groups:
     - orgId: 1
       name: 1m-eval
@@ -587,8 +593,8 @@ groups:
           notification_settings:
             receiver: Discord
 
-        - uid: caddy_upstream_unhealthy
-          title: Caddy Upstream Unhealthy
+        - uid: caddy_site_failing
+          title: Site Behind Caddy Failing
           condition: B
           data:
             - refId: A
@@ -598,7 +604,9 @@ groups:
               datasourceUid: "{{ grafana_prometheus_datasource_name }}"
               model:
                 editorMode: code
-                expr: caddy_reverse_proxy_upstreams_healthy == 0
+                expr: >-
+                  sum by (host) (rate(caddy_http_request_duration_seconds_count{handler="subroute", code=~"502|503|504",
+                  host!="{{ service_endpoints['mainsail']['subdomain'] }}.{{ vault_domain }}"}[5m])) > 0
                 instant: true
                 intervalMs: 1000
                 legendFormat: __auto
@@ -608,45 +616,14 @@ groups:
             - {{ fires_on_every_series }}
           noDataState: OK
           execErrState: Error
-          for: 5m
+          for: 10m
           isPaused: false
           labels:
-            severity: critical
+            severity: warning
           annotations:
-            summary: "Caddy cannot reach {{ '{{' }} $labels.upstream {{ '}}' }} for 5 minutes."
-            impact: "The site behind it returns 502 Bad Gateway."
-            action: "`podman ps -a` for the container behind it · `podman logs --tail 50 caddy`"
-          notification_settings:
-            receiver: Discord
-
-        - uid: caddy_config_reload_failed
-          title: Caddy Config Reload Failed
-          condition: B
-          data:
-            - refId: A
-              relativeTimeRange:
-                from: 600
-                to: 0
-              datasourceUid: "{{ grafana_prometheus_datasource_name }}"
-              model:
-                editorMode: code
-                expr: caddy_config_last_reload_successful == 0
-                instant: true
-                intervalMs: 1000
-                legendFormat: __auto
-                maxDataPoints: 43200
-                range: false
-                refId: A
-            - {{ fires_on_every_series }}
-          noDataState: OK
-          execErrState: Error
-          isPaused: false
-          labels:
-            severity: critical
-          annotations:
-            summary: "Caddy rejected its new config and is still serving the previous one."
-            impact: "Sites keep working, but the last Caddyfile change is not live."
-            action: "`podman exec caddy caddy validate --config /etc/caddy/Caddyfile` · `podman logs caddy 2>&1 | grep -i error`"
+            summary: "{{ '{{' }} $labels.host {{ '}}' }} has been answering with errors for 10 minutes."
+            impact: "Whoever opens it gets the \"service is restarting\" page."
+            action: "`podman logs --since 15m caddy 2>&1 | grep '502\\|503\\|504' | tail -3` names the address it can't reach · every site at once: look at `authelia` first"
           notification_settings:
             receiver: Discord
 
