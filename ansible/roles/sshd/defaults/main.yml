@@ -1,2 +1,4 @@
 ---
 sshd_allow_tcp_forwarding: "no"
+
+sshd_permit_open: []

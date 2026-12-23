@@ -13,6 +13,9 @@ MaxAuthTries 3
 MaxSessions 4
 LoginGraceTime 80
 AllowTcpForwarding {{ sshd_allow_tcp_forwarding }}
+{% if sshd_permit_open %}
+PermitOpen {{ sshd_permit_open | join(' ') }}
+{% endif %}
 AllowAgentForwarding no
 AllowStreamLocalForwarding no
 X11Forwarding no
