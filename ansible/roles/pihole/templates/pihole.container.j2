@@ -11,6 +11,8 @@ ContainerName=pihole
 HostName={{ nova_hostname }}
 StopTimeout=20
 
+Notify=healthy
+
 # --- Identity / Namespaces ---
 # keep-id alone would run start.sh as uid 1000; the image needs root to set up,
 # then drops FTL to pihole
@@ -51,6 +53,11 @@ HealthInterval=60s
 HealthTimeout=10s
 HealthRetries=3
 HealthStartPeriod=60s
+
+HealthStartupCmd=["/bin/sh", "-c", "dig -p $(pihole-FTL --config dns.port) +short +norecurse +retry=0 @127.0.0.1 pi.hole || exit 1"]
+HealthStartupInterval=5s
+HealthStartupTimeout=5s
+HealthStartupSuccess=1
 
 [Service]
 Restart=always
