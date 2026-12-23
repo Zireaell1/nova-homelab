@@ -203,27 +203,6 @@
     mode: "0644"
   notify: Restart homelab-device-backup-freshness timer
 
-- name: Stop and disable the old device freshness timer
-  ansible.builtin.systemd:
-    name: device-backup-freshness.timer
-    scope: user
-    state: stopped
-    enabled: false
-  register: backup_old_timer
-  failed_when: >-
-    backup_old_timer is failed
-    and not (backup_old_timer.msg | default('')) is search("Could not find the requested service")
-
-- name: Remove the old device freshness files
-  ansible.builtin.file:
-    path: "{{ item }}"
-    state: absent
-  loop:
-    - "{{ user_bin_path }}/git-sync.sh"
-    - "{{ user_bin_path }}/device-backup-freshness.sh"
-    - "{{ user_units_path }}/device-backup-freshness.service"
-    - "{{ user_units_path }}/device-backup-freshness.timer"
-
 - name: Flush handlers to restart Timers if configurations changed
   ansible.builtin.meta: flush_handlers
 

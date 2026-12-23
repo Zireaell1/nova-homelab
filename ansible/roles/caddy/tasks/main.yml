@@ -59,26 +59,6 @@
     mode: "0755"
     validate: "bash -n %s"
 
-- name: Stop and disable the old certificate expiry timer
-  ansible.builtin.systemd:
-    name: caddy-cert-expiry.timer
-    scope: user
-    state: stopped
-    enabled: false
-  register: caddy_old_timer
-  failed_when: >-
-    caddy_old_timer is failed
-    and not (caddy_old_timer.msg | default('')) is search("Could not find the requested service")
-
-- name: Remove the old certificate expiry files
-  ansible.builtin.file:
-    path: "{{ item }}"
-    state: absent
-  loop:
-    - "{{ user_bin_path }}/caddy-cert-expiry.sh"
-    - "{{ user_units_path }}/caddy-cert-expiry.service"
-    - "{{ user_units_path }}/caddy-cert-expiry.timer"
-
 - name: Deploy Caddy
   ansible.builtin.include_role:
     name: podman_service

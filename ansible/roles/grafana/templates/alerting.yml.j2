@@ -9,16 +9,6 @@
     ~ 'model: {refId: B, type: math, expression: "is_number($A)", datasource: {type: __expr__, uid: __expr__}}}' %}
 apiVersion: 1
 
-deleteRules:
-  - orgId: 1
-    uid: prometheus_rule_eval_failing
-  - orgId: 1
-    uid: podman_container_crashed
-  - orgId: 1
-    uid: caddy_upstream_unhealthy
-  - orgId: 1
-    uid: caddy_config_reload_failed
-
 groups:
     - orgId: 1
       name: 1m-eval
