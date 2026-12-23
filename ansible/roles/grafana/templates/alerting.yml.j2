@@ -1559,7 +1559,7 @@ groups:
               datasourceUid: "{{ grafana_prometheus_datasource_name }}"
               model:
                 editorMode: code
-                expr: sum(increase(authelia_authn{success="false"}[10m])) > 4
+                expr: sum(clamp_min(authelia_authn{success="false"} - (authelia_authn{success="false"} offset 10m or authelia_authn{success="false"} * 0), 0)) > 4
                 instant: true
                 intervalMs: 1000
                 legendFormat: __auto
@@ -1590,7 +1590,7 @@ groups:
               datasourceUid: "{{ grafana_prometheus_datasource_name }}"
               model:
                 editorMode: code
-                expr: sum(increase(authelia_authn_second_factor{success="false"}[10m])) > 4
+                expr: sum(clamp_min(authelia_authn_second_factor{success="false"} - (authelia_authn_second_factor{success="false"} offset 10m or authelia_authn_second_factor{success="false"} * 0), 0)) > 4
                 instant: true
                 intervalMs: 1000
                 legendFormat: __auto
