@@ -25,7 +25,7 @@ DNS=none
 Memory={{ mosquitto_memory_limit }}
 
 # --- Storage ---
-Volume={{ stacks_path }}/mosquitto/config:/mosquitto/config:Z
+Volume={{ stacks_path }}/mosquitto/config:/mosquitto/config:ro,Z
 Volume={{ stacks_path }}/mosquitto/data:/mosquitto/data:Z
 
 # --- Networking ---

@@ -1,5 +1,5 @@
 ---
-mosquitto_memory_limit: "500m"
+mosquitto_memory_limit: "200m"
 
 # https://hub.docker.com/_/eclipse-mosquitto
 mosquitto_image: "docker.io/library/eclipse-mosquitto"
