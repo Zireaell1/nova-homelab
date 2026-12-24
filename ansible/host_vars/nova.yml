@@ -42,6 +42,7 @@ hardware_target_lvs: # [site]
     size: 75g
     mount_path: /home
     manage_fs_and_mount: true
+    required_at_boot: true
   - name: monitoring
     size: 20g
     mount_path: "{{ monitoring_path }}"

@@ -1,0 +1,2 @@
+---
+hardware_optional_mount_opts: "defaults,nofail,x-systemd.before=local-fs.target,x-systemd.device-timeout=30s"

@@ -31,6 +31,10 @@ argument_specs:
             type: bool
             default: false
             description: Create an XFS filesystem if none exists and mount it at mount_path.
+          required_at_boot:
+            type: bool
+            default: false
+            description: Stop the boot when the volume is missing. Without it Nova boots without the volume.
           rootless:
             type: bool
             default: false
