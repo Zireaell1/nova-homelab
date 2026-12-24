@@ -1,4 +1,27 @@
 ---
+- name: Refuse a VM list that would only fail halfway
+  ansible.builtin.assert:
+    that:
+      - vm_host_vms | map(attribute='name') | unique | length == vm_host_vms | length
+      - vm_host_vms | map(attribute='mac') | map('lower') | unique | length == vm_host_vms | length
+      - vm_host_vms | map(attribute='ip') | unique | length == vm_host_vms | length
+      - vm_host_screens | unique | length == vm_host_screens | length
+      - vm_host_screens | select('lt', 5900) | list | length == 0
+      - vm_host_vms | selectattr('gpu') | selectattr('vnc_port', 'eq', 0) | list | length == 0
+    fail_msg: >-
+      vm_host_vms: name, mac, ip and vnc_port must be unique, a vnc_port is 0 or at least 5900,
+      and gpu needs a vnc_port.
+    quiet: true
+  vars:
+    vm_host_screens: "{{ vm_host_vms | map(attribute='vnc_port') | reject('eq', 0) | list }}"
+
+- name: Refuse a screen password that VNC can not use
+  ansible.builtin.assert:
+    that: vault_vm_vnc_password | default('', true) | length in [6, 7, 8]
+    fail_msg: "vault_vm_vnc_password must have 6 to 8 characters: openssl rand -base64 6"
+    quiet: true
+  when: vm_host_vms | rejectattr('vnc_port', 'eq', 0) | list | length > 0
+
 - name: Read whether the VM network was deployed before
   ansible.builtin.stat:
     path: "/etc/homelab/libvirt/{{ vm_host_network.name }}.xml"

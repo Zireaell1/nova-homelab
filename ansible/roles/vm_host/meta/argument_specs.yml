@@ -1,0 +1,124 @@
+---
+argument_specs:
+  main:
+    short_description: KVM virtual machines on Nova with their own NAT network
+    description:
+      - Root plane. Creates each VM in vm_host_vms once and never changes an existing one;
+        vm delete on Nova removes it.
+    options:
+      vm_host_vms:
+        type: list
+        elements: dict
+        required: true
+        description: The VMs. Read when a VM is created, except mac, ip and name, which the network uses on every run.
+        options:
+          name:
+            type: str
+            required: true
+            description: Also its hostname and its disk's file name.
+          mac:
+            type: str
+            required: true
+            description: Unique; 52:54:00 is QEMU's own prefix.
+          ip:
+            type: str
+            required: true
+            description: Unique, inside vm_host_network.cidr and outside its DHCP range.
+          vcpus:
+            type: int
+            required: true
+          memory_mb:
+            type: int
+            required: true
+          disk_gb:
+            type: int
+            required: true
+            description: Largest size; the file grows as the VM uses it.
+          vnc_port:
+            type: int
+            required: true
+            description: Screen on Nova's loopback, 5900 or higher; 0 means no screen.
+          gpu:
+            type: bool
+            required: true
+            description: Draw with Nova's iGPU (virgl). Needs a vnc_port.
+      vm_host_network:
+        type: dict
+        required: true
+        options:
+          name:
+            type: str
+            required: true
+          uuid:
+            type: str
+            required: true
+            description: Any random one (uuidgen), but it must stay the same.
+          bridge:
+            type: str
+            required: true
+            description: At most 15 characters, a kernel limit.
+          zone:
+            type: str
+            required: true
+            description: firewalld zone; at most 17 characters.
+          address:
+            type: str
+            required: true
+          netmask:
+            type: str
+            required: true
+          cidr:
+            type: str
+            required: true
+          dhcp_start:
+            type: str
+            required: true
+          dhcp_end:
+            type: str
+            required: true
+      vm_host_blocked_ranges:
+        type: list
+        elements: str
+        required: true
+        description: Networks the VMs can't reach, except vm_host_allowed.
+      vm_host_allowed:
+        type: list
+        elements: dict
+        default: []
+        description: Exceptions from vm_host_blocked_ranges.
+        options:
+          address:
+            type: str
+            required: true
+          port:
+            type: int
+            required: true
+          protocol:
+            type: str
+            default: tcp
+            choices: [tcp, udp]
+      vm_host_zone_services:
+        type: list
+        elements: str
+        default: [dhcp, dns]
+        description: firewalld services the VMs may reach on Nova itself.
+      vm_host_image_url:
+        type: str
+        required: true
+      vm_host_image_checksum:
+        type: str
+        required: true
+      vm_host_osinfo:
+        type: str
+        required: true
+        description: The image's name in osinfo-db (virt-install --osinfo list).
+      vm_host_render_node:
+        type: path
+        default: /dev/dri/renderD128
+      vm_host_metrics_interval_seconds:
+        type: int
+        default: 30
+      vm_host_shutdown_timeout_seconds:
+        type: int
+        default: 60
+        description: How long a Nova shutdown waits for running VMs.
