@@ -37,6 +37,7 @@ vm_host_shutdown_timeout_seconds: 60
 
 # Created once each; a change here reaches a VM only when it's recreated:
 #   on Nova: vm delete <name>, then this role again.
+# To drop a VM for good: vm delete <name> first, then take it off this list.
 vm_host_vms:
   - name: dev-vm
     mac: "52:54:00:77:00:10"

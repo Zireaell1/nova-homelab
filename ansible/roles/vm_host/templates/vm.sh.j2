@@ -10,7 +10,7 @@
 # ==============================================================================
 # Commands used in this script:
 #
-# * virsh --connect qemu:///system list --all | domstate | start | shutdown | destroy | undefine | net-start
+# * virsh --connect qemu:///system list --all | domstate | start | resume | shutdown | destroy | undefine | net-start
 # * bash's /dev/tcp/<ip>/22 : "does the VM's SSH answer yet"
 # ==============================================================================
 set -Eeuo pipefail
@@ -68,6 +68,10 @@ start() {
     vnc="${VNC[$name]}"
     case "$(state "$name")" in
         running) echo "$name is already running" ;;
+        paused)
+            echo "$name was paused (a full {{ vm_path }} does that): resuming it"
+            "${VIRSH[@]}" resume "$name" >/dev/null
+            ;;
         missing) die "$name isn't created yet: run the vm_host role (make nova_system t=vm_host)" ;;
         *)
             "${VIRSH[@]}" net-start "{{ vm_host_network.name }}" >/dev/null 2>&1 || true # already up: fine
@@ -94,7 +98,11 @@ start() {
 stop() {
     local name
     name="$(resolve "${1:-}")"
-    [ "$(state "$name")" = "running" ] || { echo "$name isn't running"; return 0; }
+    case "$(state "$name")" in
+        running) ;;
+        paused) die "$name is paused (a full {{ vm_path }} does that): free some space, then vm start $name" ;;
+        *) echo "$name isn't running"; return 0 ;;
+    esac
     "${VIRSH[@]}" shutdown "$name" >/dev/null
     printf 'shutting down %s' "$name"
     for _ in $(seq 1 60); do
@@ -122,7 +130,7 @@ delete() {
     [ "$answer" = "$name" ] || die "nothing deleted"
     if [ "$status" != "missing" ]; then
         [ "$status" = "shut off" ] || "${VIRSH[@]}" destroy "$name" >/dev/null
-        "${VIRSH[@]}" undefine "$name" --remove-all-storage >/dev/null
+        "${VIRSH[@]}" undefine "$name" --managed-save --snapshots-metadata --nvram --remove-all-storage >/dev/null
     fi
     rm -f -- "$disk"
     echo "$name is gone. A new one: make nova_system t=vm_host"
