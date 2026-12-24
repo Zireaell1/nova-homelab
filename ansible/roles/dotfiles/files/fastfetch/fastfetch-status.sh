@@ -64,7 +64,13 @@ backup() {
         echo "unknown"
         return
     fi
-    if [ "$ok" = "1" ]; then out="ok, $(ago "$last")"; else out="${RED}FAILED${RESET}, $(ago "$last")"; fi
+    if [ "$ok" != "1" ]; then
+        out="${RED}FAILED${RESET}, $(ago "$last")"
+    elif [ $(($(date +%s) - ${last%.*})) -gt 93600 ]; then
+        out="${YELLOW}$(ago "$last")${RESET}"
+    else
+        out="ok, $(ago "$last")"
+    fi
     if [ "$sync" = "0" ]; then
         out+=" · ${RED}B2 sync failed${RESET}"
     elif [ "$verify" = "1" ]; then
@@ -90,6 +96,7 @@ ups() {
         *OL*) out="online" ;;
         *) out="$status" ;;
     esac
+    [[ " $status " == *" RB "* ]] && out+=" · ${YELLOW}replace battery${RESET}"
     [ -n "$charge" ] && out+=" · ${charge%.*}%"
     [ -n "$runtime" ] && out+=" · $((${runtime%.*} / 60)) min"
     echo "$out"
