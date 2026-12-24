@@ -1067,6 +1067,33 @@ groups:
           notification_settings:
             receiver: Discord
 
+        - uid: paperless_document_damaged
+          title: Paperless Document Damaged
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: "{{ grafana_loki_datasource_name }}"
+              model:
+                editorMode: code
+                expr: 'sum by (reason) (count_over_time({container="paperless"} |= "[ERROR] [paperless.sanity_checker]" | regexp "sanity_checker\\] (?P<reason>.{1,160})" [10m])) > 0'
+                queryType: instant
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          isPaused: false
+          labels:
+            severity: warning
+          annotations:
+            summary: "Paperless' weekly check: {{ '{{' }} $labels.reason {{ '}}' }}"
+            impact: "A stored document is missing, unreadable or changed on disk. The backup has older copies, but not forever."
+            action: "`journalctl --user -u paperless --since -8d | grep sanity_checker` names the document · bring it back with `homelab-restore paperless`"
+          notification_settings:
+            receiver: Discord
+
         - uid: log_error_burst
           title: Log Error Burst
           condition: B
