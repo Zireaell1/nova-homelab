@@ -176,6 +176,16 @@
         name: "{{ vm_host_network.name }}"
         autostart: true
 
+    - name: Give each VM its fixed address
+      community.libvirt.virt_net:
+        command: modify
+        name: "{{ vm_host_network.name }}"
+        xml: "<host mac='{{ item.mac }}' name='{{ item.name }}' ip='{{ item.ip }}'/>"
+      loop: "{{ vm_host_vms }}"
+      loop_control:
+        label: "{{ item.name }} {{ item.ip }}"
+      when: not ansible_check_mode or vm_host_network.name in vm_host_networks.list_nets
+
     - name: Create each missing VM
       community.libvirt.virt_cloud_instance:
         name: "{{ item.name }}"

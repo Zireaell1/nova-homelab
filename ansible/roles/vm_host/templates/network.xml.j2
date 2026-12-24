@@ -10,9 +10,6 @@
   <ip address='{{ vm_host_network.address }}' netmask='{{ vm_host_network.netmask }}'>
     <dhcp>
       <range start='{{ vm_host_network.dhcp_start }}' end='{{ vm_host_network.dhcp_end }}'/>
-{% for vm in vm_host_vms %}
-      <host mac='{{ vm.mac }}' name='{{ vm.name }}' ip='{{ vm.ip }}'/>
-{% endfor %}
     </dhcp>
   </ip>
 </network>
