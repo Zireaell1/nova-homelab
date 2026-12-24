@@ -211,6 +211,22 @@
     mode: "0755"
     validate: "bash -n %s"
 
+- name: Create the system fish completions directory
+  ansible.builtin.file:
+    path: /etc/fish/completions
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy Tab completion for vm
+  ansible.builtin.template:
+    src: vm.fish.j2
+    dest: /etc/fish/completions/vm.fish
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Deploy the VM metrics collector
   ansible.builtin.template:
     src: vm-metrics.sh.j2

@@ -1,0 +1,7 @@
+# {{ ansible_managed }}
+complete -c vm -f
+complete -c vm -n __fish_use_subcommand -a list -d 'all VMs, running or not'
+complete -c vm -n __fish_use_subcommand -a start -d 'start it and wait for SSH'
+complete -c vm -n __fish_use_subcommand -a stop -d 'shut it down cleanly'
+complete -c vm -n __fish_use_subcommand -a delete -d 'delete it with its disk (asks first)'
+complete -c vm -n '__fish_seen_subcommand_from start stop delete; and test (count (commandline -opc)) -eq 2' -a '{{ vm_host_vms | map(attribute='name') | join(' ') }}' -d VM
