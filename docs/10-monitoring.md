@@ -12,7 +12,7 @@ The monitoring setup is actually a big one. It's built mainly on four services:
 ```mermaid
 flowchart LR
     subgraph NH["Nova · host"]
-        tf["textfile collectors<br/>backup, SMART, updates, certs, boot,<br/>modem, GPU, NPU, device backups, git mirror"]:::host
+        tf["textfile collectors<br/>backup, SMART, updates, certs, boot,<br/>modem, GPU, NPU, VMs, device backups, git mirror"]:::host
         pex["podman exporter<br/>127.0.0.1:9882"]:::host
         tsm["tailscaled<br/>100.100.100.100:80"]:::host
         bb["blackbox probes"]:::host

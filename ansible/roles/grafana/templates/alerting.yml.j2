@@ -3349,6 +3349,37 @@ groups:
           notification_settings:
             receiver: Discord
 
+        - uid: vm_metrics_stale
+          title: VM Metrics Collector Has Stopped
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: "{{ grafana_prometheus_datasource_name }}"
+              model:
+                editorMode: code
+                expr: time() - homelab_vm_collector_last_sample_timestamp_seconds > 600
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          isPaused: false
+          labels:
+            severity: warning
+          annotations:
+            summary: "VM metrics on {{ '{{' }} $labels.instance {{ '}}' }} are {{ '{{' }} with $values.A.Value {{ '}}' }}{{ '{{' }} humanizeDuration . {{ '}}' }}{{ '{{' }} end {{ '}}' }} old."
+            impact: "VM panels show frozen numbers."
+            action: "`systemctl status homelab-vm-metrics` · `journalctl -u homelab-vm-metrics -n 30`"
+          notification_settings:
+            receiver: Discord
+
         - uid: smart_critical_warning
           title: SMART Critical Warning
           condition: B
