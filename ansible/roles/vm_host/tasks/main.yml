@@ -107,6 +107,31 @@
     src: "{{ user_home }}/.ssh/authorized_keys"
   register: vm_host_nova_keys
 
+- name: Install the vm helper
+  ansible.builtin.template:
+    src: vm.sh.j2
+    dest: /usr/local/bin/vm
+    owner: root
+    group: root
+    mode: "0755"
+    validate: "bash -n %s"
+
+- name: Create the system fish completions directory
+  ansible.builtin.file:
+    path: /etc/fish/completions
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy Tab completion for vm
+  ansible.builtin.template:
+    src: vm.fish.j2
+    dest: /etc/fish/completions/vm.fish
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Create the network and the VMs
   when: not (ansible_check_mode and vm_host_packages is changed)
   block:
@@ -220,31 +245,6 @@
       loop: "{{ vm_host_vms }}"
       loop_control:
         label: "{{ item.name }}"
-
-- name: Install the vm helper
-  ansible.builtin.template:
-    src: vm.sh.j2
-    dest: /usr/local/bin/vm
-    owner: root
-    group: root
-    mode: "0755"
-    validate: "bash -n %s"
-
-- name: Create the system fish completions directory
-  ansible.builtin.file:
-    path: /etc/fish/completions
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
-
-- name: Deploy Tab completion for vm
-  ansible.builtin.template:
-    src: vm.fish.j2
-    dest: /etc/fish/completions/vm.fish
-    owner: root
-    group: root
-    mode: "0644"
 
 - name: Deploy the VM metrics collector
   ansible.builtin.template:
