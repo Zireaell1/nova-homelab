@@ -22,7 +22,7 @@ if status is-interactive
 end
 
 function fish_greeting
-    if set -q ZELLIJ
+    if set -q ZELLIJ; and test "$ZELLIJ_PANE_ID" != 0
         return
     end
 
