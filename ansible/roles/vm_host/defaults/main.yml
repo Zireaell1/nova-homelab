@@ -32,6 +32,9 @@ vm_host_render_node: /dev/dri/renderD128
 
 vm_host_metrics_interval_seconds: 30
 
+# How long a Nova shutdown waits for running VMs before it goes on without them
+vm_host_shutdown_timeout_seconds: 60
+
 # Created once each; a change here reaches a VM only when it's recreated:
 #   on Nova: vm delete <name>, then this role again.
 vm_host_vms:

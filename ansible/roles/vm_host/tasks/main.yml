@@ -44,6 +44,24 @@
     vm_host_sockets is failed
     and not (ansible_check_mode and vm_host_sockets.msg is search("Could not find the requested service"))
 
+- name: Deploy what happens to running VMs when Nova shuts down
+  ansible.builtin.template:
+    src: libvirt-guests.j2
+    dest: /etc/sysconfig/libvirt-guests
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Shut running VMs down cleanly with Nova
+  ansible.builtin.systemd:
+    name: libvirt-guests.service
+    state: started
+    enabled: true
+  register: vm_host_guests_service
+  failed_when: >-
+    vm_host_guests_service is failed
+    and not (ansible_check_mode and vm_host_guests_service.msg is search("Could not find the requested service"))
+
 - name: Create the VM folders
   ansible.builtin.file:
     path: "{{ item }}"
