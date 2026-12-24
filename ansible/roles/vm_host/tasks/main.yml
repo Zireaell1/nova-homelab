@@ -67,8 +67,8 @@
     path: "{{ item }}"
     state: directory
     owner: root
-    group: root
-    mode: "0711"
+    group: qemu
+    mode: "0710"
   loop:
     - "{{ vm_path }}/base"
     - "{{ vm_path }}/images"
@@ -190,6 +190,7 @@
           user_data:
             hostname: "{{ item.name }}"
             fqdn: "{{ item.name }}"
+            timezone: "{{ timezone }}"
             ssh_pwauth: false
             disable_root: true
             users:
