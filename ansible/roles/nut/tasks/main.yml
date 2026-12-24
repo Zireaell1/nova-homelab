@@ -1,4 +1,12 @@
 ---
+- name: Refuse passwords that NUT can not read from its files
+  ansible.builtin.assert:
+    that: >-
+      [vault_nut_ups_admin_password, vault_nut_ups_exporter_password, vault_nut_ups_ha_password]
+      | reject('match', '^[^\\s#"\\\\]+$') | list | length == 0
+    fail_msg: "One of the three NUT passwords in the vault is empty or has a space, #, \" or \\ in it: NUT would read it wrong or not start."
+    quiet: true
+
 - name: Software install
   ansible.builtin.dnf:
     name: nut
