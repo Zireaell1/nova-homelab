@@ -13,20 +13,30 @@
 - name: Install libvirt, QEMU/KVM, virt-install and the modules Python bindings
   ansible.builtin.dnf:
     name:
-      - libvirt-daemon-kvm
+      - libvirt-daemon-driver-qemu
+      - libvirt-daemon-driver-network
+      - libvirt-daemon-driver-storage-core
       - libvirt-client
+      - qemu-kvm-core
+      - qemu-device-display-virtio-vga
       - virt-install
       - qemu-img
       - python3-libvirt
       - python3-lxml
       - python3-pyyaml
     state: present
+    install_weak_deps: false
   register: vm_host_packages
 
-- name: Install Mesa drivers for VMs that draw with the iGPU
+- name: Install what VMs need to draw with the iGPU
   ansible.builtin.dnf:
-    name: mesa-dri-drivers
+    name:
+      - qemu-device-display-virtio-vga-gl
+      - qemu-device-display-virtio-gpu-gl
+      - qemu-ui-egl-headless
+      - mesa-dri-drivers
     state: present
+    install_weak_deps: false
   when: vm_host_vms | selectattr('gpu') | list | length > 0
 
 - name: Start libvirt daemons on demand (socket activation)
