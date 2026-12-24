@@ -7,8 +7,10 @@
 #   fastfetch-status.sh backup DIR        ok, 6h ago · offsite ok
 #   fastfetch-status.sh ups NAME          online · 100% · 42 min
 #   fastfetch-status.sh updates DIR       3 pending (1 security) · reboot needed
+#   fastfetch-status.sh containers DIR    24/25 running · frigate down · immich unhealthy
 #
-# DIR is the Alloy textfile directory (*.prom). Missing data prints "unknown", never an error.
+# DIR is the Alloy textfile directory (*.prom), for containers the Quadlet directory.
+# Missing data prints "unknown", never an error.
 #
 # ==============================================================================
 # Commands used in this script:
@@ -16,6 +18,7 @@
 # * df --output=target,pcent           : Usage of every real filesystem (tmpfs, overlays, /boot left out).
 # * awk on *.prom                      : Reads single metric values written by the backup and updates collectors.
 # * upsc NAME ups.status ...           : NUT's read-only client: on line / on battery, charge, runtime.
+# * podman ps --format ...             : Names and health of the running containers, compared with the *.container files.
 # ==============================================================================
 
 set -u
@@ -117,10 +120,38 @@ updates() {
     echo "$out"
 }
 
+# problem COLOUR WORD NAME...: " · frigate down", or " · 5 down" when there are more than three.
+problem() {
+    local colour=$1 word=$2 names
+    shift 2
+    [ $# -gt 0 ] || return 0
+    if [ $# -gt 3 ]; then names=$#; else names=$(printf '%s, ' "$@"); names=${names%, }; fi
+    printf ' · %s%s %s%s' "$colour" "$names" "$word" "$RESET"
+}
+
+containers() {
+    local running name total=0 down=() unhealthy=()
+    if ! running=$(timeout 3 podman ps --format '{{.Names}} {{.Status}}' 2>/dev/null); then
+        echo "unknown"
+        return
+    fi
+    for name in "$1"/*.container; do
+        [ -e "$name" ] || continue
+        name=$(basename "$name" .container)
+        total=$((total + 1))
+        case "$(grep "^$name " <<<"$running")" in
+            "") down+=("$name") ;;
+            *"(unhealthy)"*) unhealthy+=("$name") ;;
+        esac
+    done
+    echo "$((total - ${#down[@]}))/$total running$(problem "$RED" down "${down[@]}")$(problem "$YELLOW" unhealthy "${unhealthy[@]}")"
+}
+
 case "${1:-}" in
     storage) storage ;;
     backup) backup "${2:?textfile dir}" ;;
     ups) ups "${2:?ups name}" ;;
     updates) updates "${2:?textfile dir}" ;;
-    *) echo "usage: $0 storage | backup DIR | ups NAME | updates DIR" >&2; exit 2 ;;
+    containers) containers "${2:?quadlet dir}" ;;
+    *) echo "usage: $0 storage | backup DIR | ups NAME | updates DIR | containers DIR" >&2; exit 2 ;;
 esac
