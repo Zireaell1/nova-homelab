@@ -1,0 +1,83 @@
+---
+- name: Deploy the VMs firewalld zone
+  ansible.builtin.template:
+    src: zone.xml.j2
+    dest: "/etc/firewalld/zones/{{ vm_host_network.zone }}.xml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload firewalld for the VM zone
+
+- name: Deploy the VMs firewalld policy
+  ansible.builtin.template:
+    src: policy.xml.j2
+    dest: "/etc/firewalld/policies/{{ vm_host_network.zone }}-out.xml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload firewalld for the VM zone
+
+- name: Flush handlers so the zone exists before the network starts
+  ansible.builtin.meta: flush_handlers
+
+- name: Create the folder for the VM network definition
+  ansible.builtin.file:
+    path: /etc/homelab/libvirt
+    state: directory
+    owner: root
+    group: qemu
+    mode: "0710"
+
+- name: Create the VM network
+  when: not ansible_check_mode or vm_host_deployed.stat.exists
+  block:
+    - name: Deploy the VM network definition
+      ansible.builtin.template:
+        src: network.xml.j2
+        dest: "/etc/homelab/libvirt/{{ vm_host_network.name }}.xml"
+        owner: root
+        group: root
+        mode: "0644"
+      register: vm_host_network_xml
+
+    - name: Read the networks libvirt already has
+      community.libvirt.virt_net:
+        command: list_nets
+      register: vm_host_networks
+
+    - name: Define the VM network from that file
+      ansible.builtin.command:
+        argv:
+          [
+            virsh,
+            --connect,
+            "qemu:///system",
+            net-define,
+            "/etc/homelab/libvirt/{{ vm_host_network.name }}.xml",
+          ]
+      when: vm_host_network_xml is changed or vm_host_network.name not in vm_host_networks.list_nets
+      changed_when: true
+      notify: Stop the VM network
+
+    - name: Flush handlers so a changed network is stopped now
+      ansible.builtin.meta: flush_handlers
+
+    - name: Start the VM network
+      community.libvirt.virt_net:
+        name: "{{ vm_host_network.name }}"
+        state: active
+
+    - name: Start the VM network at boot
+      community.libvirt.virt_net:
+        name: "{{ vm_host_network.name }}"
+        autostart: true
+
+    - name: Give each VM its fixed address
+      community.libvirt.virt_net:
+        command: modify
+        name: "{{ vm_host_network.name }}"
+        xml: "<host mac='{{ item.mac }}' name='{{ item.name }}' ip='{{ item.ip }}'/>"
+      loop: "{{ vm_host_vms }}"
+      loop_control:
+        label: "{{ item.name }} {{ item.ip }}"
+      when: not ansible_check_mode or vm_host_network.name in vm_host_networks.list_nets

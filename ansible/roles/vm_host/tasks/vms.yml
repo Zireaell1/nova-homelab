@@ -1,0 +1,122 @@
+---
+- name: Create the VM folders
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: qemu
+    mode: "0710"
+  loop:
+    - "{{ vm_path }}/base"
+    - "{{ vm_path }}/images"
+
+- name: Label the VM folder for VM images (SELinux)
+  community.general.sefcontext:
+    target: "{{ vm_path }}(/.*)?"
+    setype: virt_image_t
+    state: present
+  notify: Restore the VM images SELinux context
+
+- name: Flush handlers so the VM folder has its label before the first disk
+  ansible.builtin.meta: flush_handlers
+
+- name: Read the keys that may log in to Nova
+  ansible.builtin.slurp:
+    src: "{{ user_home }}/.ssh/authorized_keys"
+  register: vm_host_nova_keys
+
+- name: Install the vm helper
+  ansible.builtin.template:
+    src: vm.sh.j2
+    dest: /usr/local/bin/vm
+    owner: root
+    group: root
+    mode: "0755"
+    validate: "bash -n %s"
+
+- name: Create the system fish completions directory
+  ansible.builtin.file:
+    path: /etc/fish/completions
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy Tab completion for vm
+  ansible.builtin.template:
+    src: vm.fish.j2
+    dest: /etc/fish/completions/vm.fish
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Create each missing VM
+  when: not ansible_check_mode or vm_host_deployed.stat.exists
+  community.libvirt.virt_cloud_instance:
+    name: "{{ item.name }}"
+    base_image: "{{ vm_host_image_url }}"
+    image_checksum: "{{ vm_host_image_checksum }}"
+    image_cache_dir: "{{ vm_path }}/base"
+    force_pull: true
+    url_timeout: 600
+    osinfo:
+      name: "{{ vm_host_osinfo }}"
+    memory: "{{ item.memory_mb }}"
+    vcpus: "{{ item.vcpus }}"
+    cpu:
+      model: host-passthrough
+    disks:
+      - path: "{{ vm_path }}/images/{{ item.name }}.qcow2"
+        size: "{{ item.disk_gb }}"
+        format: qcow2
+        bus: virtio
+        driver:
+          discard: unmap
+    networks:
+      - network: "{{ vm_host_network.name }}"
+        mac:
+          address: "{{ item.mac }}"
+        model:
+          type: virtio
+    memballoon:
+      model: virtio
+      freePageReporting: true
+    graphics_devices: "{{ vm_host_screen if item.vnc_port > 0 else [] }}"
+    video: "{{ vm_host_video if item.vnc_port > 0 else omit }}"
+    cloud_init:
+      meta_data:
+        instance-id: "{{ item.name }}"
+        local-hostname: "{{ item.name }}"
+      user_data:
+        hostname: "{{ item.name }}"
+        fqdn: "{{ item.name }}"
+        timezone: "{{ timezone }}"
+        ssh_pwauth: false
+        disable_root: true
+        users:
+          - name: "{{ ansible_user }}"
+            groups: [sudo]
+            shell: /bin/bash
+            lock_passwd: true
+            sudo: "ALL=(ALL) NOPASSWD:ALL"
+            ssh_authorized_keys: "{{ vm_host_nova_keys.content | b64decode | split('\n') | select('match', '^(ssh|ecdsa|sk)-') | list }}"
+    cloud_init_reboot_timeout: 900
+  vars:
+    vm_host_vnc:
+      type: vnc
+      listen: 127.0.0.1
+      port: "{{ item.vnc_port }}"
+      password: "{{ vault_vm_vnc_password }}"
+    vm_host_gl:
+      type: egl-headless
+      gl:
+        rendernode: "{{ vm_host_render_node }}"
+    vm_host_screen: "{{ [vm_host_vnc, vm_host_gl] if item.gpu else [vm_host_vnc] }}"
+    vm_host_video:
+      model:
+        type: virtio
+        acceleration:
+          accel3d: "{{ item.gpu }}"
+  loop: "{{ vm_host_vms }}"
+  loop_control:
+    label: "{{ item.name }}"

@@ -1,0 +1,32 @@
+---
+- name: Deploy the VM metrics collector
+  ansible.builtin.template:
+    src: vm-metrics.sh.j2
+    dest: /usr/local/bin/homelab-vm-metrics.sh
+    owner: root
+    group: root
+    mode: "0755"
+    validate: "bash -n %s"
+  notify: Restart the VM metrics collector
+
+- name: Deploy the VM metrics collector service
+  ansible.builtin.template:
+    src: vm-metrics.service.j2
+    dest: /etc/systemd/system/homelab-vm-metrics.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart the VM metrics collector
+
+- name: Flush handlers so the collector runs its current version
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure the VM metrics collector is enabled and running
+  ansible.builtin.systemd:
+    name: homelab-vm-metrics.service
+    state: started
+    enabled: true
+  register: vm_host_metrics_service
+  failed_when: >-
+    vm_host_metrics_service is failed
+    and not (ansible_check_mode and vm_host_metrics_service.msg is search("Could not find the requested service"))
