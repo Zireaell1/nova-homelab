@@ -13,6 +13,7 @@
   ansible.builtin.systemd:
     name: nut-server.service
     state: restarted
+    daemon_reload: true
   register: nut_restart_nut_server
   failed_when: >-
     nut_restart_nut_server is failed

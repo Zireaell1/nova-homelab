@@ -36,6 +36,23 @@
     - Restart NUT server
     - Restart NUT monitor
 
+- name: Create the drop-in folder of the NUT server
+  ansible.builtin.file:
+    path: /etc/systemd/system/nut-server.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Keep retrying the NUT server
+  ansible.builtin.template:
+    src: nut-server-retry.conf.j2
+    dest: /etc/systemd/system/nut-server.service.d/retry.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart NUT server
+
 - name: Restart the driver whenever the UPS reappears on USB
   ansible.builtin.template:
     src: 90-nut-ups-reconnect.rules.j2

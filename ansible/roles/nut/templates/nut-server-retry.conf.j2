@@ -1,0 +1,7 @@
+# {{ ansible_managed }}
+# upsd stops when {{ host_svc_address }} isn't up yet at boot. systemd's default gives up after 5 quick tries.
+[Unit]
+StartLimitIntervalSec=0
+
+[Service]
+RestartSec=5
