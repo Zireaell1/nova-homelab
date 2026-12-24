@@ -1,4 +1,10 @@
 ---
+- name: Pull images for {{ podman_service_name }}
+  containers.podman.podman_image:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ podman_service_images }}"
+
 - name: Ensure rootless systemd paths exist for {{ podman_service_name }}
   ansible.builtin.file:
     path: "{{ item }}"
@@ -67,12 +73,6 @@
     mode: "0644"
   loop: "{{ podman_service_units }}"
   register: podman_service_unit_files
-
-- name: Pull images for {{ podman_service_name }}
-  containers.podman.podman_image:
-    name: "{{ item }}"
-    state: present
-  loop: "{{ podman_service_images }}"
 
 - name: Resolve restart requirement for {{ podman_service_name }}
   ansible.builtin.set_fact:
