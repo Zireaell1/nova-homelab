@@ -26,7 +26,6 @@
       - python3-pyyaml
     state: present
     install_weak_deps: false
-  register: vm_host_packages
 
 - name: Install what VMs need to draw with the iGPU
   ansible.builtin.dnf:
@@ -142,8 +141,13 @@
     group: root
     mode: "0644"
 
+- name: Read whether the VM network was deployed before
+  ansible.builtin.stat:
+    path: "/etc/homelab/libvirt/{{ vm_host_network.name }}.xml"
+  register: vm_host_deployed
+
 - name: Create the network and the VMs
-  when: not (ansible_check_mode and vm_host_packages is changed)
+  when: not ansible_check_mode or vm_host_deployed.stat.exists
   block:
     - name: Deploy the VM network definition
       ansible.builtin.template:
