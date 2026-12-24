@@ -184,7 +184,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -269,10 +269,11 @@
                                 },
                                 "showUnfilled": true,
                                 "sizing": "auto",
+                                "textMode": "auto",
                                 "valueMode": "color"
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -384,10 +385,11 @@
                                         "desc": true,
                                         "displayName": "Value"
                                     }
-                                ]
+                                ],
+                                "zebraStriping": false
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -499,10 +501,11 @@
                                         "desc": true,
                                         "displayName": "Value"
                                     }
-                                ]
+                                ],
+                                "zebraStriping": false
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -617,7 +620,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -716,7 +719,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -808,7 +811,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -1024,7 +1027,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -1116,7 +1119,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -1208,7 +1211,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -1292,7 +1295,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -1378,7 +1381,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -1464,7 +1467,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -1576,7 +1579,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -1689,7 +1692,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -1800,7 +1803,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -1911,7 +1914,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -2029,7 +2032,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -2119,7 +2122,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -2209,7 +2212,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -2291,7 +2294,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -2377,7 +2380,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -2463,7 +2466,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -2580,7 +2583,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -2700,7 +2703,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -2820,7 +2823,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -2974,7 +2977,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -3101,7 +3104,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -3191,7 +3194,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -3277,7 +3280,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -3407,7 +3410,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -3523,7 +3526,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -3627,7 +3630,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -3726,7 +3729,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -3825,7 +3828,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -3919,7 +3922,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -4013,7 +4016,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -4103,7 +4106,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -4185,7 +4188,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -4415,7 +4418,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -4584,7 +4587,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -4737,7 +4740,240 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
+                    }
+                }
+            },
+            "panel-48": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "prometheus-datasource"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "rate(homelab_vm_cpu_seconds_total[$__rate_interval]) / homelab_vm_vcpus",
+                                                "legendFormat": "{{vm}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "",
+                    "id": 48,
+                    "links": [],
+                    "title": "CPU",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": {
+                                        "mode": "palette-classic"
+                                    },
+                                    "custom": {
+                                        "axisBorderShow": false,
+                                        "axisCenteredZero": false,
+                                        "axisColorMode": "text",
+                                        "axisLabel": "",
+                                        "axisPlacement": "auto",
+                                        "barAlignment": 0,
+                                        "barWidthFactor": 0.6,
+                                        "drawStyle": "line",
+                                        "fillOpacity": 0,
+                                        "gradientMode": "none",
+                                        "hideFrom": {
+                                            "legend": false,
+                                            "tooltip": false,
+                                            "viz": false
+                                        },
+                                        "insertNulls": false,
+                                        "lineInterpolation": "linear",
+                                        "lineWidth": 1,
+                                        "pointSize": 5,
+                                        "scaleDistribution": {
+                                            "type": "linear"
+                                        },
+                                        "showPoints": "auto",
+                                        "showValues": false,
+                                        "spanNulls": false,
+                                        "stacking": {
+                                            "group": "A",
+                                            "mode": "none"
+                                        },
+                                        "thresholdsStyle": {
+                                            "mode": "off"
+                                        }
+                                    },
+                                    "max": 1,
+                                    "min": 0,
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            {
+                                                "color": "green",
+                                                "value": 0
+                                            },
+                                            {
+                                                "color": "red",
+                                                "value": 80
+                                            }
+                                        ]
+                                    },
+                                    "unit": "percentunit"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": [],
+                                    "displayMode": "list",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": {
+                                    "hideZeros": false,
+                                    "mode": "multi",
+                                    "sort": "desc"
+                                }
+                            }
+                        },
+                        "version": "13.3.2"
+                    }
+                }
+            },
+            "panel-49": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "prometheus-datasource"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "homelab_vm_memory_bytes",
+                                                "legendFormat": "{{vm}}",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {},
+                            "transformations": []
+                        }
+                    },
+                    "description": "",
+                    "id": 49,
+                    "links": [],
+                    "title": "Memory",
+                    "vizConfig": {
+                        "group": "timeseries",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": {
+                                        "mode": "palette-classic"
+                                    },
+                                    "custom": {
+                                        "axisBorderShow": false,
+                                        "axisCenteredZero": false,
+                                        "axisColorMode": "text",
+                                        "axisLabel": "",
+                                        "axisPlacement": "auto",
+                                        "barAlignment": 0,
+                                        "barWidthFactor": 0.6,
+                                        "drawStyle": "line",
+                                        "fillOpacity": 0,
+                                        "gradientMode": "none",
+                                        "hideFrom": {
+                                            "legend": false,
+                                            "tooltip": false,
+                                            "viz": false
+                                        },
+                                        "insertNulls": false,
+                                        "lineInterpolation": "linear",
+                                        "lineWidth": 1,
+                                        "pointSize": 5,
+                                        "scaleDistribution": {
+                                            "type": "linear"
+                                        },
+                                        "showPoints": "auto",
+                                        "showValues": false,
+                                        "spanNulls": false,
+                                        "stacking": {
+                                            "group": "A",
+                                            "mode": "none"
+                                        },
+                                        "thresholdsStyle": {
+                                            "mode": "off"
+                                        }
+                                    },
+                                    "min": 0,
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            {
+                                                "color": "green",
+                                                "value": 0
+                                            },
+                                            {
+                                                "color": "red",
+                                                "value": 80
+                                            }
+                                        ]
+                                    },
+                                    "unit": "bytes"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "legend": {
+                                    "calcs": [],
+                                    "displayMode": "list",
+                                    "placement": "bottom",
+                                    "showLegend": true
+                                },
+                                "tooltip": {
+                                    "hideZeros": false,
+                                    "mode": "multi",
+                                    "sort": "desc"
+                                }
+                            }
+                        },
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -4824,7 +5060,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -4910,7 +5146,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -4996,7 +5232,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -5078,7 +5314,7 @@
                                 "wideLayout": true
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             },
@@ -5189,7 +5425,7 @@
                                 }
                             }
                         },
-                        "version": "13.2.2"
+                        "version": "13.3.2"
                     }
                 }
             }
@@ -5872,6 +6108,45 @@
                                 }
                             },
                             "title": "NPU"
+                        }
+                    },
+                    {
+                        "kind": "TabsLayoutTab",
+                        "spec": {
+                            "layout": {
+                                "kind": "GridLayout",
+                                "spec": {
+                                    "items": [
+                                        {
+                                            "kind": "GridLayoutItem",
+                                            "spec": {
+                                                "element": {
+                                                    "kind": "ElementReference",
+                                                    "name": "panel-48"
+                                                },
+                                                "height": 8,
+                                                "width": 12,
+                                                "x": 0,
+                                                "y": 0
+                                            }
+                                        },
+                                        {
+                                            "kind": "GridLayoutItem",
+                                            "spec": {
+                                                "element": {
+                                                    "kind": "ElementReference",
+                                                    "name": "panel-49"
+                                                },
+                                                "height": 8,
+                                                "width": 12,
+                                                "x": 12,
+                                                "y": 0
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "title": "VM"
                         }
                     }
                 ]
