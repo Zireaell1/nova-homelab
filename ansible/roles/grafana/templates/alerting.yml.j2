@@ -1051,7 +1051,7 @@ groups:
               datasourceUid: "{{ grafana_loki_datasource_name }}"
               model:
                 editorMode: code
-                expr: 'sum by (reason) (count_over_time({container="paperless"} |= "[ERROR] [paperless.consumer]" | regexp "\\[paperless\\.consumer\\] (?:\\[[0-9a-f]{8}\\] )?(?P<reason>.{1,160})" [10m])) > 0'
+                expr: 'sum by (reason) (count_over_time({container="paperless"} |= "[ERROR] [paperless." |~ "Plugin failed: |Error while queuing " | regexp "(?:Plugin failed: |Error while )(?P<reason>.{1,160})" [10m])) > 0'
                 queryType: instant
                 refId: A
             - {{ fires_on_every_series }}
@@ -1062,7 +1062,7 @@ groups:
             severity: warning
           annotations:
             summary: "Paperless: {{ '{{' }} $labels.reason {{ '}}' }}"
-            impact: "The document was not imported (duplicate, unreadable PDF, OCR error)."
+            impact: "The document was not imported (unreadable PDF, OCR or barcode error, a crash)."
             action: "Paperless → File Tasks (failed) · `podman logs --since 30m paperless 2>&1 | grep -A5 ERROR`"
           notification_settings:
             receiver: Discord
