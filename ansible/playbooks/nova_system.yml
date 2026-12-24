@@ -52,3 +52,9 @@
     # =====================================================
     - role: podman_system
       tags: ["podman_system", "foundation"]
+
+    # =====================================================
+    # Virtual machines (on demand)
+    # =====================================================
+    - role: vm_host
+      tags: ["vm_host", "virtualization"]

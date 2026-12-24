@@ -135,3 +135,6 @@ vault_authelia_paperless_client_secret_digest: "" # [pair:paperless-oidc] the $p
 vault_authelia_users_database: "" # [keep] every user's argon2 hash, including the [pair:authelia-users] accounts
 
 vault_authelia_rsa2048: "" # [gen] rotating it invalidates issued OIDC tokens; openssl genrsa 2048 (the whole PEM block)
+
+# VMs (vm_host)
+vault_vm_vnc_password: "" # [gen] the console VM's screen (QEMU's VNC); VNC uses only the first 8 characters: openssl rand -base64 6

@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+#
+# VM metrics for the node exporter textfile collector, read from the VMs' cgroups under
+# machine.slice
+#
+# ==============================================================================
+# Files read (all read-only):
+#
+# * /sys/fs/cgroup/machine.slice/machine-qemu\x2d<id>\x2d<name>.scope/ : exists while the VM runs
+#     memory.current : RAM the VM uses on Nova right now
+#     cpu.stat       : usage_usec, its CPU time
+# ==============================================================================
+set -Eeuo pipefail
+
+INTERVAL="${1:-30}"
+PROM_FILE="${2:-{{ textfile_metrics_path }}/homelab_vm.prom}"
+MACHINE_SLICE="${MACHINE_SLICE:-/sys/fs/cgroup/machine.slice}"
+
+declare -A LIMIT_BYTES=(
+{% for vm in vm_host_vms %}
+    ["{{ vm.name }}"]="{{ vm.memory_mb * 1048576 }}"
+{% endfor %}
+)
+declare -A VCPUS=(
+{% for vm in vm_host_vms %}
+    ["{{ vm.name }}"]="{{ vm.vcpus }}"
+{% endfor %}
+)
+
+SCOPE_RE='^machine-qemu\\x2d[0-9]+\\x2d(.+)\.scope$'
+scope_of() {
+    local want="${1//-/\\x2d}" dir
+    for dir in "$MACHINE_SLICE"/machine-qemu*.scope; do
+        if [[ "${dir##*/}" =~ $SCOPE_RE ]] && [ "${BASH_REMATCH[1]}" = "$want" ] && [ -d "$dir" ]; then
+            echo "$dir"
+            return 0
+        fi
+    done
+    return 1
+}
+
+collect() {
+    local name scope up mem cpu
+    echo "# HELP homelab_vm_up Whether the VM is running"
+    echo "# TYPE homelab_vm_up gauge"
+    echo "# HELP homelab_vm_memory_bytes RAM the VM uses on Nova (its cgroup's memory.current)"
+    echo "# TYPE homelab_vm_memory_bytes gauge"
+    echo "# HELP homelab_vm_memory_limit_bytes RAM the VM is configured with"
+    echo "# TYPE homelab_vm_memory_limit_bytes gauge"
+    echo "# HELP homelab_vm_vcpus vCPUs the VM is configured with"
+    echo "# TYPE homelab_vm_vcpus gauge"
+    echo "# HELP homelab_vm_cpu_seconds_total CPU time the VM has used since it started"
+    echo "# TYPE homelab_vm_cpu_seconds_total counter"
+    for name in "${!LIMIT_BYTES[@]}"; do
+        up=0 mem=0 cpu=0
+        if scope="$(scope_of "$name")"; then
+            up=1
+            mem="$(<"$scope/memory.current")"
+            cpu="$(awk '$1 == "usage_usec" { printf "%.3f", $2 / 1e6 }' "$scope/cpu.stat")"
+        fi
+        echo "homelab_vm_up{vm=\"$name\"} $up"
+        echo "homelab_vm_memory_bytes{vm=\"$name\"} $mem"
+        echo "homelab_vm_memory_limit_bytes{vm=\"$name\"} ${LIMIT_BYTES[$name]}"
+        echo "homelab_vm_vcpus{vm=\"$name\"} ${VCPUS[$name]}"
+        echo "homelab_vm_cpu_seconds_total{vm=\"$name\"} $cpu"
+    done
+}
+
+write() {
+    local tmp="$PROM_FILE.$$" success=1 body
+    body="$(collect)" || success=0
+    {
+        echo "# Written by homelab-vm-metrics.service (system unit): /usr/local/bin/homelab-vm-metrics.sh, Ansible role vm_host"
+        [ "$success" -eq 1 ] && printf '%s\n' "$body"
+        echo "# HELP homelab_vm_collector_success Whether the last VM sample worked (1) or not (0)"
+        echo "# TYPE homelab_vm_collector_success gauge"
+        echo "homelab_vm_collector_success $success"
+        echo "# HELP homelab_vm_collector_last_sample_timestamp_seconds When the VM collector last wrote"
+        echo "# TYPE homelab_vm_collector_last_sample_timestamp_seconds gauge"
+        echo "homelab_vm_collector_last_sample_timestamp_seconds $(date +%s)"
+    } > "$tmp"
+    chmod 0644 "$tmp"
+    mv -f "$tmp" "$PROM_FILE"
+}
+
+while true; do
+    write || echo >&2 "[ERROR] writing $PROM_FILE failed"
+    sleep "$INTERVAL"
+done

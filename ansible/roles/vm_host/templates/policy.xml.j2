@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Managed by Ansible (vm_host) -->
+<policy target="ACCEPT">
+  <short>{{ vm_host_network.zone }}-out</short>
+  <description>Forwarded traffic from the VMs: listed exceptions first, then every private range refused, the rest allowed.</description>
+  <ingress-zone name="{{ vm_host_network.zone }}"/>
+  <egress-zone name="ANY"/>
+  <rule family="ipv4" priority="-20">
+    <destination address="{{ vm_host_network.cidr }}"/>
+    <accept/>
+  </rule>
+{% for allow in vm_host_allowed %}
+  <rule family="ipv4" priority="-20">
+    <destination address="{{ allow.address }}"/>
+    <port port="{{ allow.port }}" protocol="{{ allow.protocol | default('tcp') }}"/>
+    <accept/>
+  </rule>
+{% endfor %}
+{% for range in vm_host_blocked_ranges %}
+  <rule family="ipv4" priority="-10">
+    <destination address="{{ range }}"/>
+    <reject/>
+  </rule>
+{% endfor %}
+</policy>

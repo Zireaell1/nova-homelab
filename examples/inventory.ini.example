@@ -1,1 +1,6 @@
 server_name ansible_host=server_ip ansible_user=server_user
+
+# The VMs on Nova (vm_host).
+# [dev_vms]
+# dev-vm     ansible_host=10.77.0.10 ansible_user=server_user ansible_ssh_common_args='-o ProxyJump=nova'
+# console-vm ansible_host=10.77.0.11 ansible_user=server_user ansible_ssh_common_args='-o ProxyJump=nova'

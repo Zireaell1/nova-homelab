@@ -1,0 +1,18 @@
+<!-- Managed by Ansible (vm_host) -->
+<network>
+  <name>{{ vm_host_network.name }}</name>
+  <uuid>{{ vm_host_network.uuid }}</uuid>
+  <forward mode='nat'/>
+  <bridge name='{{ vm_host_network.bridge }}' zone='{{ vm_host_network.zone }}' stp='on' delay='0'/>
+  <dns>
+    <forwarder addr='{{ vault_primary_ip }}'/>
+  </dns>
+  <ip address='{{ vm_host_network.address }}' netmask='{{ vm_host_network.netmask }}'>
+    <dhcp>
+      <range start='{{ vm_host_network.dhcp_start }}' end='{{ vm_host_network.dhcp_end }}'/>
+{% for vm in vm_host_vms %}
+      <host mac='{{ vm.mac }}' name='{{ vm.name }}' ip='{{ vm.ip }}'/>
+{% endfor %}
+    </dhcp>
+  </ip>
+</network>

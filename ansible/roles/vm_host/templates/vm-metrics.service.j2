@@ -1,0 +1,38 @@
+[Unit]
+Description=VM metrics for Prometheus
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/homelab-vm-metrics.sh {{ vm_host_metrics_interval_seconds }}
+Restart=always
+RestartSec=30
+RestartSteps=5
+RestartMaxDelaySec=5min
+
+SupplementaryGroups=alloy
+CapabilityBoundingSet=
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths={{ textfile_metrics_path }}
+ProtectHome=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=64M
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

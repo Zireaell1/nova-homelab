@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Managed by Ansible (vm_host) -->
+<zone>
+  <short>{{ vm_host_network.zone }}</short>
+  <description>VMs on Nova's own NAT network.</description>
+  <interface name="{{ vm_host_network.bridge }}"/>
+{% for service in vm_host_zone_services %}
+  <service name="{{ service }}"/>
+{% endfor %}
+</zone>

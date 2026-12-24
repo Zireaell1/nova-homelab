@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+#
+# vm: the VMs on Nova (vm_host role).
+#
+#   vm                  list them, running or not
+#   vm start <name>     start it and wait until SSH answers ("dev" = "dev-vm")
+#   vm stop <name>      shut it down cleanly and wait until it's off
+#   vm delete <name>    delete it with its disk (asks for the name); the vm_host role makes a new one
+#
+# ==============================================================================
+# Commands used in this script:
+#
+# * virsh --connect qemu:///system list --all | domstate | start | shutdown | destroy | undefine | net-start
+# * bash's /dev/tcp/<ip>/22 : "does the VM's SSH answer yet"
+# ==============================================================================
+set -Eeuo pipefail
+
+if [ "$(id -u)" -ne 0 ]; then
+    exec sudo "$0" "$@"
+fi
+
+VIRSH=(virsh --connect qemu:///system)
+declare -A IP=(
+{% for vm in vm_host_vms %}
+    ["{{ vm.name }}"]="{{ vm.ip }}"
+{% endfor %}
+)
+declare -A VNC=(
+{% for vm in vm_host_vms %}
+    ["{{ vm.name }}"]="{{ vm.vnc_port }}"
+{% endfor %}
+)
+
+die() { echo >&2 "vm: $*"; exit 1; }
+
+usage() {
+    echo "usage: vm [list] | vm start <name> | vm stop <name> | vm delete <name>"
+    echo "VMs: ${!IP[*]}"
+}
+
+resolve() {
+    local name="${1:-}"
+    [ -n "$name" ] || { usage >&2; exit 2; }
+    if [ -n "${IP[$name]+x}" ]; then
+        echo "$name"
+    elif [ -n "${IP[$name-vm]+x}" ]; then
+        echo "$name-vm"
+    else
+        die "no VM called $name (VMs: ${!IP[*]})"
+    fi
+}
+
+IMAGES="{{ vm_path }}/images"
+
+state() {
+    local out
+    if out="$("${VIRSH[@]}" domstate "$1" 2>/dev/null)"; then
+        echo "$out"
+    else
+        echo "missing"
+    fi
+}
+
+start() {
+    local name ip vnc
+    name="$(resolve "${1:-}")"
+    ip="${IP[$name]}"
+    vnc="${VNC[$name]}"
+    case "$(state "$name")" in
+        running) echo "$name is already running" ;;
+        missing) die "$name isn't created yet: run the vm_host role (make nova_system t=vm_host)" ;;
+        *)
+            "${VIRSH[@]}" net-start "{{ vm_host_network.name }}" >/dev/null 2>&1 || true # already up: fine
+            "${VIRSH[@]}" start "$name" >/dev/null
+            ;;
+    esac
+    printf 'waiting for SSH on %s' "$ip"
+    for _ in $(seq 1 60); do
+        if timeout 2 bash -c "exec 3<>/dev/tcp/$ip/22" 2>/dev/null; then
+            echo " ready"
+            echo "ssh $name    (from the Mac: Host $name with ProxyJump nova)"
+            if [ "$vnc" -gt 0 ]; then
+                echo "screen: ssh -N -L $vnc:127.0.0.1:$vnc nova, then open vnc://localhost:$vnc"
+            fi
+            return 0
+        fi
+        printf '.'
+        sleep 2
+    done
+    echo
+    die "$name started, but SSH didn't answer within 2 minutes (first boot can take longer: try again)"
+}
+
+stop() {
+    local name
+    name="$(resolve "${1:-}")"
+    [ "$(state "$name")" = "running" ] || { echo "$name isn't running"; return 0; }
+    "${VIRSH[@]}" shutdown "$name" >/dev/null
+    printf 'shutting down %s' "$name"
+    for _ in $(seq 1 60); do
+        if [ "$(state "$name")" != "running" ]; then
+            echo " off"
+            return 0
+        fi
+        printf '.'
+        sleep 2
+    done
+    echo
+    die "$name is still running after 2 minutes (force it: virsh destroy $name)"
+}
+
+delete() {
+    local name answer disk status
+    name="$(resolve "${1:-}")"
+    disk="$IMAGES/$name.qcow2"
+    status="$(state "$name")"
+    if [ "$status" = "missing" ] && [ ! -e "$disk" ]; then
+        die "$name doesn't exist"
+    fi
+    echo "This deletes $name and everything on its disk. Is all your work pushed?"
+    read -r -p "Type $name to go on: " answer
+    [ "$answer" = "$name" ] || die "nothing deleted"
+    if [ "$status" != "missing" ]; then
+        [ "$status" = "shut off" ] || "${VIRSH[@]}" destroy "$name" >/dev/null
+        "${VIRSH[@]}" undefine "$name" --remove-all-storage >/dev/null
+    fi
+    rm -f -- "$disk"
+    echo "$name is gone. A new one: make nova_system t=vm_host"
+    echo "Its SSH host key will be new; on the Mac: ssh-keygen -R ${IP[$name]}; ssh-keygen -R $name"
+}
+
+case "${1:-list}" in
+    list) "${VIRSH[@]}" list --all ;;
+    start) start "${2:-}" ;;
+    stop) stop "${2:-}" ;;
+    delete) delete "${2:-}" ;;
+    -h | --help | help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

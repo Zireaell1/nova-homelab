@@ -1,0 +1,53 @@
+---
+vm_host_network:
+  name: nova-vms
+  uuid: "49b562d7-f1de-4a94-8701-5bdd0b82715f"
+  bridge: virbr-novavms
+  zone: nova-vms
+  address: "10.77.0.1"
+  netmask: "255.255.255.0"
+  cidr: "10.77.0.0/24"
+  dhcp_start: "10.77.0.100"
+  dhcp_end: "10.77.0.199"
+
+vm_host_blocked_ranges:
+  - "10.0.0.0/8"
+  - "172.16.0.0/12"
+  - "192.168.0.0/16"
+  - "100.64.0.0/10"
+  - "169.254.0.0/16"
+vm_host_allowed: []
+
+# Services the VMs may reach on Nova itself
+vm_host_zone_services:
+  - dhcp
+  - dns
+
+vm_host_image_url: "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2"
+vm_host_image_checksum: "sha512:https://cloud.debian.org/images/cloud/trixie/latest/SHA512SUMS"
+vm_host_osinfo: debian13
+
+# The iGPU, for VMs with gpu: true
+vm_host_render_node: /dev/dri/renderD128
+
+vm_host_metrics_interval_seconds: 30
+
+# Created once each; a change here reaches a VM only when it's recreated:
+#   on Nova: vm delete <name>, then this role again.
+vm_host_vms:
+  - name: dev-vm
+    mac: "52:54:00:77:00:10"
+    ip: "10.77.0.10"
+    vcpus: 4
+    memory_mb: 8192
+    disk_gb: 60
+    vnc_port: 0
+    gpu: false
+  - name: console-vm
+    mac: "52:54:00:77:00:11"
+    ip: "10.77.0.11"
+    vcpus: 2
+    memory_mb: 2048
+    disk_gb: 20
+    vnc_port: 5901
+    gpu: true

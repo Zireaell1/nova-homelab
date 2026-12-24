@@ -57,6 +57,10 @@ hardware_target_lvs: # [site]
     mount_path: "{{ paperless_path }}"
     manage_fs_and_mount: true
     rootless: true
+  - name: vm
+    size: 100g
+    mount_path: "{{ vm_path }}"
+    manage_fs_and_mount: true
 
 hardware_vg_name: "fedora_{{ nova_hostname }}" # [install]
 
@@ -71,3 +75,9 @@ nut_ups_productid: "ffff" # [hw]
 alloy_smartd_device_overrides: # [hw]
   - device: /dev/disk/by-id/ata-WDC_WD43PURZ-74BWPY0_WD-WX32DB4NA9AL
     directives: "-H -f -l error -l selftest -s S/../.././02"
+
+sshd_allow_tcp_forwarding: "local" # [site] ProxyJump to the VMs and the VNC tunnel
+sshd_permit_open: # [site] only there
+  - "10.77.0.10:22" # dev-vm
+  - "10.77.0.11:22" # console-vm
+  - "127.0.0.1:5901" # console-vm's screen
