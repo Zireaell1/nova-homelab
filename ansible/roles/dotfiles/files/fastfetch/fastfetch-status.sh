@@ -23,6 +23,7 @@
 
 set -u
 
+GREEN=$'\e[32m'
 RED=$'\e[91m'
 YELLOW=$'\e[93m'
 RESET=$'\e[0m'
@@ -47,12 +48,12 @@ ago() {
 
 storage() {
     df -x tmpfs -x devtmpfs -x efivarfs -x overlay -x squashfs --output=target,pcent 2>/dev/null |
-        awk -v red="$RED" -v yellow="$YELLOW" -v reset="$RESET" '
+        awk -v green="$GREEN" -v red="$RED" -v yellow="$YELLOW" -v reset="$RESET" '
             NR > 1 && $1 !~ "^/boot" {
                 name = $1; sub(".*/", "", name); if (name == "") name = "/"
                 pct = $2 + 0
-                col = pct >= 95 ? red : (pct >= 80 ? yellow : "")
-                printf "%s%s %s%s%s", (n++ ? " · " : ""), name, col, $2, (col ? reset : "")
+                col = pct >= 95 ? red : (pct >= 80 ? yellow : green)
+                printf "%s%s %s%s%s", (n++ ? " · " : ""), name, col, $2, reset
             }
             END { print "" }'
 }
@@ -72,7 +73,7 @@ backup() {
     elif [ $(($(date +%s) - ${last%.*})) -gt 93600 ]; then
         out="${YELLOW}$(ago "$last")${RESET}"
     else
-        out="ok, $(ago "$last")"
+        out="${GREEN}ok${RESET}, $(ago "$last")"
     fi
     if [ "$sync" = "0" ]; then
         out+=" · ${RED}B2 sync failed${RESET}"
@@ -96,7 +97,7 @@ ups() {
     case "$status" in
         "") echo "unknown"; return ;;
         *OB*) out="${RED}on battery${RESET}" ;;
-        *OL*) out="online" ;;
+        *OL*) out="${GREEN}online${RESET}" ;;
         *) out="$status" ;;
     esac
     [[ " $status " == *" RB "* ]] && out+=" · ${YELLOW}replace battery${RESET}"
@@ -114,7 +115,7 @@ updates() {
         echo "unknown"
         return
     fi
-    if [ "$all" = "0" ]; then out="up to date"; else out="$all pending"; fi
+    if [ "$all" = "0" ]; then out="${GREEN}up to date${RESET}"; else out="$all pending"; fi
     [ -n "$sec" ] && [ "$sec" != "0" ] && out+=" (${YELLOW}$sec security${RESET})"
     [ "$reboot" = "1" ] && out+=" · ${YELLOW}reboot needed${RESET}"
     echo "$out"
@@ -130,7 +131,7 @@ problem() {
 }
 
 containers() {
-    local running name total=0 down=() unhealthy=()
+    local running name count total=0 down=() unhealthy=()
     if ! running=$(timeout 3 podman ps --format '{{.Names}} {{.Status}}' 2>/dev/null); then
         echo "unknown"
         return
@@ -144,7 +145,9 @@ containers() {
             *"(unhealthy)"*) unhealthy+=("$name") ;;
         esac
     done
-    echo "$((total - ${#down[@]}))/$total running$(problem "$RED" down "${down[@]}")$(problem "$YELLOW" unhealthy "${unhealthy[@]}")"
+    count="$((total - ${#down[@]}))/$total"
+    [ $((${#down[@]} + ${#unhealthy[@]})) -eq 0 ] && count="$GREEN$count$RESET"
+    echo "$count running$(problem "$RED" down "${down[@]}")$(problem "$YELLOW" unhealthy "${unhealthy[@]}")"
 }
 
 case "${1:-}" in
