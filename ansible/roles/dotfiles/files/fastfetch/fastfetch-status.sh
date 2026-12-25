@@ -8,7 +8,7 @@
 #   fastfetch-status.sh ups NAME          online · 100% · 42 min
 #   fastfetch-status.sh updates DIR       3 pending (1 security) · reboot needed
 #   fastfetch-status.sh containers DIR    24/25 running · frigate down · immich unhealthy
-#   fastfetch-status.sh vms DIR           dev-vm 3.1 / 8 GiB (nothing while no VM runs: fastfetch then drops the line)
+#   fastfetch-status.sh vms DIR           dev-vm 3.10 GiB / 8.00 GiB (nothing while no VM runs: fastfetch then drops the line)
 #
 # DIR is the Alloy textfile directory (*.prom), for containers the Quadlet directory.
 # Missing data prints "unknown", never an error.
@@ -154,10 +154,11 @@ containers() {
 vms() {
     [ -r "$1/homelab_vm.prom" ] || return 0
     awk -F'[{}" ]+' '
+        function size(b) { return b < 1024 ^ 3 ? sprintf("%.2f MiB", b / 1024 ^ 2) : sprintf("%.2f GiB", b / 1024 ^ 3) }
         /^homelab_vm_up/ && $4 == 1 { up[$3] = 1 }
-        /^homelab_vm_memory_bytes/ { used[$3] = $4 / 1024 ^ 3 }
-        /^homelab_vm_memory_limit_bytes/ { limit[$3] = $4 / 1024 ^ 3 }
-        END { for (vm in up) printf "%s%s %.1f / %g GiB", (n++ ? " · " : ""), vm, used[vm], limit[vm] }' "$1/homelab_vm.prom"
+        /^homelab_vm_memory_bytes/ { used[$3] = $4 }
+        /^homelab_vm_memory_limit_bytes/ { limit[$3] = $4 }
+        END { for (vm in up) printf "%s%s %s / %s", (n++ ? " · " : ""), vm, size(used[vm]), size(limit[vm]) }' "$1/homelab_vm.prom"
 }
 
 case "${1:-}" in
