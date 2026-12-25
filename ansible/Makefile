@@ -96,7 +96,8 @@ deps:
 # --- CHECKS ---
 lint:
 	uv run ansible-lint
-	uv run yamllint -c .yamllint -s . ../.github/
+	uv run ansible-lint ../scripts/*/*.yml ../scripts/test/backup/render.yml
+	uv run yamllint -c .yamllint -s . ../.github/ ../scripts/
 	cd .. && uv run ruff check . && uv run ruff format --check .
 
 fmt:

@@ -56,10 +56,12 @@ jobs:
 
       - name: Run ansible-lint
         working-directory: ansible
-        run: ansible-lint
+        run: |
+          ansible-lint
+          ansible-lint ../scripts/*/*.yml ../scripts/test/backup/render.yml
 
       - name: Lint YAML files
-        run: yamllint -c ansible/.yamllint -s ansible/ .github/
+        run: yamllint -c ansible/.yamllint -s ansible/ .github/ scripts/
 
       - name: Syntax check playbooks
         working-directory: ansible
