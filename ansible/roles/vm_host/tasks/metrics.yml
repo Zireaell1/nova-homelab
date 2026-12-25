@@ -1,7 +1,7 @@
 ---
 - name: Deploy the VM metrics collector
   ansible.builtin.template:
-    src: vm-metrics.sh.j2
+    src: homelab-vm-metrics.sh.j2
     dest: /usr/local/bin/homelab-vm-metrics.sh
     owner: root
     group: root
@@ -11,7 +11,7 @@
 
 - name: Deploy the VM metrics collector service
   ansible.builtin.template:
-    src: vm-metrics.service.j2
+    src: homelab-vm-metrics.service.j2
     dest: /etc/systemd/system/homelab-vm-metrics.service
     owner: root
     group: root

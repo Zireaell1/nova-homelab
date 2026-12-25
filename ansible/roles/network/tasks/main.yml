@@ -3,16 +3,16 @@
   ansible.builtin.include_tasks: sysctl.yml
 
 - name: Configure Network Interfaces and Features
-  ansible.builtin.include_tasks: network.yml
+  ansible.builtin.include_tasks: interfaces.yml
 
 - name: Configure host service bus interface
-  ansible.builtin.include_tasks: hostnet.yml
+  ansible.builtin.include_tasks: service_bus.yml
 
 - name: Configure Host DNS and systemd-resolved
   ansible.builtin.include_tasks: dns.yml
 
 - name: Configure Core Services (NTP, Cockpit)
-  ansible.builtin.include_tasks: services.yml
+  ansible.builtin.include_tasks: ntp.yml
 
 - name: Flush handlers to apply OS network and service changes
   ansible.builtin.meta: flush_handlers
