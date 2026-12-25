@@ -11,6 +11,7 @@ on:
       - "docs/**"
       - "zensical.toml"
       - "scripts/docs/**"
+      - "ansible/group_vars/all/theme.yml"
       - "uv.lock"
       - ".github/workflows/docs.yml"
 
