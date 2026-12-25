@@ -24,14 +24,14 @@ Some things Renovate finds on its own, without any comment: the Python tools in 
 
 Renovate keeps the pending updates on its [Dependency Dashboard](https://github.com/Zireaell1/nova-homelab/issues/4) until the 1st of the month. When that day comes, it opens a PR for everything that was waiting for the schedule. The dashboard also has a checkbox for each update, so I can trigger a PR earlier by hand.
 
-For safety, against supply-chain attacks or simply first-day bugs, Renovate only offers versions that were released **at least 7 days ago**. The problem is that this rule doesn't work for everything. Most of the time the problem is the GitHub Container Registry (images pulled from `ghcr.io`): as of writing this, it doesn't publish release dates. PRs for those images are opened without the 7-day wait, but they get an extra `no-release-age` label. For those, it's best to check the release date on the project's page before merging.
+For safety, against supply-chain attacks or simply first-day bugs, Renovate only offers versions that were released **at least 7 days ago**. Images from the GitHub Container Registry (`ghcr.io`) don't publish release dates, so for those Renovate reads the version and its date from the project's GitHub releases instead (that's why their comments say `github-releases`). One image is left without the wait: Immich's machine learning image, because its tag has a suffix (`-openvino`) and it isn't published for every release. Its PRs get an extra `no-release-age` label, and it's best to check the release date on the project's page before merging. Python packages wait too, including the ones that only come along with others: `exclude-newer` in `pyproject.toml` (the same 7 days: change both together).
 
 There are a few exceptions to the rules above:
 
 * **The front door** (Caddy, its Cloudflare plugin, Authelia and Vaultwarden): patch releases come any day, after 3 days instead of 7. Security fixes for what guards everything else shouldn't wait a whole month.
 * **Postgres major versions** (Authelia, Paperless) need to be approved by hand on the dashboard. A major version needs a data migration (dump and restore), not just a merge.
 * **Immich's Postgres and Valkey** follow Immich's own compose file instead of their own releases, and a CI check makes sure they match.
-* **Frigate** gets its beta and RC releases too, not only the stable ones. I like its new features, its pre-releases are rare, and they haven't caused me much trouble so far. Like every `ghcr.io` image, they come without the 7-day wait, so I read the release notes before merging one.
+* **Frigate** gets its beta and RC releases too, not only the stable ones. I like its new features, its pre-releases are rare, and they haven't caused me much trouble so far. I read the release notes before merging one.
 
 Automerge is turned on only for GitHub Actions (minor, patch and digest updates), since they only run CI and nothing gets deployed from them. Those PRs merge themselves shortly after CI passes. Everything else is merged by hand: merging a PR doesn't change the server, only the next deploy does.
 

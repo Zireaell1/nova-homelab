@@ -10,5 +10,5 @@ zigbee2mqtt_adapter: "ember"
 # renovate: datasource=pypi depName=universal-silabs-flasher
 zigbee2mqtt_silabs_flasher_version: "1.1.0"
 
-# renovate: datasource=docker depName=ghcr.io/koenkk/zigbee2mqtt
+# renovate: datasource=github-releases depName=ghcr.io/koenkk/zigbee2mqtt packageName=Koenkk/zigbee2mqtt
 zigbee2mqtt_version: "2.14.3"

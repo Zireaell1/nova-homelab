@@ -4,7 +4,7 @@ homeassistant_memory_limit: "6g"
 # https://github.com/home-assistant/core
 homeassistant_image: "ghcr.io/home-assistant/home-assistant"
 
-# renovate: datasource=docker depName=ghcr.io/home-assistant/home-assistant
+# renovate: datasource=github-releases depName=ghcr.io/home-assistant/home-assistant packageName=home-assistant/core
 homeassistant_version: "2026.11.3"
 
 # renovate: datasource=github-releases depName=home-assistant/android

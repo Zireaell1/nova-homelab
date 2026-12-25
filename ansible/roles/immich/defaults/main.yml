@@ -6,7 +6,7 @@ immich_machine_learning_model_revision: "v2"
 # https://github.com/immich-app/immich
 immich_image: "ghcr.io/immich-app/immich-server"
 
-# renovate: datasource=docker depName=immich packageName=ghcr.io/immich-app/immich-server
+# renovate: datasource=github-releases depName=immich packageName=immich-app/immich
 immich_version: "v3.4.2"
 
 immich_machine_learning_memory_limit: "10g"

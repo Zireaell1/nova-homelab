@@ -67,7 +67,7 @@
   "packageRules": [
     {
       "description": "Frigate: betas and RCs too, on purpose (new features, rare pre-releases; docs/12).",
-      "matchPackageNames": [
+      "matchDepNames": [
         "ghcr.io/blakeblackshear/frigate"
       ],
       "versioning": "semver",
@@ -76,7 +76,7 @@
       "allowedVersions": "/^v?\\d+\\.\\d+\\.\\d+(-(beta|rc)\\.?\\d*)?$/"
     },
     {
-      "description": "GHCR exposes no release timestamps, so minimumReleaseAge would block these forever. Skip the gate, and flag the PR for a manual release-date check.",
+      "description": "GHCR exposes no release timestamps, so minimumReleaseAge would block these forever. Skip the gate, and flag the PR for a manual release-date check. Only Immich's ML image is left here: its tag has a suffix, and it isn't published for every release.",
       "matchDatasources": [
         "docker"
       ],
@@ -176,9 +176,12 @@
       "minimumReleaseAge": "3 days"
     },
     {
-      "description": "Caddy: versions and release dates come from GitHub releases.",
+      "description": "Versions and release dates come from GitHub releases, whose tags have a `v` that the image tags don't.",
       "matchDepNames": [
-        "docker.io/library/caddy"
+        "docker.io/library/caddy",
+        "ghcr.io/blakeblackshear/frigate",
+        "ghcr.io/druggeri/nut_exporter",
+        "paperless"
       ],
       "extractVersion": "^v(?<version>.+)$"
     },
