@@ -18,7 +18,7 @@
     - { name: "kernel.kptr_restrict", value: "1" }
     - { name: "net.core.bpf_jit_harden", value: "2" }
 
-- name: Software install
+- name: Install fail2ban
   ansible.builtin.dnf:
     name:
       - fail2ban

@@ -1,5 +1,5 @@
 ---
-- name: Verify Grafana static directories
+- name: Create the Grafana dashboard directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory

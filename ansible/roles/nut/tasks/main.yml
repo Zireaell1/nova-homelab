@@ -7,7 +7,7 @@
     fail_msg: "One of the three NUT passwords in the vault is empty or has a space, #, \" or \\ in it: NUT would read it wrong or not start."
     quiet: true
 
-- name: Software install
+- name: Install NUT
   ansible.builtin.dnf:
     name: nut
     state: present

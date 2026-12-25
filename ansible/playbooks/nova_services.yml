@@ -9,7 +9,7 @@
         name: backup_guard
       tags: ["always"]
 
-    - name: Read the service user's account
+    - name: Read the account of the service user
       ansible.builtin.getent:
         database: passwd
         key: "{{ homelab_user }}"

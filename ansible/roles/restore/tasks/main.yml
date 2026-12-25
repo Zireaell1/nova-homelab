@@ -1,5 +1,5 @@
 ---
-- name: Verify the user bin directory
+- name: Create the user bin directory
   ansible.builtin.file:
     path: "{{ user_bin_path }}"
     state: directory
@@ -16,7 +16,7 @@
     mode: "0700"
     validate: "bash -n %s"
 
-- name: Verify the fish completions directory
+- name: Create the fish completions directory
   ansible.builtin.file:
     path: "{{ user_config_path }}/fish/completions"
     state: directory

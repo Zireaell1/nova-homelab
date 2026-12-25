@@ -1,5 +1,5 @@
 ---
-- name: Verify Home Assistant seed directories
+- name: Create the Home Assistant seed directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory

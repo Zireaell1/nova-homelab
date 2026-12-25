@@ -62,7 +62,7 @@
   when: not ansible_check_mode or item.0.name in firewall_existing_zones.stdout.split()
   notify: Reload firewalld
 
-- name: Bind the interfaces NetworkManager doesn't manage (tailscale0)
+- name: Bind the interfaces outside NetworkManager (tailscale0)
   ansible.posix.firewalld:
     zone: "{{ item.0.name }}"
     interface: "{{ item.1 }}"

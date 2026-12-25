@@ -1,5 +1,5 @@
 ---
-- name: Verify if config directories exist
+- name: Create the Podman and systemd user directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
@@ -120,7 +120,7 @@
     label: "{{ item.item.path | basename }}"
   when: item.matched > 0
 
-- name: Deploy Systemd Service file
+- name: Deploy the podman-prune service
   ansible.builtin.template:
     src: "podman-prune.service.j2"
     dest: "{{ user_units_path }}/podman-prune.service"

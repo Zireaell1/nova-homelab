@@ -1,5 +1,5 @@
 ---
-- name: Verify Paperless build and scanner directories
+- name: Create the Paperless build and scanner directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory

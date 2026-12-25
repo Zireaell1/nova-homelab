@@ -1,8 +1,8 @@
 ---
-- name: Load the package-manager commands for this host's OS family
+- name: Load the package-manager commands for this OS family
   ansible.builtin.include_vars: "{{ ansible_facts['os_family'] }}.yml"
 
-- name: Verify if config directories exist
+- name: Create the config directories
   ansible.builtin.file:
     path: "{{ item.path }}"
     state: directory
@@ -170,7 +170,7 @@
   failed_when: false
   check_mode: false
 
-- name: Build bat's theme cache
+- name: Build the bat theme cache
   ansible.builtin.command:
     argv: ["{{ dotfiles_bat_command }}", "cache", "--build"]
     chdir: /
@@ -192,7 +192,7 @@
     - bat-cache.service
   register: dotfiles_bat_units
 
-- name: Rebuild bat's cache whenever bat is updated
+- name: Rebuild the bat cache whenever bat is updated
   ansible.builtin.systemd:
     name: bat-cache.path
     scope: user

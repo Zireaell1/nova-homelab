@@ -1,5 +1,5 @@
 ---
-- name: Verify user unit and bin directories
+- name: Create the user unit and bin directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
@@ -10,7 +10,7 @@
     - "{{ user_bin_path }}"
     - "{{ user_units_path }}"
 
-- name: Verify directory structure
+- name: Create the backup directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
@@ -140,7 +140,7 @@
     mode: "0700"
     validate: "bash -n %s"
 
-- name: Deploy Systemd Service file
+- name: Deploy the nightly backup service
   ansible.builtin.template:
     src: "homelab-backup.service.j2"
     dest: "{{ user_units_path }}/homelab-backup.service"
@@ -149,7 +149,7 @@
     mode: "0644"
   notify: Restart homelab-backup timer
 
-- name: Deploy Systemd Timer file
+- name: Deploy the nightly backup timer
   ansible.builtin.template:
     src: "homelab-backup.timer.j2"
     dest: "{{ user_units_path }}/homelab-backup.timer"

@@ -1,5 +1,5 @@
 ---
-- name: Read the nightly backup's state
+- name: Read the state of the nightly backup
   ansible.builtin.systemd:
     name: homelab-backup.service
     scope: user

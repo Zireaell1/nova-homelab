@@ -1,5 +1,5 @@
 ---
-- name: Verify user unit and bin directories
+- name: Create the user unit and bin directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory

@@ -31,7 +31,7 @@
   when: system_base_to_mark | length > 0
   changed_when: true
 
-- name: Remove packages this server doesn't use
+- name: Remove packages this server has no use for
   ansible.builtin.dnf:
     name: "{{ system_base_removed_packages }}"
     state: absent
@@ -90,7 +90,7 @@
     group: root
     mode: "0644"
 
-- name: Verify if group exists
+- name: Create the device groups
   ansible.builtin.group:
     name: "{{ item }}"
     state: present

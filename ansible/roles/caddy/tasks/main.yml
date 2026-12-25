@@ -1,5 +1,5 @@
 ---
-- name: Verify Caddy build and static directories
+- name: Create the Caddy build and static directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
@@ -22,7 +22,7 @@
     mode: "0644"
   loop: "{{ caddy_static_files }}"
 
-- name: Deploy Caddy's own pages (5xx and the IP page)
+- name: Deploy the Caddy error page and the IP page
   ansible.builtin.template:
     src: "errors/{{ item }}.j2"
     dest: "{{ stacks_path }}/caddy/errors/{{ item }}"

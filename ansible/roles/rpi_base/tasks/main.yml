@@ -24,7 +24,7 @@
     append: true
   notify: Abort playbook if device group membership changed (manual reboot required)
 
-- name: Verify if config directories exist
+- name: Create the user unit and bin directories
   ansible.builtin.file:
     path: "{{ item.path }}"
     state: directory
@@ -43,12 +43,12 @@
   args:
     creates: "/var/lib/systemd/linger/{{ ansible_user }}"
 
-- name: Detect cloud-init's /etc/hosts template
+- name: Detect the cloud-init template for /etc/hosts
   ansible.builtin.stat:
     path: /etc/cloud/templates/hosts.debian.tmpl
   register: rpi_base_cloud_hosts_template
 
-- name: Keep the static DNS entries in cloud-init's /etc/hosts template
+- name: Keep the static DNS entries in the cloud-init template for /etc/hosts
   ansible.builtin.blockinfile:
     path: /etc/cloud/templates/hosts.debian.tmpl
     marker: "# {mark} static DNS entries (Ansible, rpi_base)"
@@ -83,7 +83,7 @@
     mode: "0644"
   notify: Reload NetworkManager
 
-- name: No login banner (Debian's motd text and uname line)
+- name: No login banner (Debian motd text and uname line)
   ansible.builtin.replace:
     path: "{{ item }}"
     regexp: '^(session\s+optional\s+pam_motd\.so.*)$'

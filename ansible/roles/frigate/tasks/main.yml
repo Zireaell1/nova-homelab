@@ -21,7 +21,7 @@
       nginx.conf is left out of this dry run. A real run pulls the image and patches it as usual.
   when: not frigate_nginx_readable
 
-- name: Read the image's own nginx.conf
+- name: Read nginx.conf from the image
   ansible.builtin.command:
     argv:
       - podman

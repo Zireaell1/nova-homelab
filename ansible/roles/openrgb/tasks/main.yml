@@ -1,5 +1,5 @@
 ---
-- name: Verify OpenRGB build directory
+- name: Create the OpenRGB build directory
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory

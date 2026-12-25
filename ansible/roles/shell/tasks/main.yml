@@ -54,7 +54,7 @@
     name: "{{ ansible_user }}"
     shell: "{{ shell_login_shell }}"
 
-- name: Read Ghostty terminfo from the rootless user's database
+- name: Read Ghostty terminfo from the database of the rootless user
   become: false
   ansible.builtin.command: "infocmp -x xterm-ghostty"
   register: shell_ghostty_terminfo_src
