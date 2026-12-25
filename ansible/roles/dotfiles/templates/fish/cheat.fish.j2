@@ -1,0 +1,87 @@
+# {{ ansible_managed }}
+#
+# cheat          every command worth remembering on this machine
+# cheat --short  only the first group, for the greeting
+#
+function cheat --description "Commands worth remembering on this machine"
+    set -l quick \
+        "up|update packages ({{ dotfiles_update_label }})" \
+        "upclean|update and clean up ({{ dotfiles_update_clean_label }})" \
+        "clean|remove unused packages only (asks first)"
+
+    if test "$argv[1]" = --short
+        __cheat_group "Quick commands" $quick "cheat|all commands worth remembering"
+        echo
+        return
+    end
+
+    __cheat_group "Quick commands" $quick
+
+    if command -q podman
+        __cheat_group Containers \
+            "podman ps|what runs, and its health" \
+            "systemctl --user restart <name>|restart a service" \
+            "systemctl --user --failed|services that failed" \
+            "journalctl --user -u <name> -f|follow its log"
+    end
+
+    if command -q homelab-restore
+        __cheat_group Backup \
+            "homelab-restore --list|snapshots, free space, what can be restored" \
+            "homelab-restore <target>|restore it into a new folder" \
+            "journalctl --user -u homelab-backup -e|log of the last backup"
+    end
+
+    if command -q vm
+        __cheat_group "Virtual machines" \
+            "vm|list them, running or not" \
+            "vm start <name>|start one and wait for SSH" \
+            "vm stop <name>|shut it down cleanly" \
+            "vm delete <name>|delete it with its disk (asks first)"
+    end
+
+    if command -q modem-pause
+        __cheat_group Modem \
+            "sudo modem-pause|free its web panel for 30 minutes (or: 2h, 45m)" \
+            "sudo modem-pause off|resume now" \
+            "modem-pause status|paused or not"
+    end
+
+    if test -e {{ user_units_path }}/eink-display.service
+        __cheat_group "E-ink screen" \
+            "systemctl --user restart eink-display|restart the display app" \
+            "journalctl -t eink-display -f|follow its log" \
+            "journalctl -t wifi-watchdog|when the Wi-Fi was lost"
+    end
+
+    if command -q rustup
+        __cheat_group Rust \
+            "rustup update|new Rust version"
+    end
+
+    set -l tools \
+        "bat <file>|show a file in colour" \
+        "micro <file>|edit a file"
+    command -q zellij; and set -a tools "zellij|panes and tabs that survive a lost connection"
+    command -q fastfetch; and set -a tools "fastfetch|this machine at a glance"
+    __cheat_group Tools $tools
+    echo
+end
+
+function __cheat_group
+    set -l rows $argv[2..]
+    set -l width (string replace -r "\|.*" "" -- $rows | string length | sort -n | tail -n 1)
+
+    echo
+    set_color --bold {{ dotfiles_prompt_accent }}
+    echo "✦ $argv[1]"
+    set_color normal
+    for row in $rows
+        set -l parts (string split -m 1 "|" -- $row)
+        set_color {{ dotfiles_prompt_accent_light }}
+        printf "  %-"$width"s  " $parts[1]
+        set_color {{ dotfiles_prompt_muted }}
+        echo $parts[2]
+    end
+    set_color normal
+end

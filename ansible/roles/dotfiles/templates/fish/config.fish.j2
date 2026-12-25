@@ -31,21 +31,7 @@ function fish_greeting
         fastfetch
     end
 
-    echo
-    set_color --bold {{ dotfiles_prompt_accent }}
-    echo "✦ Quick commands"
-    set_color normal
-    for row in "up|update packages ({{ dotfiles_update_label }})" \
-            "upclean|update and clean up ({{ dotfiles_update_clean_label }})" \
-            "clean|remove unused packages only (asks first)"
-        set -l parts (string split -m 1 "|" -- $row)
-        set_color {{ dotfiles_prompt_accent_light }}
-        printf "  %-9s" $parts[1]
-        set_color {{ dotfiles_prompt_muted }}
-        echo $parts[2]
-    end
-    set_color normal
-    echo
+    cheat --short
 end
 
 function fish_prompt

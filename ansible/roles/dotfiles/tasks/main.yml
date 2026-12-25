@@ -16,6 +16,9 @@
     - path: "{{ user_config_path }}/fish/completions"
       mode: "0755"
 
+    - path: "{{ user_config_path }}/fish/functions"
+      mode: "0755"
+
     - path: "{{ user_config_path }}/fastfetch"
       mode: "0755"
 
@@ -50,6 +53,14 @@
   ansible.builtin.template:
     src: "fish/config.fish.j2"
     dest: "{{ user_config_path }}/fish/config.fish"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+
+- name: Deploy the cheat command for Fish
+  ansible.builtin.template:
+    src: "fish/cheat.fish.j2"
+    dest: "{{ user_config_path }}/fish/functions/cheat.fish"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0644"
