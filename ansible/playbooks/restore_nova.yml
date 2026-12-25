@@ -19,11 +19,6 @@
       ansible.builtin.import_role:
         name: backup_guard
       tags: ["always"]
-
-    - name: Load the backup role's defaults
-      ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../roles/backup/defaults/main.yml"
-      tags: ["always"]
   vars:
     restore_repo: local
     restore_snapshot: latest

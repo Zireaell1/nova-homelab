@@ -1,7 +1,7 @@
 import posixpath
 import re
 
-from _common import ROLES, load, role_vars, walk
+from _common import GROUP_VARS, ROLES, load, role_vars, walk
 
 TITLE = "Every deployed file has a parent directory created by its own role"
 
@@ -64,9 +64,10 @@ def destinations(tasks: list[dict]) -> list[tuple[str, str]]:
 
 def check() -> list[str]:
     bad = []
+    paths = load(GROUP_VARS / "all" / "paths.yml")
     for role in sorted(p for p in ROLES.iterdir() if p.is_dir()):
         tasks = [t for f in sorted(role.glob("tasks/**/*.yml")) for t in walk(load(f))]
-        defaults = role_vars(role)
+        defaults = paths | role_vars(role)
         dirs = created_dirs(tasks)
         for name, raw_dest in destinations(tasks):
             m = SINGLE_VAR.match(raw_dest)

@@ -16,6 +16,10 @@ git_backup_dir: "{{ user_backups_path }}/git_repos"
 
 ansible_escrow_dir: "{{ user_backups_path }}/ansible"
 
+backup_restic_password_file: "{{ user_config_path }}/restic/.repo_pass"
+backup_canary_file: "{{ user_backups_path }}/canary.txt"
+backup_restore_readme: "{{ user_backups_path }}/RESTORE.md"
+
 quadlet_path: "{{ user_config_path }}/containers/systemd"
 user_units_path: "{{ user_config_path }}/systemd/user"
 

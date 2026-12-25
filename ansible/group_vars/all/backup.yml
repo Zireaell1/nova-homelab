@@ -1,6 +1,9 @@
 ---
 backup_timeout_hours: 6
 
+backup_rclone_remote_name: "external"
+backup_rclone_target: "{{ backup_rclone_remote_name }}:{{ vault_backup_rclone_bucket_name }}"
+
 git_backup_repos:
   - name: "nova-homelab.git"
     url: "https://github.com/Zireaell1/nova-homelab.git"
