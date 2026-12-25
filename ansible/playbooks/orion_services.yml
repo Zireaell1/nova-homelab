@@ -30,4 +30,4 @@
     # =====================================================
 
     - role: eink_display
-      tags: ["eink_display"]
+      tags: ["eink_display", "services"]

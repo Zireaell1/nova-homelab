@@ -7,7 +7,7 @@
     # Foundation and hardware
     # =====================================================
     - role: rpi_base
-      tags: ["rpi_base"]
+      tags: ["rpi_base", "foundation"]
 
     - role: shell
       tags: ["shell", "foundation"]
