@@ -1,0 +1,50 @@
+---
+- name: Create the Zellij config directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+  loop:
+    - "{{ user_config_path }}/zellij"
+    - "{{ user_config_path }}/zellij/layouts"
+    - "{{ user_config_path }}/zellij/themes"
+
+- name: Generate Zellij completions for Fish
+  ansible.builtin.command: zellij setup --generate-completion fish
+  register: dotfiles_zellij_completion
+  changed_when: false
+  check_mode: false
+
+- name: Install Zellij completions for Fish
+  ansible.builtin.copy:
+    content: "{{ dotfiles_zellij_completion.stdout }}\n"
+    dest: "{{ user_config_path }}/fish/completions/zellij.fish"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+
+- name: Upload Zellij config
+  ansible.builtin.copy:
+    src: "zellij/config.kdl"
+    dest: "{{ user_config_path }}/zellij/config.kdl"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+
+- name: Upload Zellij layout
+  ansible.builtin.copy:
+    src: "zellij/default_strider.kdl"
+    dest: "{{ user_config_path }}/zellij/layouts/default_strider.kdl"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+
+- name: Upload Zellij theme
+  ansible.builtin.template:
+    src: "zellij/nova.kdl.j2"
+    dest: "{{ user_config_path }}/zellij/themes/nova.kdl"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
