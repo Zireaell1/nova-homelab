@@ -40,7 +40,7 @@ The networks are not defined per role. All of them are listed in one place, `gro
 
 When you run the Ansible playbook, it isn't magically executing `podman run` commands in the background. The shared **podman_service** role takes those Jinja2 templates, generates the final files, drops them directly into `~/.config/containers/systemd/`, and tells `systemd` to start (or restart) them.
 
-**SELinux note:** the server runs SELinux in enforcing mode, so directories mounted into a container carry the `:Z` flag (`Volume=/path:/path:Z`, or the shared `:z` variant), which relabels them for container use. Without it, the container is denied access even though the file permissions look correct. The one exception is Frigate's recordings disk: relabelling terabytes of footage on every start would take forever, so it has no flag and the **podman_system** role labels it once with a permanent SELinux rule instead.
+**SELinux note:** the server runs SELinux in enforcing mode, so directories mounted into a container carry the `:Z` flag (`Volume=/path:/path:Z`, or the shared `:z` variant), which relabels them for container use. Without it, the container is denied access even though the file permissions look correct. The exceptions are the folders with the most data: Frigate's recordings, Immich's photos and Paperless' documents. Relabelling terabytes of footage on every start would take forever, so these have no flag and the **podman_system** role labels them once with a permanent SELinux rule instead.
 
 This means containers act exactly like native OS services. They auto-start on boot, perfectly respect dependency startup orders, and pump all of their logs directly into standard Linux `journalctl`.
 

@@ -5,7 +5,7 @@
 The monitoring setup is actually a big one. It's built mainly on four services:
 
 * **Alloy** - the data collector. It runs directly on the host (on both Nova and Orion).
-* **Prometheus** - the metrics database. It gets its data in two ways: it scrapes some services directly (the containers it shares a network with, like Caddy, Authelia, Frigate or Immich), and Alloy pushes the rest to it (mostly the host itself and the services running on it, plus everything from Orion).
+* **Prometheus** - the metrics database. It gets its data in two ways: it scrapes the services (Caddy, Loki, Grafana and the NUT exporter directly, the others, like Authelia, Frigate or Immich, through Caddy), and Alloy pushes the rest to it (mostly the host itself and the services running on it, plus everything from Orion).
 * **Loki** - like Prometheus, but for logs. Alloy reads the systemd journal and sends it to Loki.
 * **Grafana** - queries all that stored data and shows it: dashboards, graphs, and the alerts.
 
@@ -21,7 +21,7 @@ flowchart LR
 
     subgraph NC["Nova · containers"]
         gate{{"Caddy + Authelia<br/>one-factor service accounts"}}:::edge
-        prom["Prometheus"]:::open
+        prom["Prometheus"]:::pinned
         loki["Loki"]:::locked
         graf["Grafana"]:::open
     end
@@ -56,12 +56,13 @@ flowchart LR
 
     classDef edge fill:#dbe4ff,stroke:#364fc7,color:#1b2a6b
     classDef locked fill:#d3f9d8,stroke:#2b8a3e,color:#14401f
+    classDef pinned fill:#fff3bf,stroke:#e67700,color:#5c3c00
     classDef open fill:#ffe3e3,stroke:#c92a2a,color:#5c1010
     classDef host fill:#f1f3f5,stroke:#868e96,color:#212529
     classDef ext fill:#f1f3f5,stroke:#868e96,color:#212529,stroke-dasharray:4 3
 ```
 
-🟦 Caddy + Authelia · 🟩 no route out · 🟥 can reach the internet · ⬜ host process (dashed: outside Nova)
+🟦 Caddy + Authelia · 🟩 no route out · 🟨 only named addresses · 🟥 can reach the internet · ⬜ host process (dashed: outside Nova)
 
 Grafana also has a lot of alerts configured. It can alert about problems with containers, services, hardware and much more. Everything in Grafana is provisioned from the repo and set up by Ansible: the dashboards, the alert rules and the notification channel. Nothing is clicked together by hand.
 
