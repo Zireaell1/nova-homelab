@@ -5,7 +5,7 @@ homeassistant_memory_limit: "6g"
 homeassistant_image: "ghcr.io/home-assistant/home-assistant"
 
 # renovate: datasource=github-releases depName=ghcr.io/home-assistant/home-assistant packageName=home-assistant/core
-homeassistant_version: "2026.11.3"
+homeassistant_version: "2026.12.2"
 
 # renovate: datasource=github-releases depName=home-assistant/android
 homeassistant_android_version: "2026.11.1"
