@@ -1,0 +1,6 @@
+---
+sshd_allow_tcp_forwarding: "local"
+
+shell_zellij: false
+
+dotfiles_updates_metric: false

@@ -1,0 +1,32 @@
+---
+- name: Install what a Qt 6 app with QML needs to run
+  ansible.builtin.apt:
+    name:
+      - libqt6dbus6
+      - libqt6quickcontrols2-6
+      - qml6-module-qtqml-workerscript
+      - qml6-module-qtquick
+      - qml6-module-qtquick-controls
+      - qml6-module-qtquick-layouts
+      - qml6-module-qtquick-window
+    state: present
+    install_recommends: false
+
+- name: Let the user draw on the screen and read the keyboard
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    groups:
+      - input
+      - render
+      - video
+    append: true
+
+- name: Tell Qt to draw on the screen itself (eglfs)
+  ansible.builtin.lineinfile:
+    path: /etc/environment
+    regexp: "^QT_QPA_PLATFORM="
+    line: QT_QPA_PLATFORM=eglfs
+    create: true
+    owner: root
+    group: root
+    mode: "0644"

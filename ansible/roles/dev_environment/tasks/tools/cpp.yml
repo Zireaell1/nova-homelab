@@ -1,0 +1,11 @@
+---
+- name: Install the C++ tools
+  ansible.builtin.apt:
+    name:
+      - build-essential
+      - clangd
+      - cmake
+      - gdb
+      - ninja-build
+      - pkg-config
+    state: present

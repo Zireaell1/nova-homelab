@@ -8,6 +8,11 @@ ifdef s
   SKIP_FLAG := --skip-tags "$(s)"
 endif
 
+# --- LIMIT TO HOSTS (e.g., l=dev-vm) ---
+ifdef l
+  LIMIT_FLAG := --limit "$(l)"
+endif
+
 # --- DRY-RUN (e.g., c=1) ---
 ifdef c
   CHECK_FLAG := --check
@@ -28,21 +33,22 @@ RESTORE_VARS := $(if $(targets),-e restore_targets=$(targets)) $(if $(snapshot),
 	$(if $(repo),-e restore_repo=$(repo)) $(if $(list),-e restore_list=true) $(if $(wait),-e restore_wait=true)
 
 # --- BASE COMMAND ---
-CMD = uv run ansible-playbook $(TAG_FLAG) $(SKIP_FLAG) $(CHECK_FLAG) $(BECOME_FLAG) $(EXTRA_FLAG)
+CMD = uv run ansible-playbook $(TAG_FLAG) $(SKIP_FLAG) $(LIMIT_FLAG) $(CHECK_FLAG) $(BECOME_FLAG) $(EXTRA_FLAG)
 
 # --- PLAYBOOK LISTS ---
 ROOT_PLAYBOOKS := site
-DIR_PLAYBOOKS := nova_system nova_services orion_system orion_services nova_update nova_update_check orion_update versions backup_nova
+DIR_PLAYBOOKS := nova_system nova_services orion_system orion_services nova_update nova_update_check orion_update versions backup_nova dev_vms
 
 .PHONY: help deps lint fmt check preview docs_build docs_serve restore_nova $(ROOT_PLAYBOOKS) $(DIR_PLAYBOOKS)
 
 help:
 	@echo "Usage:"
-	@echo "  make <playbook> [t=tags] [s=tags] [c=1] [k=1] [e=var=value]"
+	@echo "  make <playbook> [t=tags] [s=tags] [l=hosts] [c=1] [k=1] [e=var=value]"
 	@echo ""
 	@echo "Options:"
 	@echo "  t=a,b      only these tags (role names)"
 	@echo "  s=a,b      skip these tags"
+	@echo "  l=a,b      only these hosts (dev_vms: dev-vm, console-vm)"
 	@echo "  c=1        check mode (dry run, with diff)"
 	@echo "  k=1        ask for the become password (-K) on playbooks that don't already"
 	@echo "  e=k=v      extra variable"
@@ -68,6 +74,7 @@ help:
 	@echo "  make orion_update        (Auto -K)"
 	@echo "  make nova_services"
 	@echo "  make orion_services"
+	@echo "  make dev_vms             (tools on the VMs; start them first: vm start dev)"
 	@echo ""
 	@echo "Examples:"
 	@echo "  make nova_services c=1                                             (dry-run all tasks)"

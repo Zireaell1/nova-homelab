@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+[user]
+	name = {{ vault_git_user_name }}
+	email = {{ vault_git_user_email }}
+	signingkey = {{ user_home }}/.ssh/id_ed25519_signing.pub
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	allowedSignersFile = {{ user_config_path }}/git/allowed_signers
+[commit]
+	gpgsign = true
+[tag]
+	gpgsign = true
+[push]
+	autoSetupRemote = true

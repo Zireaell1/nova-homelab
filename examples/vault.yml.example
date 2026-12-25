@@ -138,3 +138,5 @@ vault_authelia_rsa2048: "" # [gen] rotating it invalidates issued OIDC tokens; o
 
 # VMs (vm_host)
 vault_vm_vnc_password: "" # [gen] the console VM's screen (QEMU's VNC); VNC uses only the first 8 characters: openssl rand -base64 6
+vault_git_user_name: "" # [record] the name on commits made in the dev VM
+vault_git_user_email: "" # [record] GitHub's noreply address: github.com/settings/emails

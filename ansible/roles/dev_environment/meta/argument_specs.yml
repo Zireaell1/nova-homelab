@@ -1,0 +1,20 @@
+---
+argument_specs:
+  main:
+    short_description: Debian machine for development, with tool sets picked per host
+    options:
+      dev_environment_tools:
+        type: list
+        elements: str
+        default: []
+        choices: [git, cpp, qt, qt_runtime, dbus, rust]
+        description: Tool sets to install; each is a file in tasks/tools/.
+      dev_environment_base_packages:
+        type: list
+        elements: str
+        description: Installed on every machine this role runs on.
+      dev_environment_accept_keys_from:
+        type: list
+        elements: str
+        default: []
+        description: Inventory hosts whose user may log in here with their own SSH key.

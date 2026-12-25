@@ -1,0 +1,73 @@
+---
+- name: Install Git
+  ansible.builtin.apt:
+    name: git
+    state: present
+
+- name: Create the Git configuration folders
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+  loop:
+    - "{{ user_config_path }}"
+    - "{{ user_config_path }}/git"
+
+- name: Deploy the Git configuration
+  ansible.builtin.template:
+    src: gitconfig.j2
+    dest: "{{ user_config_path }}/git/config"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+
+- name: Create an SSH key for this machine
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    generate_ssh_key: true
+    ssh_key_type: ed25519
+    ssh_key_file: .ssh/id_ed25519
+    ssh_key_comment: "{{ inventory_hostname }}"
+  register: dev_environment_ssh_key
+
+- name: Create a second key that signs commits
+  ansible.builtin.command:
+    argv:
+      - ssh-keygen
+      - -q
+      - -t
+      - ed25519
+      - -N
+      - ""
+      - -C
+      - "{{ inventory_hostname }} signing"
+      - -f
+      - "{{ user_home }}/.ssh/id_ed25519_signing"
+    creates: "{{ user_home }}/.ssh/id_ed25519_signing"
+  become: true
+  become_user: "{{ ansible_user }}"
+
+- name: Read the public signing key
+  ansible.builtin.slurp:
+    src: "{{ user_home }}/.ssh/id_ed25519_signing.pub"
+  register: dev_environment_signing_key
+  failed_when: dev_environment_signing_key is failed and not ansible_check_mode
+
+- name: Let Git here check its own signatures (git log --show-signature)
+  ansible.builtin.copy:
+    content: '{{ vault_git_user_email }} namespaces="git" {{ dev_environment_signing_key.content | b64decode }}'
+    dest: "{{ user_config_path }}/git/allowed_signers"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+  when: dev_environment_signing_key.content is defined
+
+- name: Show the public keys to add on GitHub
+  ansible.builtin.debug:
+    msg:
+      - "1. The repo -> Settings -> Deploy keys -> Add deploy key, with 'Allow write access':"
+      - "{{ dev_environment_ssh_key.ssh_public_key | default('(dry run: no key yet)', true) }}"
+      - "2. Your account -> Settings -> SSH and GPG keys -> New SSH key, key type 'Signing Key':"
+      - "{{ dev_environment_signing_key.content | default('') | b64decode | trim | default('(dry run: no key yet)', true) }}"

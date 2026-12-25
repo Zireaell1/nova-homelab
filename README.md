@@ -78,6 +78,7 @@ The deployment is explicitly split to safely separate root-level host configurat
 * `playbooks/nova_services.yml` - Rootless Podman deployment for all of the main server's services.
 * `playbooks/orion_system.yml` - Base system setup for the Raspberry Pi e-ink display. Requires root access (`-K`).
 * `playbooks/orion_services.yml` - Rootless deployment for the e-ink display services.
+* `playbooks/dev_vms.yml` - Development tools on the VMs that `vm_host` creates on Nova (fish, plus `git`, `cpp`, `qt`, `rust`, picked per VM).
 
 **4. Execution:**
 I strongly suggest looking inside these playbooks first. From the `ansible/` directory, the `Makefile` wraps them (and adds `-K` for the system playbooks automatically). Use `t=` to deploy only specific parts of the stack and `c=1` for a dry run:

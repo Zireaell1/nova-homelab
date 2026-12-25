@@ -1,0 +1,7 @@
+---
+dev_environment_tools: # [site]
+  - git
+  - cpp
+  - qt
+  - dbus
+  - rust

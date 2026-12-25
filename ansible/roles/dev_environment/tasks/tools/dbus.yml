@@ -1,0 +1,7 @@
+---
+- name: Install the systemd headers
+  ansible.builtin.apt:
+    name:
+      - libsystemd-dev
+      - pkg-config
+    state: present

@@ -1,0 +1,9 @@
+---
+dev_environment_tools: []
+
+dev_environment_base_packages:
+  - ca-certificates
+  - curl
+  - unattended-upgrades
+
+dev_environment_accept_keys_from: []

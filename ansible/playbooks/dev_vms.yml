@@ -1,0 +1,21 @@
+---
+- name: Development VMs
+  hosts: dev_vms
+  become: true
+  roles:
+    - role: sshd
+      tags: ["sshd"]
+
+    - role: shell
+      tags: ["shell"]
+
+    - role: dev_environment
+      tags: ["dev_environment"]
+
+- name: User shell on the development VMs
+  hosts: dev_vms
+  become: false
+  environment: "{{ podman_user_env }}"
+  roles:
+    - role: dotfiles
+      tags: ["dotfiles"]

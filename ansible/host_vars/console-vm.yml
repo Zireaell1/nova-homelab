@@ -1,0 +1,6 @@
+---
+dev_environment_tools: # [site]
+  - qt_runtime
+
+dev_environment_accept_keys_from: # [site]
+  - dev-vm
