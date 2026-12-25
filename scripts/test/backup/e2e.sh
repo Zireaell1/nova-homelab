@@ -3,7 +3,7 @@
 # End-to-end test of the nightly backup, from snapshot to restore.
 #
 # Renders the backup role's real scripts, runs them with real restic and rclone against a temp
-# directory ("B2" is a plain local folder), then restores with the real restore_nova.yml (which
+# directory ("B2" is a plain local folder), then restores with the real nova_restore.yml (which
 # installs and runs homelab-restore) and compares every restored file with its source (content,
 # mode, size). systemctl, podman and mountpoint are stand-ins from shims/: nothing on the machine
 # running the test is touched. Everything runs as the user running the test (no root, as on
@@ -104,7 +104,7 @@ downtime_close() {
 
 latest_restore() { find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | sort | tail -n 1; }
 
-# restore_and_compare REPO TARGETS PATH...: make restore_nova (TARGETS empty = all), then compare
+# restore_and_compare REPO TARGETS PATH...: make nova_restore (TARGETS empty = all), then compare
 # what came back with the source PATHs; every other target path must not have come back.
 restore_and_compare() {
     local repo="$1" targets="$2" before dest label p
@@ -112,7 +112,7 @@ restore_and_compare() {
     label="restore ${targets:-all} from $repo"
     sleep 1 # restore folders are named by the second
     before=$(find "$WORK/mnt/restore" -mindepth 1 -maxdepth 1 | wc -l)
-    playbook "$ROOT/ansible/playbooks/restore_nova.yml" \
+    playbook "$ROOT/ansible/playbooks/nova_restore.yml" \
         -e "restore_repo=$repo" -e "restore_targets=$targets" -e restore_wait=true "${RESTORE_RUNNER[@]}" \
         > "$WORK/restore-$repo.log" 2>&1 \
         || { bad "$label ran (see restore-$repo.log)"; return; }
@@ -211,7 +211,7 @@ EXCLUDES=(--exclude "$D/homeassistant/home-assistant.log*" --exclude "$D/homeass
 EXCLUDED_SAMPLES=("$D/homeassistant/home-assistant.log" "$D/homeassistant/home-assistant.log.1"
     "$D/homeassistant/.cache/blob" "$D/vaultwarden/icon_cache/x.png")
 
-# Same password restore_nova.yml writes from vault_backup_restic_password (vars.yml).
+# Same password nova_restore.yml writes from vault_backup_restic_password (vars.yml).
 echo "e2e-not-a-secret" > "$WORK/restic.pass"
 chmod 600 "$WORK/restic.pass"
 export RESTIC_PASSWORD_FILE="$WORK/restic.pass"

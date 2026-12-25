@@ -58,8 +58,8 @@ Here are the core files inside the `playbooks/` directory:
 There are also a few playbooks for maintenance:
 * `nova_update_check.yml` - Lists the available DNF updates without installing anything. Needs root (`-K`)
 * `nova_update.yml` / `orion_update.yml` - Install all updates and report whether a reboot is needed. Need root (`-K`)
-* `backup_nova.yml` - Runs the nightly backup right now and waits for it (`make backup_nova`).
-* `restore_nova.yml` - Restores from the backup into a new folder on the backup disk, never over live data (`make restore_nova`).
+* `nova_backup.yml` - Runs the nightly backup right now and waits for it (`make nova_backup`).
+* `nova_restore.yml` - Restores from the backup into a new folder on the backup disk, never over live data (`make nova_restore`).
 * `versions.yml` - Prints the installed versions of the important packages and what changed since the last run (`make versions`).
 
 ## Setting up Ansible Vault (Secrets)

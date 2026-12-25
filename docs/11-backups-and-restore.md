@@ -99,7 +99,7 @@ homelab-restore --wait vaultwarden              # wait until it's done instead o
 journalctl --user -u homelab-restore -f         # follow a running restore
 ```
 
-From the laptop, `make restore_nova` runs the same thing (`make restore_nova targets=vaultwarden repo=b2`).
+From the laptop, `make nova_restore` runs the same thing (`make nova_restore targets=vaultwarden repo=b2`).
 
 ## Tested in CI
 
@@ -108,7 +108,7 @@ The repo has CI tests for backing up and restoring, which can catch problems ear
 ## Useful commands
 
 ```bash
-make backup_nova                                # (laptop) run the nightly backup now and wait for it
+make nova_backup                                # (laptop) run the nightly backup now and wait for it
 journalctl --user -u homelab-backup -n 1        # (server) how the last run ended, stage by stage
 journalctl --user -u homelab-backup -f          # follow a running backup
 homelab-restore --list                          # snapshots, free space, the targets

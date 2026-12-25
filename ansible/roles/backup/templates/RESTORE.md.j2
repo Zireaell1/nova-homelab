@@ -13,7 +13,7 @@
 
 On Nova, as {{ homelab_user | default('the main user') }}. It restores into a new folder, `{{ restore_dir }}`,
 with every path in its Nova layout below it, and never touches live data. It runs as a user unit,
-so it keeps going when SSH drops (`make restore_nova` from the repo runs the same command):
+so it keeps going when SSH drops (`make nova_restore` from the repo runs the same command):
 
 ```sh
 homelab-restore --list                      # snapshots, free space, the targets

@@ -4,11 +4,11 @@
 # when this connection drops. The same command works on Nova itself without this repo:
 # homelab-restore --help
 #
-#   make restore_nova                                  everything, latest snapshot, local repository
-#   make restore_nova targets=vaultwarden,zigbee2mqtt  only these backup_targets
-#   make restore_nova snapshot=<id> repo=b2            a given snapshot, read from the B2 copy
-#   make restore_nova list=1                           list snapshots and free space, restore nothing
-#   make restore_nova wait=1                           stay until the restore has finished
+#   make nova_restore                                  everything, latest snapshot, local repository
+#   make nova_restore targets=vaultwarden,zigbee2mqtt  only these backup_targets
+#   make nova_restore snapshot=<id> repo=b2            a given snapshot, read from the B2 copy
+#   make nova_restore list=1                           list snapshots and free space, restore nothing
+#   make nova_restore wait=1                           stay until the restore has finished
 - name: Restore on Nova
   hosts: nova
   become: false
