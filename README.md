@@ -65,7 +65,7 @@ make deps    # creates .venv from uv.lock and installs the Galaxy collections in
 **2. Configuration (Inventory, Variables & Secrets):**
 Before running anything, you need to configure your environment.
 * **Inventory:** Copy `examples/inventory.ini.example` to `ansible/inventory.ini` and update it with your servers' actual IP addresses and SSH usernames. The host names must be `nova` and `orion` - the playbooks target them by name.
-* **Variables:** Review the files in `group_vars/all/` (`vars.yml`, `paths.yml`, `podman.yml`, `endpoints.yml`, `backup.yml`) and the per-machine facts in `host_vars/`, and change any personal variables.
+* **Variables:** Review the files in `group_vars/all/` (`vars.yml`, `paths.yml`, `podman.yml`, `endpoints.yml`, `backup.yml`, `theme.yml`) and the per-machine facts in `host_vars/`, and change any personal variables.
 * **Secrets:** Copy `examples/vault.yml.example` to `ansible/group_vars/all/vault.yml`. Fill in your specific passwords and API keys, then encrypt the file using:
   ```bash
   uv run ansible-vault encrypt group_vars/all/vault.yml
@@ -98,8 +98,10 @@ make nova_services t=grafana c=1
 Currently, the repository is split into these areas:
 * **`ansible/`** - The actual playbooks, inventory, and roles.
 * **`docs/`** - The documentation. This is where I explain the services, the problems I faced, and the different choices I made.
-* **`examples/`** - Templates for the inventory and the vault.
+* **`examples/`** - Templates for the inventory and the vault, and an example Tailscale policy.
 * **`scripts/ci/`** - The repository's own structural checks, run by CI and locally with `make check`.
+* **`scripts/test/`** - The end-to-end test of the backup, run by CI.
+* **`scripts/docs/`** and **`scripts/dev/`** - Helpers for the docs website and for previewing the colours (`make preview`).
 
 ## Docs
 If you want to see exactly how this was built, check out the docs:

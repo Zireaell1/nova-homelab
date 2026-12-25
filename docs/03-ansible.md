@@ -15,6 +15,7 @@ If you look inside the `ansible/` directory, here is how everything is organized
   * `podman.yml`: The Podman networks and rootless settings.
   * `endpoints.yml`: The registry of services and their subdomains.
   * `backup.yml`: What gets backed up, and which services are stopped for it.
+  * `theme.yml`: Nova's colours ([Nova's look](nova-look.md)).
 * **`host_vars/`** - Facts about one specific machine (disk UUIDs, network interface names, USB device paths).
 * **`ansible.cfg`** - The configuration used when executing Ansible against the server (and by CI).
 * **`Makefile`** - Short commands for running the playbooks (`make nova_services t=grafana`) and the checks.
@@ -88,10 +89,11 @@ The next step is telling Ansible where to find your server. There is an example 
 Create a new file at `ansible/inventory.ini`, copy the example content, and swap the values:
 
 ```ini
-server_name ansible_host=server_ip ansible_user=server_user
+nova  ansible_host=server_ip ansible_user=server_user
+orion ansible_host=pi_ip     ansible_user=server_user
 ```
 
-* **`server_name`**: The name of your server. It must be `nova` or `orion` - the playbooks target the machines by these names.
+* **`nova`** / **`orion`**: Keep these names, the playbooks target the machines by them.
 * **`ansible_host`**: The actual IP address of your server.
 * **`ansible_user`**: The username you use to log in (the one we set up SSH keys for).
 

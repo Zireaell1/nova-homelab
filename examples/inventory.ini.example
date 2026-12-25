@@ -1,4 +1,5 @@
-server_name ansible_host=server_ip ansible_user=server_user
+nova  ansible_host=server_ip ansible_user=server_user
+orion ansible_host=pi_ip     ansible_user=server_user
 
 # The VMs on Nova (vm_host).
 # [dev_vms]
