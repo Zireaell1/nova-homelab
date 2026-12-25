@@ -8,6 +8,7 @@
 #   fastfetch-status.sh ups NAME          online · 100% · 42 min
 #   fastfetch-status.sh updates DIR       3 pending (1 security) · reboot needed
 #   fastfetch-status.sh containers DIR    24/25 running · frigate down · immich unhealthy
+#   fastfetch-status.sh vms DIR           dev-vm 3.1 / 8 GiB (nothing while no VM runs: fastfetch then drops the line)
 #
 # DIR is the Alloy textfile directory (*.prom), for containers the Quadlet directory.
 # Missing data prints "unknown", never an error.
@@ -150,11 +151,21 @@ containers() {
     echo "$count running$(problem "$RED" down "${down[@]}")$(problem "$YELLOW" unhealthy "${unhealthy[@]}")"
 }
 
+vms() {
+    [ -r "$1/homelab_vm.prom" ] || return 0
+    awk -F'[{}" ]+' '
+        /^homelab_vm_up/ && $4 == 1 { up[$3] = 1 }
+        /^homelab_vm_memory_bytes/ { used[$3] = $4 / 1024 ^ 3 }
+        /^homelab_vm_memory_limit_bytes/ { limit[$3] = $4 / 1024 ^ 3 }
+        END { for (vm in up) printf "%s%s %.1f / %g GiB", (n++ ? " · " : ""), vm, used[vm], limit[vm] }' "$1/homelab_vm.prom"
+}
+
 case "${1:-}" in
     storage) storage ;;
     backup) backup "${2:?textfile dir}" ;;
     ups) ups "${2:?ups name}" ;;
     updates) updates "${2:?textfile dir}" ;;
     containers) containers "${2:?quadlet dir}" ;;
-    *) echo "usage: $0 storage | backup DIR | ups NAME | updates DIR | containers DIR" >&2; exit 2 ;;
+    vms) vms "${2:?textfile dir}" ;;
+    *) echo "usage: $0 storage | backup DIR | ups NAME | updates DIR | containers DIR | vms DIR" >&2; exit 2 ;;
 esac
