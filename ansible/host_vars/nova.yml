@@ -82,3 +82,24 @@ sshd_permit_open: # [site] only there
   - "10.77.0.10:22" # dev-vm
   - "10.77.0.11:22" # console-vm
   - "127.0.0.1:5901" # console-vm's screen
+
+# Created once each; a change here reaches a VM only when it's recreated:
+#   on Nova: vm delete <name>, then this role again.
+# To drop a VM for good: vm delete <name> first, then take it off this list.
+vm_host_vms: # [site]
+  - name: dev-vm
+    mac: "52:54:00:77:00:10"
+    ip: "10.77.0.10"
+    vcpus: 4
+    memory_mb: 8192
+    disk_gb: 60
+    vnc_port: 0
+    gpu: false
+  - name: console-vm
+    mac: "52:54:00:77:00:11"
+    ip: "10.77.0.11"
+    vcpus: 2
+    memory_mb: 2048
+    disk_gb: 20
+    vnc_port: 5901
+    gpu: true

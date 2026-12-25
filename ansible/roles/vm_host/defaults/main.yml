@@ -34,24 +34,3 @@ vm_host_metrics_interval_seconds: 30
 
 # How long a Nova shutdown waits for running VMs before it goes on without them
 vm_host_shutdown_timeout_seconds: 60
-
-# Created once each; a change here reaches a VM only when it's recreated:
-#   on Nova: vm delete <name>, then this role again.
-# To drop a VM for good: vm delete <name> first, then take it off this list.
-vm_host_vms:
-  - name: dev-vm
-    mac: "52:54:00:77:00:10"
-    ip: "10.77.0.10"
-    vcpus: 4
-    memory_mb: 8192
-    disk_gb: 60
-    vnc_port: 0
-    gpu: false
-  - name: console-vm
-    mac: "52:54:00:77:00:11"
-    ip: "10.77.0.11"
-    vcpus: 2
-    memory_mb: 2048
-    disk_gb: 20
-    vnc_port: 5901
-    gpu: true
