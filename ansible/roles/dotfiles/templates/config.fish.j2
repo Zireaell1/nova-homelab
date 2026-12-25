@@ -13,8 +13,9 @@ if command -q col
 end
 
 if status is-interactive
-    abbr -a up "{{ dotfiles_update_cmd }}"
-    abbr -a upclean "{{ dotfiles_update_clean_cmd }}"
+{% set refresh = ' && sudo systemctl start --no-block homelab-updates.service' if dotfiles_updates_metric else '' %}
+    abbr -a up "{{ dotfiles_update_cmd }}{{ refresh }}"
+    abbr -a upclean "{{ dotfiles_update_clean_cmd }}{{ refresh }}"
     abbr -a clean "{{ dotfiles_clean_cmd }}"
 {% if dotfiles_bat_command != 'bat' %}
     alias bat {{ dotfiles_bat_command }}

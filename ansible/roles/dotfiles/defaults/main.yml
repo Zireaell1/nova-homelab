@@ -3,6 +3,8 @@ dotfiles_fastfetch_status: false
 
 dotfiles_fastfetch_ups: ""
 
+dotfiles_updates_metric: true
+
 dotfiles_prompt_accent: "{{ theme.accent | replace('#', '') }}"
 
 dotfiles_prompt_accent_light: "{{ theme.accent_light | replace('#', '') }}"

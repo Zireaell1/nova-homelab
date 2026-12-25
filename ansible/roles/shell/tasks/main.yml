@@ -9,6 +9,7 @@
       Zellij's release asset for {{ ansible_facts['architecture'] }} does not follow
       the "<arch>-unknown-linux-musl" pattern.
     quiet: true
+  when: shell_zellij
 
 - name: Check current version of Zellij
   ansible.builtin.command: zellij --version
@@ -16,9 +17,12 @@
   failed_when: false
   check_mode: false
   changed_when: false
+  when: shell_zellij
 
 - name: Install Zellij from GitHub releases
-  when: shell_zellij_cmd_output.rc != 0 or shell_zellij_version not in shell_zellij_cmd_output.stdout
+  when:
+    - shell_zellij
+    - shell_zellij_cmd_output.rc != 0 or shell_zellij_version not in shell_zellij_cmd_output.stdout
   block:
     - name: Download the Zellij release, checked against its pinned sha256
       ansible.builtin.get_url:
