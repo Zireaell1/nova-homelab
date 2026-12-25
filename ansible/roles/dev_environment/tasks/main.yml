@@ -50,8 +50,10 @@
       notify: Restart systemd-resolved
 
 - name: Install the tool sets
-  ansible.builtin.include_tasks: "tools/{{ item }}.yml"
+  ansible.builtin.include_tasks: "tools/{{ dev_environment_tool }}.yml"
   loop: "{{ dev_environment_tools }}"
+  loop_control:
+    loop_var: dev_environment_tool
 
 - name: Read the keys that may log in here
   ansible.builtin.slurp:
