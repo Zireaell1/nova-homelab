@@ -23,14 +23,3 @@
     dest: /etc/resolv.conf
     state: link
     force: true
-
-- name: Set host to use local Pi-hole with Quad9 fallback
-  community.general.nmcli:
-    conn_name: "{{ primary_network_interface_name }}"
-    ifname: "{{ primary_network_interface_name }}"
-    type: ethernet
-    dns4: "{{ ['127.0.0.1'] + dns_upstreams }}"
-    dns4_ignore_auto: true
-    state: present
-    conn_reload: true
-  notify: Apply primary network interface changes

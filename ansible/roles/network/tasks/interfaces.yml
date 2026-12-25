@@ -34,13 +34,16 @@
     conn_name: "Wired connection 1"
     state: absent
 
-- name: Bind primary interface to the public zone
+- name: Configure the primary interface (public zone, Pi-hole for DNS with Quad9 as a fallback)
   community.general.nmcli:
     conn_name: "{{ primary_network_interface_name }}"
     ifname: "{{ primary_network_interface_name }}"
+    type: ethernet
     zone: public
+    dns4: "{{ ['127.0.0.1'] + dns_upstreams }}"
     dns4_ignore_auto: true
     state: present
+    conn_reload: true
   notify: Apply primary network interface changes
 
 - name: Configure second isolated network interface
