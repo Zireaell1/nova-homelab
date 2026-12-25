@@ -81,7 +81,7 @@ help:
 	@echo "  make nova_system t=shell c=1                                       (dry-run only 'shell' tag)"
 	@echo "  make nova_services s=frigate,immich                                (everything except these roles)"
 	@echo "  make nova_services k=1                                             (force -K on services)"
-	@echo "  make lint check                                                    (everything CI runs, locally)"
+	@echo "  make lint check                                                    (the linters and checks from CI)"
 	@echo "  make nova_services t=grafana e=podman_service_changed_extra=true   (force a restart)"
 	@echo ""
 	@echo "Backup and restore:"
