@@ -76,22 +76,6 @@
       "allowedVersions": "/^v?\\d+\\.\\d+\\.\\d+(-(beta|rc)\\.?\\d*)?$/"
     },
     {
-      "description": "GHCR exposes no release timestamps, so minimumReleaseAge would block these forever. Skip the gate, and flag the PR for a manual release-date check. Only Immich's ML image is left here: its tag has a suffix, and it isn't published for every release.",
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "ghcr.io/**"
-      ],
-      "minimumReleaseAgeBehaviour": "timestamp-optional",
-      "addLabels": [
-        "no-release-age"
-      ],
-      "prBodyNotes": [
-        "**No release-age delay:** GHCR publishes no release timestamps, so the 7-day `minimumReleaseAge` was not applied to this update. Check the release date upstream before merging."
-      ]
-    },
-    {
       "description": "Postgres/Valkey follow the Immich release compose, not their own registries; scripts/ci/check_immich_compose.py enforces it",
       "matchDepNames": [
         "immich-postgres",
@@ -132,7 +116,7 @@
         "immich-machine-learning"
       ],
       "prBodyNotes": [
-        "**Before merging:** read the release notes. If CI fails on *Immich's Postgres and Valkey pins*, copy the two values it prints into `roles/immich/defaults/main.yml`."
+        "**Before merging:** read the release notes. If CI fails on *Immich's Postgres and Valkey pins*, copy the two values it prints into `roles/immich/defaults/main.yml`. If CI says the machine-learning image doesn't exist, this release has none: put its old version back."
       ]
     },
     {

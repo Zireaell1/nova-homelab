@@ -30,5 +30,5 @@
     podman_service_images:
       - "{{ immich_postgres_image }}:{{ immich_postgres_version }}"
       - "{{ immich_redis_image }}:{{ immich_redis_version }}"
-      - "{{ immich_machine_learning_image }}:{{ immich_machine_learning_version }}"
+      - "{{ immich_machine_learning_image }}:{{ immich_machine_learning_version }}-{{ immich_machine_learning_variant }}"
       - "{{ immich_image }}:{{ immich_version }}"

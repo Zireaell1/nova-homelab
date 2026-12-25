@@ -13,8 +13,10 @@ immich_machine_learning_memory_limit: "10g"
 
 immich_machine_learning_image: "ghcr.io/immich-app/immich-machine-learning"
 
-# renovate: datasource=docker depName=immich-machine-learning packageName=ghcr.io/immich-app/immich-machine-learning
-immich_machine_learning_version: "v3.4.1-openvino"
+# renovate: datasource=github-releases depName=immich-machine-learning packageName=immich-app/immich
+immich_machine_learning_version: "v3.4.1"
+
+immich_machine_learning_variant: "openvino"
 
 immich_postgres_memory_limit: "4g"
 
