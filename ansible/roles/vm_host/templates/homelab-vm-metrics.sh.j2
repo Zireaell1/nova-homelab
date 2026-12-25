@@ -7,7 +7,8 @@
 # Files read (all read-only):
 #
 # * /sys/fs/cgroup/machine.slice/machine-qemu\x2d<id>\x2d<name>.scope/ : exists while the VM runs
-#     memory.current : RAM the VM uses on Nova right now
+#     memory.current : RAM the VM uses on Nova right now, with Nova's cache of its disk file
+#     memory.stat    : active_file + inactive_file, that cache (Nova frees it when it needs the RAM)
 #     cpu.stat       : usage_usec, its CPU time
 # ==============================================================================
 set -Eeuo pipefail
@@ -43,7 +44,7 @@ collect() {
     local name scope up mem cpu
     echo "# HELP homelab_vm_up Whether the VM is running"
     echo "# TYPE homelab_vm_up gauge"
-    echo "# HELP homelab_vm_memory_bytes RAM the VM uses on Nova (its cgroup's memory.current)"
+    echo "# HELP homelab_vm_memory_bytes RAM the VM uses on Nova, without Nova's cache of its disk"
     echo "# TYPE homelab_vm_memory_bytes gauge"
     echo "# HELP homelab_vm_memory_limit_bytes RAM the VM is configured with"
     echo "# TYPE homelab_vm_memory_limit_bytes gauge"
@@ -55,7 +56,10 @@ collect() {
         up=0 mem=0 cpu=0
         if scope="$(scope_of "$name")"; then
             up=1
-            mem="$(cat "$scope/memory.current" 2>/dev/null)" || true
+            mem="$(awk 'FNR == NR { used = $1; next }
+                $1 == "active_file" || $1 == "inactive_file" { used -= $2; stat = 1 }
+                END { if (stat) printf "%.0f", (used > 0 ? used : 0) }' \
+                "$scope/memory.current" "$scope/memory.stat" 2>/dev/null)" || true
             cpu="$(awk '$1 == "usage_usec" { printf "%.3f", $2 / 1e6 }' "$scope/cpu.stat" 2>/dev/null)" || true
             [ -n "$mem" ] && [ -n "$cpu" ] || { up=0 mem=0 cpu=0; }
         fi
