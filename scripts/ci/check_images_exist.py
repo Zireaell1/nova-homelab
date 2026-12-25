@@ -3,14 +3,21 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Iterator
+from pathlib import Path
 
 import jinja2
 
 from _common import ROLES, read, role_vars, skipped
 
-TITLE = "Every image a Containerfile builds FROM exists in its registry"
+TITLE = "Every image a Containerfile builds FROM, and every ghcr.io image, exists in its registry"
 
-FROM = re.compile(r"^FROM\s+(\S+)", re.MULTILINE)
+# ghcr.io versions come from GitHub releases, and a release can come without its image.
+REFS = {
+    "Containerfile*.j2": re.compile(r"^FROM\s+(\S+)", re.MULTILINE),
+    "*.container.j2": re.compile(r"^Image=(ghcr\.io/\S+)", re.MULTILINE),
+}
+IMAGE_LINE = re.compile(r"^(?:FROM\s|Image=).*$", re.MULTILINE)
 CHALLENGE = re.compile(r'(\w+)="([^"]*)"')
 ACCEPT = ", ".join(
     [
@@ -23,7 +30,11 @@ ACCEPT = ", ".join(
 
 
 def split(ref: str) -> tuple[str, str, str]:
-    name, _, tag = ref.rpartition(":")
+    name, at, tag = ref.partition("@")
+    if at:
+        name = name.rpartition(":")[0]
+    else:
+        name, _, tag = ref.rpartition(":")
     host, _, repo = name.partition("/")
     if host == "docker.io":
         host = "registry-1.docker.io"
@@ -60,27 +71,31 @@ def status(ref: str) -> int:
         return head(url, body.get("token") or body.get("access_token"))
 
 
-def check() -> list[str]:
+def image_refs() -> Iterator[tuple[Path, str]]:
     env = jinja2.Environment(undefined=jinja2.StrictUndefined)
+    for pattern, ref in REFS.items():
+        for path in sorted(ROLES.glob(f"*/templates/{pattern}")):
+            lines = "\n".join(IMAGE_LINE.findall(read(path)))
+            text = env.from_string(lines).render(**role_vars(path.parents[1]))
+            for found in dict.fromkeys(ref.findall(text)):
+                yield path, found
+
+
+def check() -> list[str]:
     bad = []
-    for path in sorted(ROLES.glob("*/templates/Containerfile*.j2")):
-        defaults = role_vars(path.parents[1])
+    try:
+        refs = list(image_refs())
+    except jinja2.UndefinedError as e:
+        return [f"cannot render the image lines from the role defaults ({e})"]
+    for path, ref in refs:
         try:
-            text = env.from_string(read(path)).render(**defaults)
-        except jinja2.UndefinedError as e:
-            bad.append(
-                f"{path}: cannot render the FROM lines from the role defaults ({e})"
-            )
+            code = status(ref)
+        except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as e:
+            skipped(f"{ref}: {e}")
             continue
-        for ref in dict.fromkeys(FROM.findall(text)):
-            try:
-                code = status(ref)
-            except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as e:
-                skipped(f"{ref}: {e}")
-                continue
-            # Only a 404 means "missing"; a rate limit (429) or an outage (5xx) skips.
-            if code == 404:
-                bad.append(f"{path}: {ref} does not exist (yet) in its registry")
-            elif code != 200:
-                skipped(f"{ref}: registry answered {code}")
+        # Only a 404 means "missing"; a rate limit (429) or an outage (5xx) skips.
+        if code == 404:
+            bad.append(f"{path}: {ref} does not exist (yet) in its registry")
+        elif code != 200:
+            skipped(f"{ref}: registry answered {code}")
     return bad
