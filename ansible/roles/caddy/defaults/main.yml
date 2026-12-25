@@ -9,6 +9,3 @@ caddy_version: "2.11.9"
 # Compiled into the image by xcaddy.
 # renovate: datasource=go depName=github.com/caddy-dns/cloudflare
 caddy_cloudflare_dns_version: "v0.2.4"
-
-caddy_static_files:
-  - windows-device-critical-backup.cmd

@@ -13,15 +13,6 @@
     - "{{ caddy_srv_path }}"
     - "{{ stacks_path }}/caddy/errors"
 
-- name: Copy static files served by Caddy
-  ansible.builtin.copy:
-    src: "srv/{{ item }}"
-    dest: "{{ caddy_srv_path }}/{{ item }}"
-    owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
-    mode: "0644"
-  loop: "{{ caddy_static_files }}"
-
 - name: Deploy the Caddy error page and the IP page
   ansible.builtin.template:
     src: "errors/{{ item }}.j2"
