@@ -16,7 +16,8 @@ If you look inside the `ansible/` directory, here is how everything is organized
   * `endpoints.yml`: The registry of services and their subdomains.
   * `backup.yml`: What gets backed up, and which services are stopped for it.
   * `theme.yml`: Nova's colours ([Nova's look](nova-look.md)).
-* **`host_vars/`** - Facts about one specific machine (disk UUIDs, network interface names, USB device paths).
+* **`group_vars/dev_vms.yml`** - Settings only for the virtual machines on Nova.
+* **`host_vars/`** - Facts about one specific machine (disk UUIDs, network interface names, USB device paths, Nova's virtual machines).
 * **`ansible.cfg`** - The configuration used when executing Ansible against the server (and by CI).
 * **`Makefile`** - Short commands for running the playbooks (`make nova_services t=grafana`) and the checks.
 * **`requirements.yml`** - Defines external Ansible Galaxy collections required to make this work. `make deps` installs them.
@@ -29,6 +30,7 @@ Everything else the control machine needs is in the [`Brewfile`](../Brewfile) at
 
 Inside the `roles/` directory, each individual service has its own folder. They generally follow this structure:
 * **`defaults/`**: Variables specific only to that role.
+* **`vars/`**: Fixed values the role needs, not meant to be changed.
 * **`handlers/`**: Triggers that fire at the end of a playbook run (e.g., "Restart service XYZ if a config changed").
 * **`tasks/`**: The main sequence of steps Ansible will execute to deploy the service.
 * **`files/`**: Just static files, nothing more. :)
@@ -60,6 +62,7 @@ There are also a few playbooks for maintenance:
 * `nova_update.yml` / `orion_update.yml` - Install all updates and report whether a reboot is needed. Need root (`-K`)
 * `nova_backup.yml` - Runs the nightly backup right now and waits for it (`make nova_backup`).
 * `nova_restore.yml` - Restores from the backup into a new folder on the backup disk, never over live data (`make nova_restore`).
+* `dev_vms.yml` - Installs the development tools on the virtual machines that run on Nova (`make dev_vms`; start them first).
 * `versions.yml` - Prints the installed versions of the important packages and what changed since the last run (`make versions`).
 
 ## Setting up Ansible Vault (Secrets)
