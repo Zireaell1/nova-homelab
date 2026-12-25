@@ -9,13 +9,16 @@ argument_specs:
         choices: [standalone, netserver, netclient]
       nut_ups_name:
         type: str
-        default: eaton
+        required: true
+        description: Set in host_vars.
       nut_ups_driver:
         type: str
-        default: usbhid-ups
+        required: true
+        description: Set in host_vars.
       nut_ups_description:
         type: str
-        default: Eaton 5E
+        required: true
+        description: Set in host_vars.
       nut_ups_port:
         type: str
         default: auto

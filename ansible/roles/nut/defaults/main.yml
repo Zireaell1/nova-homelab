@@ -2,9 +2,6 @@
 nut_mode: "netserver"
 
 # https://networkupstools.org/docs/man/usbhid-ups.html
-nut_ups_name: "eaton"
-nut_ups_driver: "usbhid-ups"
-nut_ups_description: "Eaton 5E"
 nut_ups_port: "auto"
 
 nut_ups_waitbeforereconnect: 20

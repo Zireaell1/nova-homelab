@@ -15,7 +15,7 @@ alloy_config_template: "config_nova.alloy.j2" # [site]
 
 dotfiles_fastfetch_status: true # [site]
 
-dotfiles_fastfetch_ups: "eaton@localhost" # [hw]
+dotfiles_fastfetch_ups: "{{ nut_ups_name }}@localhost" # [hw]
 
 backup_b2_hard_delete: false # [site]
 
@@ -70,6 +70,9 @@ zigbee2mqtt_adapter_path: "/dev/serial/by-id/usb-Itead_Sonoff_Zigbee_3.0_USB_Don
 primary_network_interface_name: "enp129s0" # [hw]
 secondary_network_interface_name: "enp2s0" # [hw]
 
+nut_ups_name: "eaton" # [hw]
+nut_ups_driver: "usbhid-ups" # [hw]
+nut_ups_description: "Eaton 5E" # [hw]
 nut_ups_vendorid: "0463" # [hw]
 nut_ups_productid: "ffff" # [hw]
 
