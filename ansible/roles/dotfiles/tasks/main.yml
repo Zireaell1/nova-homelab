@@ -10,9 +10,6 @@
     group: "{{ ansible_user }}"
     mode: "{{ item.mode }}"
   loop:
-    - path: "{{ user_tools_path }}"
-      mode: "0755"
-
     - path: "{{ user_config_path }}/fish"
       mode: "0700"
 

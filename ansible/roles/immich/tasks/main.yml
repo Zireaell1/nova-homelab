@@ -10,8 +10,8 @@
       - "{{ stacks_path }}/immich/secrets"
       - path: "{{ stacks_path }}/immich/postgres"
         mode: "0700"
-      - "{{ immich_storage_path }}"
-      - "{{ immich_storage_path }}/data"
+      - "{{ immich_path }}"
+      - "{{ immich_path }}/data"
     podman_service_secrets:
       - content: "{{ vault_immich_storage_password }}"
         dest: "{{ stacks_path }}/immich/secrets/STORAGE_PASSWORD"

@@ -5,7 +5,7 @@ Documentation=https://docs.immich.app/
 Wants=immich-postgres.service immich-redis.service
 After=immich-postgres.service immich-redis.service
 
-RequiresMountsFor={{ immich_storage_path }}/data
+RequiresMountsFor={{ immich_path }}/data
 
 [Container]
 # --- Image / Exec ---
@@ -29,7 +29,7 @@ Memory={{ immich_memory_limit }}
 AddDevice=/dev/dri/renderD128:/dev/dri/renderD128
 
 # --- Storage ---
-Volume={{ immich_storage_path }}/data:/data
+Volume={{ immich_path }}/data:/data
 # Volume={{ stacks_path }}/immich/immich-config.json:/usr/src/app/immich-config.json:Z
 Volume={{ stacks_path }}/immich/secrets/STORAGE_PASSWORD:/run/secrets/DB_PASSWORD:ro,z
 

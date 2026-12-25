@@ -8,8 +8,6 @@
     mode: "0755"
   loop:
     - "{{ monitoring_path }}/grafana"
-    - "{{ monitoring_path }}/grafana/provisioning"
-    - "{{ monitoring_path }}/grafana/provisioning/dashboards"
     - "{{ monitoring_path }}/grafana/dashboards"
     - "{{ monitoring_path }}/grafana/dashboards/Community"
 

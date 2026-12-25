@@ -1,8 +1,6 @@
 ---
 immich_memory_limit: "6g"
 
-immich_storage_path: "{{ immich_path }}"
-
 immich_machine_learning_model_revision: "v2"
 
 # https://github.com/immich-app/immich
