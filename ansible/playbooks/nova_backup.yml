@@ -6,7 +6,7 @@
   environment: "{{ podman_user_env }}"
   tasks:
     - name: Run homelab-backup and wait for it
-      ansible.builtin.systemd_service:
+      ansible.builtin.systemd:
         name: homelab-backup.service
         scope: user
         state: started

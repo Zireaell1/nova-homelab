@@ -1,5 +1,5 @@
 ---
 - name: Restart fwupd
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: fwupd.service
     state: restarted

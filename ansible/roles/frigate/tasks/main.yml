@@ -38,7 +38,7 @@
   check_mode: false
   when: frigate_nginx_readable
 
-- name: Patch it
+- name: Patch nginx.conf
   ansible.builtin.set_fact:
     frigate_nginx_conf: >-
       {{ frigate_nginx_stock.stdout

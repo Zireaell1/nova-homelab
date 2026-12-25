@@ -21,7 +21,7 @@
     state: up
 
 - name: Restart chronyd
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: chronyd.service
     state: restarted
   register: network_restart_chronyd

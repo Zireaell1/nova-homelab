@@ -1,6 +1,6 @@
 ---
 - name: Reload sshd
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: "{{ sshd_service_name[ansible_facts['os_family']] }}.service"
     state: reloaded
   register: sshd_reload_sshd

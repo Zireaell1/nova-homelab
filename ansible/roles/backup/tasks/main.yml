@@ -167,7 +167,7 @@
     mode: "0700"
     validate: "bash -n %s"
 
-- name: Deploy Verify Systemd Service file
+- name: Deploy the backup verify service
   ansible.builtin.template:
     src: "homelab-verify-backup.service.j2"
     dest: "{{ user_units_path }}/homelab-verify-backup.service"
@@ -185,7 +185,7 @@
     mode: "0700"
     validate: "bash -n %s"
 
-- name: Deploy device freshness Systemd Service file
+- name: Deploy the device backup freshness service
   ansible.builtin.template:
     src: "homelab-device-backup-freshness.service.j2"
     dest: "{{ user_units_path }}/homelab-device-backup-freshness.service"
@@ -194,7 +194,7 @@
     mode: "0644"
   notify: Restart homelab-device-backup-freshness timer
 
-- name: Deploy device freshness Systemd Timer file
+- name: Deploy the device backup freshness timer
   ansible.builtin.template:
     src: "homelab-device-backup-freshness.timer.j2"
     dest: "{{ user_units_path }}/homelab-device-backup-freshness.timer"

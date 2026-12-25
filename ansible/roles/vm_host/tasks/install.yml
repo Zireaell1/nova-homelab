@@ -53,6 +53,31 @@
     vm_host_sockets is failed
     and not (ansible_check_mode and vm_host_sockets.msg is search("Could not find the requested service"))
 
+- name: Install the vm helper
+  ansible.builtin.template:
+    src: vm.sh.j2
+    dest: /usr/local/bin/vm
+    owner: root
+    group: root
+    mode: "0755"
+    validate: "bash -n %s"
+
+- name: Create the system fish completions directory
+  ansible.builtin.file:
+    path: /etc/fish/completions
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy Tab completion for vm
+  ansible.builtin.template:
+    src: vm.fish.j2
+    dest: /etc/fish/completions/vm.fish
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Deploy what happens to running VMs when Nova shuts down
   ansible.builtin.template:
     src: libvirt-guests.j2

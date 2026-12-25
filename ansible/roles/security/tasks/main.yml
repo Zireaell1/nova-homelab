@@ -53,12 +53,12 @@
 - name: Flush handlers to apply system changes
   ansible.builtin.meta: flush_handlers
 
-- name: Ensure core OS services are enabled and running
-  ansible.builtin.service:
-    name: "fail2ban.service"
+- name: Ensure fail2ban is enabled and running
+  ansible.builtin.systemd:
+    name: fail2ban.service
     state: started
     enabled: true
-  register: security_core_os
+  register: security_fail2ban
   failed_when: >-
-    security_core_os is failed
-    and not (ansible_check_mode and security_core_os.msg is search("Could not find the requested service"))
+    security_fail2ban is failed
+    and not (ansible_check_mode and security_fail2ban.msg is search("Could not find the requested service"))
