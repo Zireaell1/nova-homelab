@@ -7,6 +7,8 @@
 #}
 {% set fires_on_every_series = '{refId: B, datasourceUid: __expr__, relativeTimeRange: {from: 0, to: 0}, '
     ~ 'model: {refId: B, type: math, expression: "is_number($A)", datasource: {type: __expr__, uid: __expr__}}}' %}
+{% set access_users = groups['all'] | map('extract', hostvars) | map(attribute='ansible_user', default=homelab_user)
+    | unique | map('regex_escape') | join('|') %}
 apiVersion: 1
 
 groups:
@@ -1013,6 +1015,87 @@ groups:
           notification_settings:
             receiver: Discord
 
+        - uid: ssh_login_unexpected
+          title: SSH Login Outside the Expected Path
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: "{{ grafana_loki_datasource_name }}"
+              model:
+                editorMode: code
+                expr: 'sum by (host, ssh_method, ssh_user, ssh_from) (count_over_time({job="os", syslog_identifier=~"sshd(-session)?"} |= "Accepted " | regexp "Accepted (?P<ssh_method>\\S+) for (?P<ssh_user>\\S+) from (?P<ssh_from>\\S+)" | ssh_method != "publickey" or ssh_user !~ "{{ access_users }}" [15m])) > 0'
+                queryType: instant
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          isPaused: false
+          labels:
+            severity: critical
+          annotations:
+            summary: "SSH login to {{ '{{' }} $labels.host {{ '}}' }} as {{ '{{' }} $labels.ssh_user {{ '}}' }} by {{ '{{' }} $labels.ssh_method {{ '}}' }} from {{ '{{' }} $labels.ssh_from {{ '}}' }}."
+            impact: "sshd allows only your user, only with a key (PasswordAuthentication no, AllowUsers). A password, keyboard-interactive or another account getting in means sshd's config is not what Ansible wrote."
+            action: "Was it you? If not: `sudo sshd -T | grep -Ei 'passwordauth|kbdinteractive|allowusers'` · `last -a | head` · `journalctl -t sshd-session -t sshd --since -1d` · then `make nova_system t=sshd` (or orion_system)"
+          notification_settings:
+            receiver: Discord
+
+        - uid: sudo_refused
+          title: Sudo Refused
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: "{{ grafana_loki_datasource_name }}"
+              model:
+                editorMode: code
+                expr: 'sum by (host) (count_over_time({job="os", syslog_identifier="sudo"} |~ "authentication failure|incorrect password attempt|NOT in sudoers|NOT allowed to run" [15m])) > 0'
+                queryType: instant
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          isPaused: false
+          labels:
+            severity: warning
+          annotations:
+            summary: "sudo refused someone on {{ '{{' }} $labels.host {{ '}}' }} in the last 15 minutes."
+            impact: "A wrong sudo password, or an account that isn't allowed to use sudo. A password you mistyped yourself lands here too: that's the price of hearing about the other cases."
+            action: "Was it you? `journalctl -t sudo --since -1h` shows who, from which terminal, which command · `last -a | head`"
+          notification_settings:
+            receiver: Discord
+
+        - uid: sudo_other_account
+          title: Sudo Used by Another Account
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: "{{ grafana_loki_datasource_name }}"
+              model:
+                editorMode: code
+                expr: 'sum by (host, sudo_user) (count_over_time({job="os", syslog_identifier="sudo"} |= "COMMAND=" | regexp "^\\s*(?P<sudo_user>[^ :]+) : " | sudo_user !~ "{{ access_users }}|root" [15m])) > 0'
+                queryType: instant
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          isPaused: false
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ '{{' }} $labels.sudo_user {{ '}}' }} ran a command with sudo on {{ '{{' }} $labels.host {{ '}}' }}."
+            impact: "Only your account is in wheel. Another account running sudo means sudoers changed (or a new account was added to wheel)."
+            action: "`journalctl -t sudo --since -1d | grep -v ' {{ homelab_user }} :'` · `sudo grep -rhE '^[^#D].*ALL' /etc/sudoers /etc/sudoers.d/` · `getent group wheel`"
+          notification_settings:
+            receiver: Discord
+
         - uid: paperless_scan_failed
           title: Scan Failed
           condition: B
@@ -1263,7 +1346,7 @@ groups:
               datasourceUid: "{{ grafana_prometheus_datasource_name }}"
               model:
                 editorMode: code
-                expr: increase(node_network_carrier_changes_total{device=~"en.*|wl.*"}[1h]) > 4
+                expr: increase(node_network_carrier_changes_total{device=~"en.*|wl.*"}[1h]) > 4 and on(instance) (time() - node_boot_time_seconds) > 3600
                 instant: true
                 intervalMs: 1000
                 legendFormat: __auto
