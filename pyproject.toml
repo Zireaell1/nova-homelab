@@ -12,7 +12,7 @@ dependencies = [
 
 [dependency-groups]
 docs = [
-    "zensical==0.1.6",
+    "zensical==0.1.7",
 ]
 
 [tool.uv]
