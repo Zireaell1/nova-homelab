@@ -26,7 +26,7 @@ gantt
     Prune old images                 : after bk, 5m
 
     section Disks
-    SMART short tests                : 02:00, 5m
+    SMART short tests (in this half hour) : 02:00, 30m
     SMART long tests (1st Sunday, for hours) : 03:00, 15m
 
     section Other
@@ -50,11 +50,12 @@ gantt
 | **01:00** | **Backup**: stop Home Assistant, Vaultwarden, Zigbee2MQTT, Paperless and the Authelia and Paperless databases → restic snapshot → start them again → integrity check (1/7 of the data each night) → sync to Backblaze B2 → prune old snapshots | systemd timer | ~20 min; hours after a big photo import (limit 6 h) |
 | after the backup | **Verify**: read the canary file back from B2; on Sunday also a `restic check` of 500 MB of the B2 data | the backup, if it succeeded | seconds; Sunday minutes |
 | after the backup | **Prune** unused container images | the backup, either way | minutes |
-| 02:00 | SMART short self-test, every disk | `smartd` | ~2 min |
+| 02:00-02:30 | SMART short self-test, every disk | `smartd` | ~2 min |
 | 03:00 | Paperless empties its trash | Paperless (`PAPERLESS_EMPTY_TRASH_TASK_CRON`) | seconds |
-| 1st Sunday 03:00 | SMART long self-test: backup HDD and NVMe | `smartd` (only starts it; the drive runs it itself, pausing for normal reads and writes) | NVMe minutes, the HDD hours; a reboot interrupts it |
+| 1st Sunday 03:00-03:30 | SMART long self-test: backup HDD and NVMe | `smartd` (only starts it; the drive runs it itself, pausing for normal reads and writes) | NVMe minutes, the HDD hours; a reboot interrupts it |
 | 03:00 | Pending-updates check, both hosts (reads only the local package cache) | systemd timer | seconds |
 | Sunday, a random time 03:00–05:00 | Pi-hole rebuilds its block lists (gravity) | Pi-hole's own cron | minutes |
+| 04:45 | Orion restarts, only if an update needs it | systemd timer on Orion | a minute or two |
 | all day | Certificate check (every 6 h), device-backup check (hourly), package metadata refresh | timers | seconds |
 | Sunday 01:55–02:50 | Maintenance window: network devices may restart; their alerts are muted (`weekly-maintenance` in `contact-points.yml.j2`) | Grafana mute timing | - |
 
