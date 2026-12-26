@@ -17,6 +17,17 @@
     "dependencies"
   ],
   "semanticCommits": "enabled",
+  "prBodyDefinitions": {
+    "Released": "{{replace 'T.*' '' releaseTimestamp}}"
+  },
+  "prBodyColumns": [
+    "Package",
+    "Type",
+    "Update",
+    "Change",
+    "Pending",
+    "Released"
+  ],
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": [
