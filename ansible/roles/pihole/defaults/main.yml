@@ -7,7 +7,8 @@ pihole_dns_rev_servers: >-
     [
       'true,' ~ vault_network_home ~ ',' ~ vault_gateway_home,
       'true,' ~ vault_network_homelab ~ ',' ~ vault_gateway_homelab,
-      'true,' ~ vault_network_iot ~ ',' ~ vault_gateway_iot
+      'true,' ~ vault_network_iot ~ ',' ~ vault_gateway_iot,
+      'true,100.64.0.0/10,100.100.100.100'
     ] | join(';')
   }}
 pihole_session_timeout: 2592000
