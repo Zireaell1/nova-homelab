@@ -206,7 +206,8 @@
         "restic/restic",
         "rclone/rclone"
       ],
-      "extractVersion": "^v(?<version>.+)$"
+      "extractVersion": "^v(?<version>.+)$",
+      "automerge": true
     },
     {
       "description": "Python for the toolchain (.python-version): a new Python waits under Pending Approval on the Dependency Dashboard. Tick it once an ansible-core release lists that Python for the control node.",
