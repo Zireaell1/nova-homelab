@@ -17,6 +17,7 @@ docs = [
 
 [tool.uv]
 required-version = ">=0.13.0"
+exclude-newer = "7 days"
 python-preference = "only-managed"
 
 [tool.ruff]
