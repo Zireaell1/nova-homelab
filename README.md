@@ -119,6 +119,7 @@ If you want to see exactly how this was built, check out the docs:
 12. [Updates & Maintenance](docs/12-updates-and-maintenance.md)
 13. [Orion & the E-Ink Display](docs/13-orion-and-eink.md)
 14. [Testing & CI](docs/14-testing-and-ci.md)
+15. [Security Model](docs/15-security-model.md)
 
 Appendices:
 * [The night: what runs when](docs/night-schedule.md)

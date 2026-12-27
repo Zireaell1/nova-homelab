@@ -1,6 +1,6 @@
 # Testing & CI
 
-[← Orion & the E-Ink Display](13-orion-and-eink.md) · [Contents](../README.md#docs)
+[← Orion & the E-Ink Display](13-orion-and-eink.md) · [Contents](../README.md#docs) · [Security Model →](15-security-model.md)
 
 > [!NOTE]
 > The CI scripts were written mostly by Claude, especially the backup test and the Python checks.
@@ -53,4 +53,4 @@ shellcheck and the backup end-to-end test run only in CI.
 
 ---
 
-[← Orion & the E-Ink Display](13-orion-and-eink.md) · [Contents](../README.md#docs)
+[← Orion & the E-Ink Display](13-orion-and-eink.md) · [Contents](../README.md#docs) · [Security Model →](15-security-model.md)
