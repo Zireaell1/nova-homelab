@@ -40,6 +40,10 @@ vault_gateway_iot: "" # [site]
 
 vault_modem_ip: "" # [site]
 
+# Hardware serials
+vault_zigbee_adapter_serial: "" # [site]
+vault_frigate_disk_serial: "" # [site]
+
 # Modem
 vault_modem_admin_password: "" # [ext] the modem web panel's admin password (read-only collector; it never changes settings)
 

@@ -65,7 +65,7 @@ hardware_target_lvs: # [site]
 
 hardware_vg_name: "fedora_{{ nova_hostname }}" # [install]
 
-zigbee2mqtt_adapter_path: "/dev/serial/by-id/usb-Itead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_V2_348e0dcf501fef11abc857d0639e525b-if00-port0" # [hw]
+zigbee2mqtt_adapter_path: "/dev/serial/by-id/usb-Itead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_V2_{{ vault_zigbee_adapter_serial }}-if00-port0" # [hw]
 
 primary_network_interface_name: "enp129s0" # [hw]
 secondary_network_interface_name: "enp2s0" # [hw]
@@ -77,7 +77,7 @@ nut_ups_vendorid: "0463" # [hw]
 nut_ups_productid: "ffff" # [hw]
 
 alloy_smartd_device_overrides: # [hw]
-  - device: /dev/disk/by-id/ata-WDC_WD43PURZ-74BWPY0_WD-WX32DB4NA9AL
+  - device: "/dev/disk/by-id/ata-WDC_WD43PURZ-74BWPY0_{{ vault_frigate_disk_serial }}"
     directives: "-H -f -l error -l selftest -s S/../.././02"
 
 sshd_allow_tcp_forwarding: "local" # [site] ProxyJump to the VMs and the VNC tunnel
