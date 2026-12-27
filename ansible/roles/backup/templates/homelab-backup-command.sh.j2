@@ -19,6 +19,11 @@ OWNER_UID={{ homelab_uid | quote }}
 XDG_RUNTIME_DIR="/run/user/$(id -u)"
 export XDG_RUNTIME_DIR
 
+GREEN="" RED="" YELLOW="" RESET=""
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    GREEN=$'\e[32m' RED=$'\e[91m' YELLOW=$'\e[93m' RESET=$'\e[0m'
+fi
+
 die() { echo "homelab-backup: $*" >&2; exit 1; }
 usage() { sed -n '/^#   homelab-backup /s/^#   //p' "$0"; }
 prop() { systemctl --user show --property="$2" --value "$1"; }
@@ -34,28 +39,34 @@ running() {
 metric() { sed -n "s/^$2 //p" "$METRICS/$1" 2>/dev/null || true; }
 
 status() {
-    local file="$METRICS/homelab_backup_unit.prom" result="" stages="" next
+    local file="$METRICS/homelab_backup_unit.prom" result="" stages="" next colour ended
     if running "$UNIT"; then
-        echo "Now:      running since $(prop "$UNIT.service" InactiveExitTimestamp)"
+        echo "Now:      ${YELLOW}running${RESET} since $(prop "$UNIT.service" InactiveExitTimestamp)"
     else
         echo "Now:      not running"
     fi
 
     result=$(sed -n 's/^homelab_backup_unit_success{result="\(.*\)"}.*/\1/p' "$file" 2>/dev/null) || true
     if [ -n "$result" ]; then
-        echo "Last run: $(date -r "$file" '+%a %F %H:%M'), $([ "$result" = success ] && echo ok || echo "FAILED (${result})")"
+        ended=$(date -r "$file" +%s)
+        colour=""
+        [ $(($(date +%s) - ended)) -le 93600 ] || colour=$YELLOW
+        printf 'Last run: %s%s%s, ' "$colour" "$(date -d "@${ended}" '+%a %F %H:%M')" "$RESET"
+        [ "$result" = success ] && echo "${GREEN}ok${RESET}" || echo "${RED}FAILED (${result})${RESET}"
         case "$result" in
             success | exit-code | timeout)
-                stages=$(journalctl --user -u "$UNIT" --since "@$(($(date -r "$file" +%s) - 600))" \
+                stages=$(journalctl --user -u "$UNIT" --since "@$((ended - 600))" \
                     -g 'Backup (routine|finished)' -n 1 -o cat -q --no-pager 2>/dev/null) || true ;;
         esac
-        [ -z "$stages" ] || echo "Summary:  ${stages#\[*\] }"
+        [ -z "$stages" ] || echo "Summary:  ${stages#\[*\] }" | sed -E \
+            -e "s/\\bok\\b/${GREEN}&${RESET}/g" -e "s/\\bFAILED\\b/${RED}&${RESET}/g" \
+            -e "s/\\b(skipped|incomplete|not run)\\b/${YELLOW}&${RESET}/g"
     else
         echo "Last run: none yet"
     fi
 
     next=$(prop "$UNIT.timer" NextElapseUSecRealtime)
-    echo "Next:     ${next:-not planned (is ${UNIT}.timer running?)}"
+    echo "Next:     ${next:-${RED}not planned${RESET} (is ${UNIT}.timer running?)}"
 }
 
 start() {

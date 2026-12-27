@@ -63,6 +63,11 @@ MARKERS=(
   {{ backup_restore_readme | quote }}
 )
 
+GREEN="" RED="" YELLOW="" RESET=""
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    GREEN=$'\e[32m' RED=$'\e[91m' YELLOW=$'\e[93m' RESET=$'\e[0m'
+fi
+
 die() { echo "homelab-restore: $*" >&2; exit 1; }
 
 user_systemd() { XDG_RUNTIME_DIR="/run/user/$(id -u)" "$@"; }
@@ -153,7 +158,11 @@ fi
 
 if [ "$list" -eq 1 ]; then
     restic snapshots --no-lock --compact
-    echo "Free on ${BACKUP_MOUNT}: $(df -h --output=avail "$BACKUP_MOUNT" | tail -n 1 | tr -d ' ')"
+    read -r free used < <(df -h --output=avail,pcent "$BACKUP_MOUNT" | tail -n 1)
+    colour=$GREEN
+    [ "${used%\%}" -lt 80 ] || colour=$YELLOW
+    [ "${used%\%}" -lt 95 ] || colour=$RED
+    echo "Free on ${BACKUP_MOUNT}: ${colour}${free}${RESET}"
     echo "Targets: ${TARGETS[*]}"
     exit 0
 fi
@@ -215,10 +224,10 @@ if [ "$wait" -eq 0 ]; then
 else
     rc=$(sed -n 's/^finished: .*(exit \([0-9]*\))$/\1/p' "$dest/RESTORE-INFO.txt")
     if [ "${rc:-1}" -ne 0 ]; then
-        echo "Restore FAILED (exit ${rc:-unknown}): journalctl --user -u ${UNIT}; ${dest} holds what came back." >&2
+        echo "${RED}Restore FAILED${RESET} (exit ${rc:-unknown}): journalctl --user -u ${UNIT}; ${dest} holds what came back." >&2
         exit 1
     fi
-    echo "Restored ${selected[*]} from ${repo} snapshot ${snap_short} into ${dest} ($(du -sh "$dest" | cut -f1))."
+    echo "${GREEN}Restored${RESET} ${selected[*]} from ${repo} snapshot ${snap_short} into ${dest} ($(du -sh "$dest" | cut -f1))."
 fi
 echo "Paths keep their Nova layout below it; only you can read it (0700)."
 echo "How to put each target back: ${dest}/RESTORE.md, commands ready to paste (written when the restore ends)."

@@ -20,21 +20,26 @@ set -euo pipefail
 
 PAUSE_FILE="{{ alloy_modem_pause_file }}"
 
+GREEN="" YELLOW="" RESET=""
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    GREEN=$'\e[32m' YELLOW=$'\e[93m' RESET=$'\e[0m'
+fi
+
 status() {
     local until now
     until="$(cat "$PAUSE_FILE" 2>/dev/null || echo 0)"
     now="$(date +%s)"
     if [ "${until%.*}" -gt "$now" ] 2>/dev/null; then
-        echo "paused until $(date -d "@${until%.*}" '+%H:%M') ($(( (${until%.*} - now) / 60 )) min left)"
+        echo "${YELLOW}paused${RESET} until $(date -d "@${until%.*}" '+%H:%M') ($(( (${until%.*} - now) / 60 )) min left)"
     else
-        echo "not paused"
+        echo "${GREEN}not paused${RESET}"
     fi
 }
 
 arg="${1:-30m}"
 case "$arg" in
     status) status; exit 0 ;;
-    off)    rm -f "$PAUSE_FILE"; echo "resumed"; exit 0 ;;
+    off)    rm -f "$PAUSE_FILE"; echo "${GREEN}resumed${RESET}"; exit 0 ;;
 esac
 
 if [[ ! "$arg" =~ ^([0-9]+)([smh]?)$ ]]; then

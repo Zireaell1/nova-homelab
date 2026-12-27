@@ -19,6 +19,11 @@ if [ "$(id -u)" -ne 0 ]; then
     exec sudo "$0" "$@"
 fi
 
+GREEN="" YELLOW="" DIM="" RESET=""
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    GREEN=$'\e[32m' YELLOW=$'\e[93m' DIM=$'\e[90m' RESET=$'\e[0m'
+fi
+
 VIRSH=(virsh --connect qemu:///system)
 declare -A IP=(
 {% for vm in vm_host_vms %}
@@ -81,7 +86,7 @@ start() {
     printf 'waiting for SSH on %s' "$ip"
     for _ in $(seq 1 60); do
         if timeout 2 bash -c "exec 3<>/dev/tcp/$ip/22" 2>/dev/null; then
-            echo " ready"
+            echo " ${GREEN}ready${RESET}"
             echo "ssh $name    (from the Mac: Host $name with ProxyJump nova)"
             if [ "$vnc" -gt 0 ]; then
                 echo "screen: ssh -N -L $vnc:127.0.0.1:$vnc nova, then open vnc://localhost:$vnc"
@@ -137,8 +142,13 @@ delete() {
     echo "Its SSH host key will be new; on the Mac: ssh-keygen -R ${IP[$name]}; ssh-keygen -R $name"
 }
 
+list() {
+    "${VIRSH[@]}" list --all | sed -E \
+        -e "s/\\brunning$/${GREEN}&${RESET}/" -e "s/\\bshut off$/${DIM}&${RESET}/" -e "s/\\bpaused$/${YELLOW}&${RESET}/"
+}
+
 case "${1:-list}" in
-    list) "${VIRSH[@]}" list --all ;;
+    list) list ;;
     start) start "${2:-}" ;;
     stop) stop "${2:-}" ;;
     delete) delete "${2:-}" ;;
