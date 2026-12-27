@@ -49,7 +49,7 @@
   loop_control:
     label: "{{ item.mount_path | default(item.name) }}"
 
-- name: Check if mountpoints exists
+- name: Create the mount points of the data drives
   ansible.builtin.file:
     path: "{{ item.mountpoint }}"
     state: directory
@@ -69,7 +69,7 @@
     state: mounted
   loop: "{{ hardware_data_drives }}"
 
-- name: Ensure correct permissions on mounted drives
+- name: Hand the mounted data drives to the rootless user
   ansible.builtin.file:
     path: "{{ item.mountpoint }}"
     state: directory

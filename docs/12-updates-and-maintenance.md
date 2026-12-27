@@ -30,10 +30,11 @@ There are a few exceptions to the rules above:
 
 * **The front door** (Caddy, its Cloudflare plugin, Authelia and Vaultwarden): patch releases come any day, after 3 days instead of 7. Security fixes for what guards everything else shouldn't wait a whole month.
 * **Postgres major versions** (Authelia, Paperless) need to be approved by hand on the dashboard. A major version needs a data migration (dump and restore), not just a merge.
+* **Immich major versions** need the same approval.
 * **Immich's Postgres and Valkey** follow Immich's own compose file instead of their own releases, and a CI check makes sure they match.
 * **Frigate** gets its beta and RC releases too, not only the stable ones. I like its new features, its pre-releases are rare, and they haven't caused me much trouble so far. I read the release notes before merging one.
 
-Automerge is turned on only for GitHub Actions (minor, patch and digest updates), since they only run CI and nothing gets deployed from them. Those PRs merge themselves shortly after CI passes. Everything else is merged by hand: merging a PR doesn't change the server, only the next deploy does.
+Automerge is turned on only for what CI uses: GitHub Actions (minor, patch and digest updates), and the restic and rclone versions in the backup test. Nothing gets deployed from them. Those PRs merge themselves shortly after CI passes. Everything else is merged by hand: merging a PR doesn't change the server, only the next deploy does.
 
 ## OS updates
 
@@ -82,7 +83,7 @@ sudo find /etc -name '*.rpmnew' -o -name '*.rpmsave'   # config files left over 
 
 ## Not automated
 
-* **Merging the Renovate PRs** (except GitHub Actions), on purpose.
+* **Merging the Renovate PRs** (except what only CI uses), on purpose.
 * **Deploying** the merged updates.
 * **Fedora release upgrades.**
 * **Updates inside Home Assistant** (custom integrations and cards from its Marketplace). Home Assistant itself is a container, so Renovate handles it.
