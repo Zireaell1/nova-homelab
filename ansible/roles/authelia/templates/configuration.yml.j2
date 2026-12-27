@@ -91,6 +91,14 @@ access_control:
       resources:
         - '^/images/.*(maskable-icon).*\.png$'
 
+    - domain: '{{ vault_domain }}'
+      policy: 'bypass'
+      networks:
+        - 'internal'
+        - 'tailscale'
+      resources:
+        - '^/images/nova/app-(maskable-)?[0-9]+\.png$'
+
     # ===============================================================================
     # Service Accounts / API
     # ===============================================================================
