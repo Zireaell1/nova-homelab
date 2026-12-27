@@ -6,6 +6,7 @@ After=mosquitto.service
 
 RequiresMountsFor={{ stacks_path }}/frigate/config
 RequiresMountsFor={{ frigate_storage_path }}
+AssertPathIsMountPoint={{ frigate_mount }}
 
 [Container]
 # --- Image / Exec ---

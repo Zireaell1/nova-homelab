@@ -3,6 +3,7 @@ Description=Restic Rest Server
 Documentation=https://github.com/restic/rest-server
 
 RequiresMountsFor={{ restic_server_path }}
+AssertPathIsMountPoint={{ backup_mount }}
 
 [Container]
 # --- Image / Exec ---
