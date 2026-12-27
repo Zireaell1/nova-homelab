@@ -1,6 +1,6 @@
 # Security Model
 
-[← Testing & CI](14-testing-and-ci.md) · [Contents](../README.md#docs)
+[← Testing & CI](14-testing-and-ci.md) · [Contents](../README.md#docs) · [Virtual Machines →](16-virtual-machines.md)
 
 With more and more attacks on every kind of infrastructure, security is probably the most important topic today.
 
@@ -71,7 +71,7 @@ Everything above helps less if someone has my unlocked laptop. What limits the d
 
 ## Virtual machines
 
-My environments for developing and testing apps are virtual machines. They have their own kernel and their own network. They can reach the internet, each other and Nova's DNS, but not Nova's services or home network. If a package I try out there is bad, I delete the VM and create it again.
+My environments for developing and testing apps are virtual machines ([chapter 16](16-virtual-machines.md)). They have their own kernel and their own network. They can reach the internet, each other and Nova's DNS, but not Nova's services or the home network. If a package I try out there is bad, I delete the VM and create it again.
 
 ## Backups
 
@@ -103,4 +103,4 @@ There are still things that could be better. None of them is critical, but they 
 
 ---
 
-[← Testing & CI](14-testing-and-ci.md) · [Contents](../README.md#docs)
+[← Testing & CI](14-testing-and-ci.md) · [Contents](../README.md#docs) · [Virtual Machines →](16-virtual-machines.md)

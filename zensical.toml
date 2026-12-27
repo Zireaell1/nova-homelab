@@ -31,6 +31,7 @@ nav = [
     "13-orion-and-eink.md",
     "14-testing-and-ci.md",
     "15-security-model.md",
+    "16-virtual-machines.md",
   ] },
   { "Appendices" = [
     "night-schedule.md",
