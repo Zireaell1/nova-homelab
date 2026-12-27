@@ -1,0 +1,97 @@
+---
+- name: Refuse to escrow a plaintext vault
+  ansible.builtin.assert:
+    that:
+      - lookup('ansible.builtin.pipe', 'head -c 14 ' ~ (backup_escrow_vault | quote)) == '$ANSIBLE_VAULT'
+    fail_msg: "{{ backup_escrow_vault }} is not encrypted; refusing to copy it into the backup set."
+    quiet: true
+
+- name: Escrow the encrypted vault and inventory into the backup set
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ ansible_escrow_dir }}/"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+    decrypt: false
+  loop:
+    - "{{ backup_escrow_vault }}"
+    - "{{ inventory_file }}"
+
+- name: Generate Git sync script
+  ansible.builtin.template:
+    src: nightly/homelab-git-sync.sh.j2
+    dest: "{{ user_bin_path }}/homelab-git-sync.sh"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0700"
+    validate: "bash -n %s"
+
+- name: Write the restore guide that goes into every snapshot
+  ansible.builtin.template:
+    src: nightly/RESTORE.md.j2
+    dest: "{{ backup_restore_readme }}"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+
+- name: Generate backup script from Jinja2 template (with Bash validation)
+  ansible.builtin.template:
+    src: nightly/homelab-backup.sh.j2
+    dest: "{{ user_bin_path }}/homelab-backup.sh"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0700"
+    validate: "bash -n %s"
+
+- name: Generate backup result script (ExecStopPost)
+  ansible.builtin.template:
+    src: nightly/homelab-backup-result.sh.j2
+    dest: "{{ user_bin_path }}/homelab-backup-result.sh"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0700"
+    validate: "bash -n %s"
+
+- name: Install the homelab-backup command
+  ansible.builtin.template:
+    src: nightly/homelab-backup-command.sh.j2
+    dest: "{{ user_bin_path }}/homelab-backup"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0700"
+    validate: "bash -n %s"
+
+- name: Create the fish completions directory
+  ansible.builtin.file:
+    path: "{{ user_config_path }}/fish/completions"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+
+- name: Install Tab completion for homelab-backup
+  ansible.builtin.template:
+    src: nightly/homelab-backup.fish.j2
+    dest: "{{ user_config_path }}/fish/completions/homelab-backup.fish"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+
+- name: Deploy the nightly backup service
+  ansible.builtin.template:
+    src: nightly/homelab-backup.service.j2
+    dest: "{{ user_units_path }}/homelab-backup.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+  notify: Restart homelab-backup timer
+
+- name: Deploy the nightly backup timer
+  ansible.builtin.template:
+    src: nightly/homelab-backup.timer.j2
+    dest: "{{ user_units_path }}/homelab-backup.timer"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+  notify: Restart homelab-backup timer

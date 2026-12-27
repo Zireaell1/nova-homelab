@@ -1,0 +1,18 @@
+---
+- name: Generate verify script from Jinja2 template (with Bash validation)
+  ansible.builtin.template:
+    src: verify/homelab-verify-backup.sh.j2
+    dest: "{{ user_bin_path }}/homelab-verify-backup.sh"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0700"
+    validate: "bash -n %s"
+
+- name: Deploy the backup verify service
+  ansible.builtin.template:
+    src: verify/homelab-verify-backup.service.j2
+    dest: "{{ user_units_path }}/homelab-verify-backup.service"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+  notify: Restart homelab-backup timer

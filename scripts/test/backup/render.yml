@@ -10,16 +10,16 @@
     - name: Render the nightly backup and the cloud verify
       ansible.builtin.template:
         src: "../../../ansible/roles/backup/templates/{{ item }}.j2"
-        dest: "{{ work }}/bin/{{ item }}"
+        dest: "{{ work }}/bin/{{ item | basename }}"
         mode: "0755"
         validate: "bash -n %s"
       loop:
-        - homelab-backup.sh
-        - homelab-verify-backup.sh
-        - homelab-git-sync.sh
+        - nightly/homelab-backup.sh
+        - verify/homelab-verify-backup.sh
+        - nightly/homelab-git-sync.sh
 
     - name: Render the restore guide
       ansible.builtin.template:
-        src: ../../../ansible/roles/backup/templates/RESTORE.md.j2
+        src: ../../../ansible/roles/backup/templates/nightly/RESTORE.md.j2
         dest: "{{ backup_restore_readme }}"
         mode: "0600"
