@@ -12,13 +12,14 @@
 
 - name: Sync all assets
   ansible.posix.synchronize:
-    src: "files/"
+    src: "{{ assets_path }}/"
     dest: "{{ stacks_path }}/homepage/assets/"
     delete: true
     archive: true
     owner: false
     group: false
     rsync_opts:
+      - "--exclude=.DS_Store"
       - "--chmod=D0755,F0644"
       - "--chown={{ ansible_user }}:{{ ansible_user }}"
   register: homepage_sync_assets

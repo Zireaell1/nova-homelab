@@ -1,4 +1,7 @@
 ---
+# On the machine that runs Ansible: the pictures Homepage, Caddy and the docs website share
+assets_path: "{{ inventory_dir }}/../assets"
+
 homelab_user: "{{ ansible_user }}"
 homelab_uid: 1000
 

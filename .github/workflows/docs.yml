@@ -9,6 +9,7 @@ on:
     paths:
       - "README.md"
       - "docs/**"
+      - "assets/**"
       - "zensical.toml"
       - "scripts/docs/**"
       - "ansible/group_vars/all/theme.yml"

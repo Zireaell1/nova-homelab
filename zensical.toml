@@ -42,6 +42,8 @@ nav = [
 [project.theme]
 language = "en"
 font = false
+logo = "assets/nova/favicon.svg"
+favicon = "assets/nova/favicon.svg"
 features = [
   "navigation.tabs",
   "navigation.sections",

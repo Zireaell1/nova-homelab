@@ -16,6 +16,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "docs"
+ASSETS = ROOT / "assets"
 OUT = ROOT / "build" / "docs"
 GITHUB = "https://github.com/Zireaell1/nova-homelab"
 THEME = ROOT / "ansible" / "group_vars" / "all" / "theme.yml"
@@ -56,10 +57,12 @@ def on_github(repo_path: str) -> str:
 def map_target(target: str, from_readme: bool) -> str:
     if EXTERNAL.match(target):
         return target
+    shared = target if from_readme else target.removeprefix("../")
+    if shared.startswith("assets/") and (ROOT / shared).is_file():
+        return shared
     if from_readme:
-        if target.startswith("docs/"):
-            return target.removeprefix("docs/")
-        return on_github(target)
+        docs_page = target.startswith("docs/")
+        return target.removeprefix("docs/") if docs_page else on_github(target)
     if target.startswith("../"):
         rest = target.removeprefix("../")
         if rest.split("#", 1)[0] == "README.md":
@@ -177,6 +180,7 @@ def main() -> int:
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SRC, OUT)
+    shutil.copytree(ASSETS, OUT / "assets", dirs_exist_ok=True)
     for page in sorted(OUT.glob("*.md")):
         text = SWATCHES.sub(lambda _: swatches(), page.read_text(encoding="utf-8"))
         page.write_text(

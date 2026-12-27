@@ -36,7 +36,7 @@ def check() -> list[str]:
     ]
     for role in THEMED_ROLES:
         for f in sorted((ROLES / role).rglob("*")):
-            if not f.is_file() or "/icons/" in f.as_posix():
+            if not f.is_file():
                 continue
             for n, line in enumerate(
                 f.read_text(encoding="utf-8", errors="replace").splitlines(), 1

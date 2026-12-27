@@ -4,6 +4,12 @@ Nova has one colour palette, kept in [`theme.yml`](../ansible/group_vars/all/the
 
 `make preview` (from `ansible/`) renders every themed file and a page of swatches into `.cache/preview`, to try colours without deploying anything.
 
+## The logo
+
+<img src="../assets/nova/favicon.svg" width="96" alt="Nova's logo: a four-point star with a tilted ring">
+
+The logo and the favicon are two SVG files in [`assets/nova`](../assets/nova). Homepage, Caddy's own pages and this website all use them from there.
+
 ## The palette
 
 <!-- swatches: replaced by scripts/docs/prepare_site.py with swatches from theme.yml when the site is built -->

@@ -2,3 +2,5 @@
 caddy_local_image: "localhost/custom-caddy"
 
 caddy_local_tag: "{{ caddy_version }}-cloudflare-{{ caddy_cloudflare_dns_version }}"
+
+caddy_favicon: "data:image/svg+xml,{{ lookup('ansible.builtin.file', assets_path ~ '/nova/favicon.svg') | urlencode }}"

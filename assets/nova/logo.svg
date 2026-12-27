@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Nova</title>
+  <ellipse cx="128" cy="128" rx="106" ry="34" transform="rotate(-22 128 128)"
+           fill="none" stroke="#5b8cff" stroke-width="6"/>
+  <path d="M128 10 Q132 124 246 128 Q132 132 128 246 Q124 132 10 128 Q124 124 128 10 Z"
+        fill="#e8f1ff" stroke="#0d1117" stroke-width="12" paint-order="stroke" stroke-linejoin="round"/>
+</svg>
