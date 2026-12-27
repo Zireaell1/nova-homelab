@@ -27,9 +27,10 @@ function cheat --description "Commands worth remembering on this machine"
 
     if command -q homelab-restore
         __cheat_group Backup \
+            "homelab-backup|start the nightly backup now (asks first)" \
+            "homelab-backup --status|the last run, and the next one" \
             "homelab-restore --list|snapshots, free space, what can be restored" \
-            "homelab-restore <target>|restore it into a new folder" \
-            "journalctl --user -u homelab-backup -e|log of the last backup"
+            "homelab-restore <target>|restore it into a new folder"
     end
 
     if command -q vm

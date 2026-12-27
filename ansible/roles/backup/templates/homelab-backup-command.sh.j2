@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+#
+# {{ ansible_managed | default('Managed by Ansible (nova-homelab)') }}
+#
+#   homelab-backup             start the nightly backup now
+#   homelab-backup --status    the last run, the next one, and whether one is running
+#   homelab-backup --log       follow the log
+#
+# Only starts homelab-backup.service, so a run by hand is the same as the nightly one.
+# The backup itself is homelab-backup.sh.
+
+set -euo pipefail
+
+UNIT=homelab-backup
+BACKUP_MOUNT={{ backup_mount | quote }}
+METRICS={{ textfile_metrics_path | quote }}
+STOPS={{ backup_targets | selectattr('stop', 'defined') | selectattr('stop') | map(attribute='name') | join(', ') | quote }}
+OWNER_UID={{ homelab_uid | quote }}
+XDG_RUNTIME_DIR="/run/user/$(id -u)"
+export XDG_RUNTIME_DIR
+
+die() { echo "homelab-backup: $*" >&2; exit 1; }
+usage() { sed -n '/^#   homelab-backup /s/^#   //p' "$0"; }
+prop() { systemctl --user show --property="$2" --value "$1"; }
+
+running() {
+    case "$(prop "$1.service" ActiveState)" in
+        active | activating | deactivating | reloading) return 0 ;;
+    esac
+    return 1
+}
+
+# metric FILE NAME: the value of a metric without labels
+metric() { sed -n "s/^$2 //p" "$METRICS/$1" 2>/dev/null || true; }
+
+status() {
+    local file="$METRICS/homelab_backup_unit.prom" result="" stages="" next
+    if running "$UNIT"; then
+        echo "Now:      running since $(prop "$UNIT.service" InactiveExitTimestamp)"
+    else
+        echo "Now:      not running"
+    fi
+
+    result=$(sed -n 's/^homelab_backup_unit_success{result="\(.*\)"}.*/\1/p' "$file" 2>/dev/null) || true
+    if [ -n "$result" ]; then
+        echo "Last run: $(date -r "$file" '+%a %F %H:%M'), $([ "$result" = success ] && echo ok || echo "FAILED (${result})")"
+        case "$result" in
+            success | exit-code | timeout)
+                stages=$(journalctl --user -u "$UNIT" --since "@$(($(date -r "$file" +%s) - 600))" \
+                    -g 'Backup (routine|finished)' -n 1 -o cat -q --no-pager 2>/dev/null) || true ;;
+        esac
+        [ -z "$stages" ] || echo "Summary:  ${stages#\[*\] }"
+    else
+        echo "Last run: none yet"
+    fi
+
+    next=$(prop "$UNIT.timer" NextElapseUSecRealtime)
+    echo "Next:     ${next:-not planned (is ${UNIT}.timer running?)}"
+}
+
+start() {
+    local down answer=""
+    ! running "$UNIT" || die "already running: homelab-backup --log"
+    ! running homelab-restore || die "a restore is running; wait for it: journalctl --user -u homelab-restore -f"
+    mountpoint -q "$BACKUP_MOUNT" || die "${BACKUP_MOUNT} is not mounted"
+
+    down=$(metric homelab_backup.prom homelab_backup_services_downtime_seconds)
+    echo "This stops for the snapshot${down:+ (last time ${down} s)}: ${STOPS}"
+    read -r -p "Start the backup now? [y/N] " answer || echo
+    [[ "$answer" == [yY]* ]] || die "not started"
+
+    systemctl --user start --no-block "$UNIT.service"
+    echo "Started. It keeps going when you log out."
+    echo "Follow it: homelab-backup --log   How it ended: homelab-backup --status"
+}
+
+[ "$(id -u)" = "$OWNER_UID" ] || die "run it as {{ homelab_user }} (uid ${OWNER_UID}), without sudo"
+[ $# -le 1 ] || { usage >&2; exit 1; }
+case "${1:-}" in
+    "") start ;;
+    --status) status ;;
+    --log) exec journalctl --user -u "$UNIT" -n 20 -f ;;
+    -h | --help) usage ;;
+    *) usage >&2; die "unknown option $1" ;;
+esac

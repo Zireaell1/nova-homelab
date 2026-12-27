@@ -140,6 +140,31 @@
     mode: "0700"
     validate: "bash -n %s"
 
+- name: Install the homelab-backup command
+  ansible.builtin.template:
+    src: homelab-backup-command.sh.j2
+    dest: "{{ user_bin_path }}/homelab-backup"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0700"
+    validate: "bash -n %s"
+
+- name: Create the fish completions directory
+  ansible.builtin.file:
+    path: "{{ user_config_path }}/fish/completions"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+
+- name: Install Tab completion for homelab-backup
+  ansible.builtin.template:
+    src: homelab-backup.fish.j2
+    dest: "{{ user_config_path }}/fish/completions/homelab-backup.fish"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+
 - name: Deploy the nightly backup service
   ansible.builtin.template:
     src: "homelab-backup.service.j2"

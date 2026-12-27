@@ -109,8 +109,9 @@ The repo has CI tests for backing up and restoring, which can catch problems ear
 
 ```bash
 make nova_backup                                # (laptop) run the nightly backup now and wait for it
-journalctl --user -u homelab-backup -n 1        # (server) how the last run ended, stage by stage
-journalctl --user -u homelab-backup -f          # follow a running backup
+homelab-backup                                  # (server) the same, asks first and doesn't wait
+homelab-backup --status                         # how the last run ended, stage by stage, and when the next one is
+homelab-backup --log                            # follow a running backup
 homelab-restore --list                          # snapshots, free space, the targets
 ```
 
