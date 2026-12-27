@@ -1,4 +1,33 @@
 ---
+- name: Configure the primary interface (public zone, Pi-hole for DNS with Quad9 as a fallback)
+  community.general.nmcli:
+    conn_name: "{{ primary_network_interface_name }}"
+    ifname: "{{ primary_network_interface_name }}"
+    type: ethernet
+    zone: public
+    dns4: "{{ ['127.0.0.1'] + dns_upstreams }}"
+    dns4_ignore_auto: true
+    state: present
+    conn_reload: true
+  notify: Apply primary network interface changes
+
+- name: Configure second isolated network interface
+  community.general.nmcli:
+    conn_name: "{{ secondary_network_interface_name }}"
+    ifname: "{{ secondary_network_interface_name }}"
+    type: ethernet
+    ip4: "{{ vault_secondary_ip }}/24"
+    method4: manual
+    zone: isolated
+    state: present
+    conn_reload: true
+  notify: Apply secondary network interface changes
+
+- name: Remove the default connection
+  community.general.nmcli:
+    conn_name: "Wired connection 1"
+    state: absent
+
 - name: Check current primary interface ethtool UDP GRO settings
   ansible.builtin.command: "nmcli -g ethtool.feature-rx-udp-gro-forwarding connection show '{{ primary_network_interface_name }}'"
   register: network_primary_current_gro
@@ -27,35 +56,6 @@
     ethtool.feature-rx-gro-list off
   when: "'on' not in network_secondary_current_gro.stdout"
   changed_when: true
-  notify: Apply secondary network interface changes
-
-- name: Remove the default connection
-  community.general.nmcli:
-    conn_name: "Wired connection 1"
-    state: absent
-
-- name: Configure the primary interface (public zone, Pi-hole for DNS with Quad9 as a fallback)
-  community.general.nmcli:
-    conn_name: "{{ primary_network_interface_name }}"
-    ifname: "{{ primary_network_interface_name }}"
-    type: ethernet
-    zone: public
-    dns4: "{{ ['127.0.0.1'] + dns_upstreams }}"
-    dns4_ignore_auto: true
-    state: present
-    conn_reload: true
-  notify: Apply primary network interface changes
-
-- name: Configure second isolated network interface
-  community.general.nmcli:
-    conn_name: "{{ secondary_network_interface_name }}"
-    ifname: "{{ secondary_network_interface_name }}"
-    type: ethernet
-    ip4: "{{ vault_secondary_ip }}/24"
-    method4: manual
-    zone: isolated
-    state: present
-    conn_reload: true
   notify: Apply secondary network interface changes
 
 - name: Check Wi-Fi status

@@ -17,7 +17,7 @@ Of course, this doesn't mean Fedora is the definitive "best" choice. I can't spe
 
 When I originally installed Fedora, I messed up the partitioning and didn't set up `/home` as a separate LVM (Logical Volume) right away. I had to improvise and set it up manually via the command line later, which was a huge pain and is obviously not covered by the Ansible automation.
 
-Let me save you the headache: **do it directly in the Fedora GUI installer!** It is by far the easiest way to handle it. Note that my Ansible scripts (**hardware** role) *assume* `/home` is already set up as its own LVM volume, so do not skip this.
+Let me save you the headache: **do it directly in the Fedora GUI installer!** It is by far the easiest way to handle it. Note that my Ansible scripts (**hardware** role) *assume* `/home` is already set up as its own LVM volume, so do not skip this. (If it isn't, the role stops before it changes any disk.)
 
 ## The Installation Config
 

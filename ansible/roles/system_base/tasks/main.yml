@@ -72,6 +72,8 @@
       - git
       - jq
       - openssl
+      - policycoreutils-python-utils
+      - python3-libsemanage
     state: present
 
 - name: Remove Cockpit MOTD/issue banner

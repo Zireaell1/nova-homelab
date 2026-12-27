@@ -7,6 +7,22 @@
     state: present
     persistent: present
 
+- name: Stop unless /home is already on its own logical volume
+  ansible.builtin.assert:
+    that: hardware_home_device in hardware_home_mounted
+    fail_msg: >-
+      /home is mounted from {{ hardware_home_mounted | first | default('the root filesystem') }},
+      not from {{ hardware_home_device }}. Fix the partitioning first (docs/02).
+    quiet: true
+  vars:
+    hardware_home_device: "/dev/mapper/{{ hardware_vg_name | replace('-', '--') }}-{{ item.name | replace('-', '--') }}"
+    hardware_home_mounted: >-
+      {{ ansible_facts['mounts'] | selectattr('mount', 'eq', '/home') | map(attribute='device') | list }}
+  loop: "{{ hardware_target_lvs }}"
+  when: item.mount_path | default('') == '/home'
+  loop_control:
+    label: "{{ item.name }}"
+
 - name: Ensure Logical Volumes exist and are sized correctly
   community.general.lvol:
     vg: "{{ hardware_vg_name }}"
