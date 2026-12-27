@@ -81,6 +81,99 @@ groups:
           notification_settings:
             receiver: Discord
 
+        - uid: pihole_lists_stale
+          title: Pi-hole Lists Not Updating
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: "{{ grafana_prometheus_datasource_name }}"
+              model:
+                editorMode: code
+                expr: (time() - homelab_pihole_lists_updated_timestamp_seconds) / 86400 > 9
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          isPaused: false
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pi-hole last rebuilt its block lists {{ '{{' }} printf `%.0f` $values.A.Value {{ '}}' }} days ago (normally every Sunday)."
+            impact: "Blocking still works, but with old lists."
+            action: "Run it by hand and read the output: `podman exec pihole pihole -g`"
+          notification_settings:
+            receiver: Discord
+
+        - uid: pihole_list_failed
+          title: Pi-hole List Failed To Download
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: "{{ grafana_prometheus_datasource_name }}"
+              model:
+                editorMode: code
+                expr: homelab_pihole_list_failed == 1
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          isPaused: false
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pi-hole could not download {{ '{{' }} $labels.list {{ '}}' }}."
+            impact: "It keeps using the copy from before, if there is one."
+            action: "Try again: `podman exec pihole pihole -g` · if it keeps failing, the list has moved or closed: replace it in Pi-hole's UI, under Lists"
+          notification_settings:
+            receiver: Discord
+
+        - uid: pihole_lists_collector_failed
+          title: Pi-hole List Collector Failed
+          condition: B
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: "{{ grafana_prometheus_datasource_name }}"
+              model:
+                editorMode: code
+                expr: homelab_pihole_lists_collector_success == 0
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - {{ fires_on_every_series }}
+          noDataState: OK
+          execErrState: Error
+          isPaused: false
+          labels:
+            severity: warning
+          annotations:
+            summary: "The Pi-hole block list check failed."
+            impact: "`pihole_lists_stale` and `pihole_list_failed` are blind."
+            action: "`journalctl --user -u homelab-pihole-lists.service -n 20`"
+          notification_settings:
+            receiver: Discord
+
         - uid: host_oom_kill
           title: Kernel OOM Kill
           condition: B

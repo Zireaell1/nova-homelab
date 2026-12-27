@@ -56,6 +56,7 @@ gantt
 | 03:00 | Pending-updates check, both hosts (reads only the local package cache) | systemd timer | seconds |
 | Sunday, a random time 03:00–05:00 | Pi-hole rebuilds its block lists (gravity) | Pi-hole's own cron | minutes |
 | 04:45 | Orion restarts, only if an update needs it | systemd timer on Orion | a minute or two |
+| 06:00 | Check that Pi-hole's block lists are up to date | systemd timer | seconds |
 | all day | Certificate check (every 6 h), device-backup check (hourly), package metadata refresh | timers | seconds |
 | Sunday 01:55–02:50 | Maintenance window: network devices may restart; their alerts are muted (`weekly-maintenance` in `contact-points.yml.j2`) | Grafana mute timing | - |
 

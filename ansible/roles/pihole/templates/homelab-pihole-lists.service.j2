@@ -1,0 +1,9 @@
+[Unit]
+Description=Export Pi-hole block list metrics
+
+RequiresMountsFor={{ stacks_path }}/pihole/etc-pihole
+
+[Service]
+Type=oneshot
+ExecStart={{ user_bin_path }}/homelab-pihole-lists.py {{ stacks_path }}/pihole/etc-pihole/gravity.db {{ textfile_metrics_path }}
+TimeoutStartSec=120

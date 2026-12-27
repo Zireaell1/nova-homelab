@@ -1,0 +1,10 @@
+[Unit]
+Description=Timer for Pi-hole block list metrics
+
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+OnStartupSec=5min
+
+[Install]
+WantedBy=timers.target

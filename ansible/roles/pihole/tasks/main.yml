@@ -1,4 +1,20 @@
 ---
+- name: Create the script directory
+  ansible.builtin.file:
+    path: "{{ user_bin_path }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+
+- name: Deploy the block list collector
+  ansible.builtin.copy:
+    src: homelab-pihole-lists.py
+    dest: "{{ user_bin_path }}/homelab-pihole-lists.py"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+
 - name: Deploy Pi-hole
   ansible.builtin.include_role:
     name: podman_service
@@ -16,4 +32,7 @@
         mode: "0600"
         no_log: true
     podman_service_quadlets: ["pihole.container"]
+    podman_service_units:
+      - homelab-pihole-lists.service
+      - homelab-pihole-lists.timer
     podman_service_images: ["{{ pihole_image }}:{{ pihole_version }}"]
