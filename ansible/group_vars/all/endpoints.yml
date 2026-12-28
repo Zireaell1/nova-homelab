@@ -18,6 +18,7 @@ service_endpoints:
   files: { subdomain: files }
   immich: { subdomain: immich }
   paperless: { subdomain: paperless }
+  llm: { subdomain: chat }
   camera_doorbell: { subdomain: camera-doorbell }
   camera_front: { subdomain: camera-front }
   camera_back: { subdomain: camera-back }

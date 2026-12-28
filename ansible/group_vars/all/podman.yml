@@ -38,6 +38,7 @@ podman_networks:
     caddy: true
     egress: false
     routes: ["{{ host_svc_address }}/32"]
+  - { name: llm, id: 22, caddy: true, egress: false }
   # Backends
   - { name: authelia-backend, id: 30, internal: true, ifname: pn-authelia-be }
   - { name: immich-backend, id: 31, internal: true, ifname: pn-immich-be }

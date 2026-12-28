@@ -32,6 +32,7 @@ Here is everything that runs, in one place. The details are in the chapters link
 | OpenRGB | Case LEDs | - | No | [01](01-hardware-and-rack.md) |
 | Immich | Photos | Its own | Yes (live, plus its own database dump) | [08](08-photos-and-documents.md) |
 | Paperless | Documents | OIDC through Authelia | Yes (stopped) | [08](08-photos-and-documents.md) |
+| llama.cpp | A language model that runs locally, with a chat page | Authelia, two-factor | No (the model can be downloaded again) | - |
 | Grafana, Prometheus, Loki, Alloy | Monitoring | Authelia, two-factor | No (dashboards and rules in the repo, history isn't kept) | [10](10-monitoring.md) |
 | NUT | The UPS | - | No (config in the repo) | [10](10-monitoring.md) |
 | rest-server | Backups of the other devices | A user per device | It *is* backup data (the cloud tier goes to B2) | [11](11-backups-and-restore.md) |

@@ -62,6 +62,11 @@ hardware_target_lvs: # [site]
     size: 100g
     mount_path: "{{ vm_path }}"
     manage_fs_and_mount: true
+  - name: llm
+    size: 40g
+    mount_path: "{{ llm_path }}"
+    manage_fs_and_mount: true
+    rootless: true
 
 hardware_vg_name: "fedora_{{ nova_hostname }}" # [install]
 

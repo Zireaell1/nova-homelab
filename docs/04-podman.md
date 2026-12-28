@@ -132,9 +132,9 @@ flowchart LR
     classDef netopen fill:#f1f3f5,stroke:#c92a2a,color:#5c1010,stroke-width:2px
 ```
 
-Boxes are containers, coloured by what they can reach: 🟩 nothing outside · 🟨 only named addresses · 🟥 the internet. A container can reach as much as its most open network allows. Hexagons are the networks shared by more than one container (Caddy aside); a red outline means that network itself has a way out to the internet, which every container on it gets too. `★` means the container also has its own front-door network, shared only with Caddy. The thick red line is Prometheus reaching into another stack: only `nut-exporter` is left, an exporter and nothing else. Not drawn, because they share a network with nobody but Caddy: Authelia's front door, Homepage, Vaultwarden, restic, the scanner bridge, and Pi-hole (which uses the host's network stack).
+Boxes are containers, coloured by what they can reach: 🟩 nothing outside · 🟨 only named addresses · 🟥 the internet. A container can reach as much as its most open network allows. Hexagons are the networks shared by more than one container (Caddy aside); a red outline means that network itself has a way out to the internet, which every container on it gets too. `★` means the container also has its own front-door network, shared only with Caddy. The thick red line is Prometheus reaching into another stack: only `nut-exporter` is left, an exporter and nothing else. Not drawn, because they share a network with nobody but Caddy: Authelia's front door, Homepage, Vaultwarden, restic, llama.cpp, the scanner bridge, and Pi-hole (which uses the host's network stack).
 
-**Metrics through Caddy.** Prometheus reads Authelia, Frigate, Home Assistant, Immich and restic through Caddy's internal `:9091` site, one fixed path per target (`/frigate/metrics` -> `frigate:5000/api/metrics`, and so on), so it never joins their networks: it can't reach anything of theirs but the metrics, and none of them can reach Prometheus. `via="caddy"` marks these jobs.
+**Metrics through Caddy.** Prometheus reads Authelia, Frigate, Home Assistant, Immich, llama.cpp and restic through Caddy's internal `:9091` site, one fixed path per target (`/frigate/metrics` -> `frigate:5000/api/metrics`, and so on), so it never joins their networks: it can't reach anything of theirs but the metrics, and none of them can reach Prometheus. `via="caddy"` marks these jobs.
 
 <details>
 <summary>Every network and who is on it</summary>
@@ -153,6 +153,7 @@ Boxes are containers, coloured by what they can reach: 🟩 nothing outside · �
 | `loki` | 🟩 | caddy, loki |
 | `grafana` | 🟥 | caddy, grafana |
 | `paperless` | 🟨 | caddy, paperless |
+| `llm` | 🟩 | caddy, llm |
 | `authelia-backend` | 🟩 | authelia, authelia-postgres, authelia-redis |
 | `immich-backend` | 🟩 | immich, immich-postgres, immich-redis |
 | `monitoring-backend` | 🟩 | grafana, loki, prometheus |

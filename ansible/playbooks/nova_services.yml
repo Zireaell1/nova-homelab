@@ -77,6 +77,8 @@
       tags: ["immich", "services"]
     - role: paperless
       tags: ["paperless", "services"]
+    - role: llm
+      tags: ["llm", "services"]
 
     # --- Access control ---
     - role: authelia

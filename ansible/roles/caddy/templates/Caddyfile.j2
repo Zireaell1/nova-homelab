@@ -145,6 +145,11 @@ http://{{ vault_primary_ip }}, http://{{ vault_tailscale_ip }} {
 		rewrite * /metrics
 		reverse_proxy immich:8082
 	}
+
+	handle /llm/metrics {
+		rewrite * /metrics
+		reverse_proxy llm:8080
+	}
 }
 
 # ===============================================================================
@@ -309,6 +314,20 @@ http://{{ vault_primary_ip }}, http://{{ vault_tailscale_ip }} {
 
 	import authelia_middleware_basic
 	reverse_proxy paperless:8000
+}
+
+{{ service_endpoints['llm']['subdomain'] }}.{{ vault_domain }} {
+	import standard
+	import secure_headers
+
+	handle /metrics {
+		abort
+	}
+
+	handle {
+		import authelia_middleware_basic
+		reverse_proxy llm:8080
+	}
 }
 
 {{ service_endpoints['pihole']['subdomain'] }}.{{ vault_domain }} {

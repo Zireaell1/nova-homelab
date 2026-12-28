@@ -229,6 +229,13 @@
       ]
     },
     {
+      "description": "llama.cpp: releases only (vX.Y.Z).",
+      "matchDepNames": [
+        "ghcr.io/ggml-org/llama.cpp"
+      ],
+      "versioning": "semver"
+    },
+    {
       "description": "OpenRGB: stable releases only (release_X.Y[.Z]).",
       "matchDepNames": [
         "openrgb"

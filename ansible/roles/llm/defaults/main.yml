@@ -1,0 +1,40 @@
+---
+llm_memory_limit: "14g"
+
+llm_threads: 6
+
+# Tokens one conversation can hold
+llm_context_size: 16384
+
+# RAM for conversations that are not open right now, in MiB
+llm_cache_ram_mib: 1024
+
+# Snapshots of the open conversation, so a change near its end doesn't mean reading it all again.
+llm_context_checkpoints: 4
+
+# After this long without a message the model leaves the RAM; the next message loads it again
+llm_sleep_after_seconds: 1800
+
+# The API without Authelia, only on Nova itself
+llm_local_port: 8099
+
+# One key of llm_models
+llm_model: "gemma-4-12b"
+
+# Only the selected model is downloaded, from huggingface.co. To add one: the page of the file
+# there shows its commit and SHA256, the model's front page the recommended temperature.
+llm_models:
+  gemma-4-12b:
+    repo: "google/gemma-4-12B-it-qat-q4_0-gguf"
+    commit: "ef7b15515d7ed7f34305a08edb5717e7989d6dc9"
+    file: "gemma-4-12b-it-qat-q4_0.gguf"
+    sha256: "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+    temperature: 1.0
+    top_k: 64
+    top_p: 0.95
+
+# https://github.com/ggml-org/llama.cpp
+llm_image: "ghcr.io/ggml-org/llama.cpp"
+
+# renovate: datasource=github-releases depName=ghcr.io/ggml-org/llama.cpp packageName=ggml-org/llama.cpp
+llm_version: "v1.2.0"

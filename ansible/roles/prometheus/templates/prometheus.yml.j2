@@ -76,3 +76,11 @@ scrape_configs:
         labels:
           instance: immich:8082
           via: caddy
+
+  - job_name: 'llm'
+    metrics_path: /llm/metrics
+    static_configs:
+      - targets: ['{{ podman_caddy_ips['prometheus'] }}:9091']
+        labels:
+          instance: llm:8080
+          via: caddy

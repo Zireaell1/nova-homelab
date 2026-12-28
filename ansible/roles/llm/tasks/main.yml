@@ -1,0 +1,46 @@
+---
+- name: Check that the selected model exists
+  ansible.builtin.assert:
+    that: llm_model in llm_models
+    fail_msg: "llm_model is {{ llm_model }}, but llm_models only has {{ llm_models | join(', ') }}"
+    quiet: true
+
+- name: Create the model directory
+  ansible.builtin.file:
+    path: "{{ llm_path }}/models"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+
+- name: Look for the model file
+  ansible.builtin.stat:
+    path: "{{ llm_path }}/models/{{ llm_models[llm_model].file }}"
+    get_checksum: false
+  register: llm_model_file
+
+- name: Download the model
+  ansible.builtin.get_url:
+    url: "https://huggingface.co/{{ llm_models[llm_model].repo }}/resolve/{{ llm_models[llm_model].commit }}/{{ llm_models[llm_model].file }}"
+    dest: "{{ llm_path }}/models/{{ llm_models[llm_model].file }}"
+    checksum: "sha256:{{ llm_models[llm_model].sha256 }}"
+    tmp_dest: "{{ llm_path }}/models"
+    timeout: 60
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+  async: 10800
+  poll: 15
+  when:
+    - not llm_model_file.stat.exists
+    - not ansible_check_mode
+
+- name: Deploy the LLM server
+  ansible.builtin.include_role:
+    name: podman_service
+  vars:
+    podman_service_name: llm
+    podman_service_dirs:
+      - "{{ llm_path }}/models"
+    podman_service_quadlets: ["llm.container"]
+    podman_service_images: ["{{ llm_image }}:server-{{ llm_version }}"]

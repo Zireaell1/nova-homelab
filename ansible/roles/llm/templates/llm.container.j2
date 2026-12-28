@@ -1,0 +1,83 @@
+[Unit]
+Description=LLM server (llama.cpp)
+Documentation=https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
+
+RequiresMountsFor={{ llm_path }}
+
+[Container]
+# --- Image / Exec ---
+Image={{ llm_image }}:server-{{ llm_version }}
+ContainerName=llm
+StopTimeout=30
+
+# The one setting without an environment variable
+Exec=--sleep-idle-seconds {{ llm_sleep_after_seconds }}
+
+# --- Identity / Namespaces ---
+UserNS=keep-id:uid=1000,gid=1000
+User=1000:1000
+
+# --- Security / Capabilities ---
+DropCapability=all
+NoNewPrivileges=true
+ReadOnly=true
+
+# --- Resource Limits ---
+Memory={{ llm_memory_limit }}
+
+# --- Storage ---
+Volume={{ llm_path }}/models:/models:ro,Z
+
+# --- Networking ---
+PublishPort=127.0.0.1:{{ llm_local_port }}:8080
+
+Network=llm.network:ip={{ podman_service_ips['llm'] }}
+
+# --- Configuration / Env ---
+Timezone={{ timezone }}
+
+Environment=TZ={{ timezone }}
+
+# Model
+Environment=LLAMA_ARG_MODEL=/models/{{ llm_models[llm_model].file }}
+Environment=LLAMA_ARG_ALIAS={{ llm_model }}
+Environment=LLAMA_ARG_OFFLINE=true
+
+# Memory and speed. One conversation at a time gets the whole context
+Environment=LLAMA_ARG_THREADS={{ llm_threads }}
+Environment=LLAMA_ARG_CTX_SIZE={{ llm_context_size }}
+Environment=LLAMA_ARG_N_PARALLEL=1
+Environment=LLAMA_ARG_CACHE_RAM={{ llm_cache_ram_mib }}
+Environment=LLAMA_ARG_CTX_CHECKPOINTS={{ llm_context_checkpoints }}
+
+# Answers. Without thinking the first word comes much sooner
+Environment=LLAMA_ARG_REASONING=off
+Environment=LLAMA_ARG_TEMPERATURE={{ llm_models[llm_model].temperature }}
+Environment=LLAMA_ARG_TOP_K={{ llm_models[llm_model].top_k }}
+Environment=LLAMA_ARG_TOP_P={{ llm_models[llm_model].top_p }}
+
+# Only its own chat page may use the API from a browser
+Environment=LLAMA_ARG_CORS_ORIGINS=https://{{ service_endpoints['llm']['subdomain'] }}.{{ vault_domain }}
+
+# Endpoints. /slots would show the conversations
+Environment=LLAMA_ARG_ENDPOINT_METRICS=true
+Environment=LLAMA_ARG_ENDPOINT_SLOTS=false
+
+HealthCmd=["curl", "-fsS", "--max-time", "5", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+HealthInterval=60s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=180s
+
+[Service]
+Restart=always
+RestartSec=10
+RestartSteps=5
+RestartMaxDelaySec=5min
+TimeoutStartSec=900
+TimeoutStopSec=40
+
+CPUWeight=20
+
+[Install]
+WantedBy=default.target

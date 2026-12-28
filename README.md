@@ -40,6 +40,7 @@ Everything is deployed by Ansible: the services as rootless Podman Quadlets, plu
 * **[Security](docs/06-security-services.md):** [Caddy](https://caddyserver.com/) (reverse proxy, certificates via Cloudflare DNS) · [Pi-hole](https://pi-hole.net/) · [Authelia](https://www.authelia.com/) · [Vaultwarden](https://github.com/dani-garcia/vaultwarden/)
 * **[Smart home & CCTV](docs/07-smart-home-cctv-services.md):** [Home Assistant](https://www.home-assistant.io/) · [Frigate](https://frigate.video/) · [Zigbee2MQTT](https://www.zigbee2mqtt.io/) · [Mosquitto](https://mosquitto.org/)
 * **[Photos & documents](docs/08-photos-and-documents.md):** [Immich](https://immich.app/) · [Paperless-ngx](https://docs.paperless-ngx.com/) (with a small bridge that scans straight from the printer's feeder)
+* **Local language model:** [llama.cpp](https://github.com/ggml-org/llama.cpp), on the CPU and without internet
 * **[Remote access](docs/09-networking-and-remote-access.md):** [Tailscale](https://tailscale.com/)
 * **[Monitoring](docs/10-monitoring.md):** [Grafana](https://grafana.com/) · [Prometheus](https://prometheus.io/) · [Loki](https://grafana.com/oss/loki/) · [Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/) · [NUT](https://networkupstools.org/) with [NUT Exporter](https://github.com/DRuggeri/nut_exporter)
 * **[Backups](docs/11-backups-and-restore.md):** restic every night into a local repository and Backblaze B2, [rest-server](https://github.com/restic/rest-server/) for the other devices, `homelab-restore`, tested in CI
