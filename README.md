@@ -59,7 +59,7 @@ Everything is deployed by Ansible: the services as rootless Podman Quadlets, plu
 ```bash
 git clone https://github.com/Zireaell1/nova-homelab.git
 cd nova-homelab/ansible
-make deps    # creates .venv from uv.lock and installs the Galaxy collections into .collections
+make deps    # creates .venv from uv.lock and installs the Ansible collections into .collections
 ```
 
 **2. Configuration (Inventory, Variables & Secrets):**

@@ -20,7 +20,7 @@ If you look inside the `ansible/` directory, here is how everything is organized
 * **`host_vars/`** - Facts about one specific machine (disk UUIDs, network interface names, USB device paths, Nova's virtual machines).
 * **`ansible.cfg`** - The configuration used when executing Ansible against the server (and by CI).
 * **`Makefile`** - Short commands for running the playbooks (`make nova_services t=grafana`) and the checks.
-* **`requirements.yml`** - Defines external Ansible Galaxy collections required to make this work. `make deps` installs them.
+* **`requirements.yml`** - Defines the external Ansible collections required to make this work, pinned to commits of their source repos. `make deps` installs them.
 * **`site.yml`** - The master playbook that executes basically everything.
 * **`playbooks/`** - The directory containing all the individual, split playbooks.
 

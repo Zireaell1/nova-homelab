@@ -1,10 +1,22 @@
 ---
 collections:
-  - name: community.general
-    version: "14.0.1"
-  - name: containers.podman
-    version: "1.21.2"
-  - name: ansible.posix
-    version: "2.2.2"
-  - name: community.libvirt
-    version: "2.4.0"
+  # renovate: datasource=github-releases depName=community.general packageName=ansible-collections/community.general
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: "bfe334c57c3962b6660bfdad1b589cc04223e58a" # 14.0.1
+  # renovate: datasource=github-tags depName=community.library_inventory_filtering_v1 packageName=ansible-collections/community.library_inventory_filtering
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: "5f70dd8678885157cb186e8b64382a30cab3e12f" # 1.1.5
+  # renovate: datasource=github-tags depName=containers.podman packageName=containers/ansible-podman-collections
+  - name: https://github.com/containers/ansible-podman-collections.git
+    type: git
+    version: "ce4ffb26664ff016927abe6e1afa2f7aa1957d2d" # 1.21.2
+  # renovate: datasource=github-releases depName=ansible.posix packageName=ansible-collections/ansible.posix
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: "e98d9a0756458be1ac710988498000973889075c" # 2.2.2
+  # renovate: datasource=github-releases depName=community.libvirt packageName=ansible-collections/community.libvirt
+  - name: https://github.com/ansible-collections/community.libvirt.git
+    type: git
+    version: "fe210d5a8e61e1d37ee137b24439c9d5455007fe" # 2.4.0
