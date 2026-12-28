@@ -17,7 +17,9 @@ docs = [
 
 [tool.uv]
 required-version = ">=0.13.0"
-exclude-newer = "7 days"
+exclude-newer = "30 days"
+# Locked before the 30 days; delete this line after 2027-01-18
+exclude-newer-package = { bracex = "7 days", zensical = "7 days", zensical-ui = "7 days" }
 python-preference = "only-managed"
 
 [tool.ruff]

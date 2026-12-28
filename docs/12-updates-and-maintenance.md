@@ -20,21 +20,21 @@ Nothing on the server updates itself automatically.
 caddy_version: "2.11.9"
 ```
 
-Some things Renovate finds on its own, without any comment: the Python tools in [`pyproject.toml`](../pyproject.toml) and [`uv.lock`](../uv.lock) (ansible-core, ansible-lint, yamllint), the Ansible collections in [`requirements.yml`](../ansible/requirements.yml), and the GitHub Actions in the CI workflow. The whole configuration is in [`renovate.json`](../renovate.json).
+Some things Renovate finds on its own, without any comment: the Python tools in [`pyproject.toml`](../pyproject.toml) and [`uv.lock`](../uv.lock) (ansible-core, ansible-lint, yamllint) and the GitHub Actions in the CI workflow. The Ansible collections in [`requirements.yml`](../ansible/requirements.yml) have the comment too: they are installed straight from their source repos, pinned to a commit. The whole configuration is in [`renovate.json`](../renovate.json).
 
 Renovate keeps the pending updates on its [Dependency Dashboard](https://github.com/Zireaell1/nova-homelab/issues/4) until the 1st of the month. When that day comes, it opens a PR for everything that was waiting for the schedule. The dashboard also has a checkbox for each update, so I can trigger a PR earlier by hand.
 
-For safety, against supply-chain attacks or simply first-day bugs, Renovate only offers versions that were released **at least 7 days ago**. Images from the GitHub Container Registry (`ghcr.io`) don't publish release dates, so for those Renovate reads the version and its date from the project's GitHub releases instead (that's why their comments say `github-releases`). A release without a matching image happens now and then, so CI checks that the image really exists. Python packages wait too, including the ones that only come along with others: `exclude-newer` in `pyproject.toml` (the same 7 days: change both together).
+For safety, against supply-chain attacks or simply first-day bugs, Renovate only offers versions that were released **at least 21 days ago**. For what runs on my Mac next to the secrets (Ansible, its collections, the linters) and for the GitHub Actions it's 60 days. Images from the GitHub Container Registry (`ghcr.io`) don't publish release dates, so for those Renovate reads the version and its date from the project's GitHub releases instead (that's why their comments say `github-releases`). A release without a matching image happens now and then, so CI checks that the image really exists. Python packages wait too, including the ones that only come along with others: `exclude-newer` in `pyproject.toml` (30 days).
 
 There are a few exceptions to the rules above:
 
-* **The front door** (Caddy, its Cloudflare plugin, Authelia and Vaultwarden): patch releases come any day, after 3 days instead of 7. Security fixes for what guards everything else shouldn't wait a whole month.
+* **The front door** (Caddy, its Cloudflare plugin, Authelia and Vaultwarden): patch releases come any day, after 7 days instead of 21, and minor releases after 14. Security fixes for what guards everything else shouldn't wait a whole month.
 * **Postgres major versions** (Authelia, Paperless) need to be approved by hand on the dashboard. A major version needs a data migration (dump and restore), not just a merge.
 * **Immich major versions** need the same approval.
 * **Immich's Postgres and Valkey** follow Immich's own compose file instead of their own releases, and a CI check makes sure they match.
 * **Frigate** gets its beta and RC releases too, not only the stable ones. I like its new features, its pre-releases are rare, and they haven't caused me much trouble so far. I read the release notes before merging one.
 
-Automerge is turned on only for what CI uses: GitHub Actions (minor, patch and digest updates), and the restic and rclone versions in the backup test. Nothing gets deployed from them. Those PRs merge themselves shortly after CI passes. Everything else is merged by hand: merging a PR doesn't change the server, only the next deploy does.
+Automerge is turned on only for the restic and rclone versions in CI's backup test. Nothing gets deployed from them. Those PRs merge themselves shortly after CI passes. Everything else is merged by hand: merging a PR doesn't change the server, only the next deploy does.
 
 ## OS updates
 
@@ -83,7 +83,7 @@ sudo find /etc -name '*.rpmnew' -o -name '*.rpmsave'   # config files left over 
 
 ## Not automated
 
-* **Merging the Renovate PRs** (except what only CI uses), on purpose.
+* **Merging the Renovate PRs** (except restic and rclone for CI's backup test), on purpose.
 * **Deploying** the merged updates.
 * **Fedora release upgrades.**
 * **Updates inside Home Assistant** (custom integrations and cards from its Marketplace). Home Assistant itself is a container, so Renovate handles it.

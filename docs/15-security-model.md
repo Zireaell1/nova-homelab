@@ -54,7 +54,8 @@ Even more important is access to the internet, because that's how a compromised 
 ## Software
 
 * **System packages** come from Fedora's own repositories. Only Alloy and Tailscale come from their official ones. Their signatures are checked, and each of those repositories may only deliver that one package.
-* **Containers and tools** are updated through Renovate's pull requests, with a delay. Usually it's 7 days, which should filter out most broken or malicious releases. Patches for the front door (Caddy, Authelia, Vaultwarden) wait only 3 days, because there a fix matters more ([chapter 12](12-updates-and-maintenance.md)).
+* **Containers and tools** are updated through Renovate's pull requests, with a delay. Usually it's 21 days, and 60 for Ansible and the other tools on my Mac, which should filter out most broken or malicious releases. Patches for the front door (Caddy, Authelia, Vaultwarden) wait only 7 to 14 days, because there a fix matters more ([chapter 12](12-updates-and-maintenance.md)).
+* **Ansible collections** come straight from their source repos, pinned to a commit, so nobody can swap the code behind a version.
 * **Downloaded files**, like Zellij, have their checksum written in the repo. Ansible refuses a file that doesn't match, and CI complains if a version changes without its checksum.
 
 ## Secrets

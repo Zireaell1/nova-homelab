@@ -11,7 +11,7 @@
   "updateNotScheduled": true,
   "prHourlyLimit": 0,
   "prConcurrentLimit": 20,
-  "minimumReleaseAge": "7 days",
+  "minimumReleaseAge": "21 days",
   "internalChecksFilter": "strict",
   "labels": [
     "dependencies"
@@ -40,6 +40,10 @@
       "security"
     ]
   },
+  "osvVulnerabilityAlerts": true,
+  "ansible-galaxy": {
+    "enabled": false
+  },
   "ignorePaths": [
     "ansible/roles/**/templates/**"
   ],
@@ -65,9 +69,45 @@
         "# renovate-git: depName=(?<depName>\\S+) packageName=(?<packageName>\\S+) branch=(?<currentValue>\\S+)\\n\\s*\\S+:\\s*[\"'](?<currentDigest>[a-f0-9]{40})[\"']"
       ],
       "datasourceTemplate": "git-refs"
+    },
+    {
+      "customType": "regex",
+      "description": "Ansible collections: commit pins from the source repos, with the version as a comment. Replaces the built-in ansible-galaxy manager",
+      "managerFilePatterns": [
+        "ansible/requirements.yml"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) packageName=(?<packageName>\\S+)\\n\\s*- name: \\S+\\n\\s*type: git\\n\\s*version: \"(?<currentDigest>[a-f0-9]{40})\" +# (?<currentValue>\\S+)"
+      ]
     }
   ],
   "packageRules": [
+    {
+      "description": "What runs on the laptop next to the vault, and in CI. First in the list, so the rules below win.",
+      "matchFileNames": [
+        "ansible/requirements.yml",
+        "pyproject.toml",
+        ".github/workflows/**"
+      ],
+      "minimumReleaseAge": "60 days"
+    },
+    {
+      "description": "The same version, but another commit: somebody moved the tag. Never merged without a look.",
+      "matchFileNames": [
+        "ansible/requirements.yml",
+        ".github/workflows/**"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "dependencyDashboardApproval": true,
+      "addLabels": [
+        "tag-moved"
+      ],
+      "prBodyNotes": [
+        "**The version is the same, its commit is not.** Release tags shouldn't move, and this is how hijacked actions were spread. Compare the two commits and find out why before merging."
+      ]
+    },
     {
       "description": "Frigate: betas and RCs too, on purpose (new features, rare pre-releases; docs/12).",
       "matchDepNames": [
@@ -133,28 +173,14 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "The HA Android app monthly. Stable versions only (no -beta/-rc).",
+      "description": "The HA Android app: stable versions only (no -beta/-rc).",
       "matchDepNames": [
         "home-assistant/android"
       ],
-      "versioning": "regex:^v?(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
-      "minimumReleaseAge": "14 days"
+      "versioning": "regex:^v?(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
     {
-      "description": "GitHub Actions only run CI, nothing deploys from them: merge minor/patch/digest updates once the required CI checks are green.",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "digest",
-        "pinDigest"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Front door: patch releases any day, after 3 days. Minor and major wait for the 1st.",
+      "description": "Front door: patch releases any day, after 7 days.",
       "matchDepNames": [
         "docker.io/library/caddy",
         "github.com/caddy-dns/cloudflare",
@@ -167,7 +193,20 @@
       "schedule": [
         "at any time"
       ],
-      "minimumReleaseAge": "3 days"
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Front door: minor releases often carry security fixes too, so they wait less than the rest. Majors wait like everything else.",
+      "matchDepNames": [
+        "docker.io/library/caddy",
+        "github.com/caddy-dns/cloudflare",
+        "authelia",
+        "ghcr.io/dani-garcia/vaultwarden"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "minimumReleaseAge": "14 days"
     },
     {
       "description": "Versions and release dates come from GitHub releases, whose tags have a `v` that the image tags don't.",
