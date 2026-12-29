@@ -13,12 +13,6 @@
     group: "{{ ansible_user }}"
     mode: "0755"
 
-- name: Look for the model file
-  ansible.builtin.stat:
-    path: "{{ llm_path }}/models/{{ llm_models[llm_model].file }}"
-    get_checksum: false
-  register: llm_model_file
-
 - name: Download the model
   ansible.builtin.get_url:
     url: "https://huggingface.co/{{ llm_models[llm_model].repo }}/resolve/{{ llm_models[llm_model].commit }}/{{ llm_models[llm_model].file }}"
@@ -31,9 +25,8 @@
     mode: "0644"
   async: 10800
   poll: 15
-  when:
-    - not llm_model_file.stat.exists
-    - not ansible_check_mode
+  when: not ansible_check_mode
+  register: llm_download
 
 - name: Deploy the LLM server
   ansible.builtin.include_role:
@@ -44,3 +37,4 @@
       - "{{ llm_path }}/models"
     podman_service_quadlets: ["llm.container"]
     podman_service_images: ["{{ llm_image }}:server-{{ llm_version }}"]
+    podman_service_changed_extra: "{{ llm_download is changed }}"
