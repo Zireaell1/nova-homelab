@@ -5,7 +5,7 @@ paperless_memory_limit: "3g"
 paperless_image: "ghcr.io/paperless-ngx/paperless-ngx"
 
 # renovate: datasource=github-releases depName=paperless packageName=paperless-ngx/paperless-ngx
-paperless_version: "3.5.1"
+paperless_version: "3.6.0"
 
 paperless_ocr_extra_languages:
   - pol
