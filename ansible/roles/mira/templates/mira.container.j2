@@ -38,13 +38,13 @@ Timezone={{ timezone }}
 Environment=TZ={{ timezone }}
 
 Environment=MIRA_LLM_URL=http://llm:8080
-Environment=MIRA_LISTEN=0.0.0.0:8098
+Environment=MIRA_LISTEN=0.0.0.0:8080
 Environment=MIRA_LIFE=/life
 Environment=MIRA_LOG={{ mira_log }}
 
 EnvironmentFile={{ stacks_path }}/mira/mira.secrets.env
 
-HealthCmd=["wget", "--quiet", "--tries=1", "-O", "/dev/null", "http://127.0.0.1:8098/health"]
+HealthCmd=["wget", "--quiet", "--tries=1", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
 HealthInterval=60s
 HealthTimeout=10s
 HealthRetries=3
