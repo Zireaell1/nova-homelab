@@ -337,6 +337,7 @@ http://{{ vault_primary_ip }}, http://{{ vault_tailscale_ip }} {
 	import authelia_middleware
 	reverse_proxy mira:8080 {
 		header_up X-Mira-Key {env.MIRA_KEY}
+		header_up -Cookie
 	}
 }
 
