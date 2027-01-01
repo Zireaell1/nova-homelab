@@ -5,4 +5,4 @@ frigate_memory_limit: "6g"
 frigate_image: "ghcr.io/blakeblackshear/frigate"
 
 # renovate: datasource=github-releases depName=ghcr.io/blakeblackshear/frigate packageName=blakeblackshear/frigate
-frigate_version: "0.18.3"
+frigate_version: "0.18.4"
