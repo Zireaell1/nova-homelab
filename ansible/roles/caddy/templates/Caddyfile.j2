@@ -330,6 +330,16 @@ http://{{ vault_primary_ip }}, http://{{ vault_tailscale_ip }} {
 	}
 }
 
+{{ service_endpoints['mira']['subdomain'] }}.{{ vault_domain }} {
+	import standard
+	import secure_headers
+
+	import authelia_middleware
+	reverse_proxy mira:8098 {
+		header_up X-Mira-Key {env.MIRA_KEY}
+	}
+}
+
 {{ service_endpoints['pihole']['subdomain'] }}.{{ vault_domain }} {
 	import standard
 	import secure_headers

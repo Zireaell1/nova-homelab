@@ -1,0 +1,97 @@
+---
+- name: Check that the version is a full commit hash
+  ansible.builtin.assert:
+    that: mira_version is match('^[0-9a-f]{40}$')
+    fail_msg: "mira_version is '{{ mira_version }}', but it has to be a commit with all its 40 characters"
+    quiet: true
+
+- name: Look for this version on the server
+  ansible.builtin.stat:
+    path: "{{ stacks_path }}/mira/app/{{ mira_version }}/.complete"
+  register: mira_app
+
+- name: Bring this version to the server
+  when:
+    - not mira_app.stat.exists
+    - not ansible_check_mode
+  block:
+    - name: Create a temporary file for the archive
+      ansible.builtin.tempfile:
+        prefix: mira-
+        suffix: .tar
+      delegate_to: localhost
+      register: mira_archive
+
+    - name: Pack the commit
+      ansible.builtin.command:
+        argv:
+          - git
+          - -C
+          - "{{ mira_source | expanduser }}"
+          - archive
+          - --format=tar
+          - "--output={{ mira_archive.path }}"
+          - "{{ mira_version }}:src"
+      delegate_to: localhost
+      changed_when: true
+
+    - name: Create the directory of this version
+      ansible.builtin.file:
+        path: "{{ stacks_path }}/mira/app/{{ mira_version }}"
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0755"
+
+    - name: Unpack it
+      ansible.builtin.unarchive:
+        src: "{{ mira_archive.path }}"
+        dest: "{{ stacks_path }}/mira/app/{{ mira_version }}"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "u=rwX,go=rX"
+
+    - name: Mark it as complete
+      ansible.builtin.file:
+        path: "{{ stacks_path }}/mira/app/{{ mira_version }}/.complete"
+        state: touch
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0644"
+  always:
+    - name: Remove the archive
+      ansible.builtin.file:
+        path: "{{ mira_archive.path }}"
+        state: absent
+      delegate_to: localhost
+      when: mira_archive.path is defined
+
+- name: Deploy Mira
+  ansible.builtin.include_role:
+    name: podman_service
+  vars:
+    podman_service_name: mira
+    podman_service_dirs:
+      - { path: "{{ stacks_path }}/mira/life", mode: "0700" }
+    podman_service_templates:
+      - src: mira.secrets.env.j2
+        dest: "{{ stacks_path }}/mira/mira.secrets.env"
+        mode: "0600"
+        no_log: true
+    podman_service_quadlets: ["mira.container"]
+    podman_service_images: ["{{ mira_python_image }}:{{ mira_python_version }}"]
+
+- name: Find older versions
+  ansible.builtin.find:
+    paths: "{{ stacks_path }}/mira/app"
+    file_type: directory
+    excludes: "{{ mira_version }}"
+  register: mira_old_versions
+
+- name: Remove older versions
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ mira_old_versions.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"

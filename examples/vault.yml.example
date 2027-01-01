@@ -93,6 +93,7 @@ vault_nut_ups_ha_password: "" # [gen] also typed into HA's NUT integration
 # Caddy
 vault_caddy_cf_api_token: "" # [ext] Cloudflare, Zone:DNS:Edit, for the DNS-01 challenge
 vault_caddy_frigate_auth_secret: "" # [gen] python3 -c 'import secrets; print(secrets.token_hex(64))'
+vault_caddy_mira_key: "" # [gen] the same command
 
 # Pi-hole
 vault_pihole_webserver_api_password: "" # [gen] web UI password
@@ -108,6 +109,10 @@ vault_frigate_back_user: "" # [ext]
 vault_frigate_back_password: "" # [ext]
 vault_frigate_entry_user: "" # [ext]
 vault_frigate_entry_password: "" # [ext]
+
+# Mira
+vault_mira_user: "" # [pair:authelia-users]
+vault_mira_friend: "" # [site]
 
 # Mosquitto (every password here is hashed into the pwfile below)
 vault_mosquitto_zigbee2mqtt_user: "" # [pair:mqtt]

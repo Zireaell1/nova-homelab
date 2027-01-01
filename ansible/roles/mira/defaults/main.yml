@@ -1,0 +1,15 @@
+---
+mira_memory_limit: "256m"
+
+mira_source: "~/Dev/mira"
+mira_version: "cc9abdbc427a1c9c6f57e9603ed9e0636372d96b"
+
+mira_friend: "Zireaell"
+
+mira_log: "info"
+
+# https://hub.docker.com/_/python
+mira_python_image: "docker.io/library/python"
+
+# renovate: datasource=docker depName=mira-python packageName=docker.io/library/python
+mira_python_version: "3.15.2-alpine"

@@ -79,6 +79,8 @@
       tags: ["paperless", "services"]
     - role: llm
       tags: ["llm", "services"]
+    - role: mira
+      tags: ["mira", "services"]
 
     # --- Access control ---
     - role: authelia

@@ -1,0 +1,64 @@
+[Unit]
+Description=Mira
+
+RequiresMountsFor={{ stacks_path }}/mira
+
+[Container]
+# --- Image / Exec ---
+Image={{ mira_python_image }}:{{ mira_python_version }}
+ContainerName=mira
+StopTimeout=20
+
+WorkingDir=/app
+Exec=python3 -m mira page
+
+# --- Identity / Namespaces ---
+User=1000:1000
+UserNS=keep-id:uid=1000,gid=1000
+
+# --- Security / Capabilities ---
+DropCapability=all
+NoNewPrivileges=true
+ReadOnly=true
+
+# --- Resource Limits ---
+Memory={{ mira_memory_limit }}
+
+# --- Storage ---
+Volume={{ stacks_path }}/mira/app/{{ mira_version }}:/app:ro,Z
+Volume={{ stacks_path }}/mira/life:/life:Z
+
+# --- Networking ---
+Network=mira.network:ip={{ podman_service_ips['mira'] }}
+Network=llm.network
+
+# --- Configuration / Env ---
+Timezone={{ timezone }}
+
+Environment=TZ={{ timezone }}
+
+Environment=MIRA_LLM_URL=http://llm:8080
+Environment=MIRA_LISTEN=0.0.0.0:8098
+Environment=MIRA_LIFE=/life
+Environment=MIRA_LOG={{ mira_log }}
+
+EnvironmentFile={{ stacks_path }}/mira/mira.secrets.env
+
+HealthCmd=["wget", "--quiet", "--tries=1", "-O", "/dev/null", "http://127.0.0.1:8098/health"]
+HealthInterval=60s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=30s
+
+[Service]
+Restart=always
+RestartSec=10
+RestartSteps=5
+RestartMaxDelaySec=5min
+TimeoutStartSec=900
+TimeoutStopSec=30
+
+CPUWeight=25
+
+[Install]
+WantedBy=default.target

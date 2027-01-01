@@ -70,3 +70,7 @@ backup_targets:
     stop: true
     paths:
       - "{{ stacks_path }}/paperless/postgres"
+  - name: mira
+    stop: true
+    paths:
+      - "{{ stacks_path }}/mira/life"
