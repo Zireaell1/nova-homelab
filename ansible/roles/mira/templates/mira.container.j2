@@ -5,12 +5,9 @@ RequiresMountsFor={{ stacks_path }}/mira
 
 [Container]
 # --- Image / Exec ---
-Image={{ mira_python_image }}:{{ mira_python_version }}
+Image={{ mira_local_image }}:{{ mira_version }}
 ContainerName=mira
 StopTimeout=20
-
-WorkingDir=/app
-Exec=python3 -m mira page
 
 # --- Identity / Namespaces ---
 User=1000:1000
@@ -25,7 +22,6 @@ ReadOnly=true
 Memory={{ mira_memory_limit }}
 
 # --- Storage ---
-Volume={{ stacks_path }}/mira/app/{{ mira_version }}:/app:ro,Z
 Volume={{ stacks_path }}/mira/life:/life:Z
 
 # --- Networking ---

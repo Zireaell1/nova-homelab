@@ -11,3 +11,6 @@ mira_python_image: "docker.io/library/python"
 
 # renovate: datasource=docker depName=mira-python packageName=docker.io/library/python
 mira_python_version: "3.15.2-alpine"
+
+# renovate: datasource=docker depName=mira-uv packageName=ghcr.io/astral-sh/uv
+mira_uv_version: "0.13.7"

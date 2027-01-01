@@ -1,0 +1,20 @@
+FROM ghcr.io/astral-sh/uv:{{ mira_uv_version }} AS uv
+
+FROM {{ mira_python_image }}:{{ mira_python_version }} AS builder
+
+COPY --from=uv /uv /usr/local/bin/uv
+
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project --no-python-downloads --compile-bytecode
+
+FROM {{ mira_python_image }}:{{ mira_python_version }}
+
+LABEL homelab.local-build="true"
+
+COPY --from=builder /app/.venv /app/.venv
+COPY src /app/src
+
+ENV PATH="/app/.venv/bin:$PATH"
+WORKDIR /app/src
+CMD ["python3", "-m", "mira", "serve"]

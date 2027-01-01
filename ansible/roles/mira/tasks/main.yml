@@ -5,10 +5,11 @@
     fail_msg: "mira_version is '{{ mira_version }}', but it has to be a commit with all its 40 characters"
     quiet: true
 
-- name: Look for the pinned version on the server
-  ansible.builtin.stat:
-    path: "{{ stacks_path }}/mira/app/{{ mira_version }}/.complete"
-  register: mira_deployed
+- name: Look for the image of the pinned version
+  containers.podman.podman_image_info:
+    name: "{{ mira_local_image }}:{{ mira_version }}"
+  register: mira_pinned_image
+  check_mode: false
 
 - name: Look for the source repository on this machine
   ansible.builtin.stat:
@@ -18,14 +19,14 @@
 
 - name: Explain why Mira is skipped
   ansible.builtin.debug:
-    msg: "{{ mira_source }} doesn't exist here. Mira's code is private, so without it there is nothing to deploy."
-  when: not mira_deployed.stat.exists and not mira_repository.stat.exists
+    msg: "{{ mira_source }} doesn't exist here. Mira's code is private, so without it there is nothing to build."
+  when: mira_pinned_image.images | length == 0 and not mira_repository.stat.exists
 
 - name: Skip Mira without her source repository
   ansible.builtin.meta: end_role
-  when: not mira_deployed.stat.exists and not mira_repository.stat.exists
+  when: mira_pinned_image.images | length == 0 and not mira_repository.stat.exists
 
-- name: Create the Mira directories
+- name: Create the Mira build directory
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
@@ -34,12 +35,20 @@
     mode: "0755"
   loop:
     - "{{ stacks_path }}/mira"
-    - "{{ stacks_path }}/mira/app"
-    - "{{ stacks_path }}/mira/app/{{ mira_version }}"
+    - "{{ stacks_path }}/mira/mira-build"
 
-- name: Upload the pinned version
+- name: Upload Containerfile
+  ansible.builtin.template:
+    src: "Containerfile.j2"
+    dest: "{{ stacks_path }}/mira/mira-build/Containerfile"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+  register: mira_containerfile
+
+- name: Upload the source of the pinned version
   when:
-    - not mira_deployed.stat.exists
+    - mira_pinned_image.images | length == 0
     - not ansible_check_mode
   block:
     - name: Create a temporary archive on this machine
@@ -58,25 +67,25 @@
           - archive
           - --format=tar
           - "--output={{ mira_archive.path }}"
-          - "{{ mira_version }}:src"
+          - "{{ mira_version }}"
+          - pyproject.toml
+          - uv.lock
+          - src
       delegate_to: localhost
       changed_when: true
+
+    - name: Remove the source of the version before
+      ansible.builtin.file:
+        path: "{{ stacks_path }}/mira/mira-build/src"
+        state: absent
 
     - name: Unpack the source on the server
       ansible.builtin.unarchive:
         src: "{{ mira_archive.path }}"
-        dest: "{{ stacks_path }}/mira/app/{{ mira_version }}"
+        dest: "{{ stacks_path }}/mira/mira-build"
         owner: "{{ ansible_user }}"
         group: "{{ ansible_user }}"
         mode: "u=rwX,go=rX"
-
-    - name: Mark the version as completely unpacked
-      ansible.builtin.file:
-        path: "{{ stacks_path }}/mira/app/{{ mira_version }}/.complete"
-        state: touch
-        owner: "{{ ansible_user }}"
-        group: "{{ ansible_user }}"
-        mode: "0644"
   always:
     - name: Remove the temporary archive
       ansible.builtin.file:
@@ -84,6 +93,14 @@
         state: absent
       delegate_to: localhost
       when: mira_archive.path is defined
+
+- name: Build Mira image
+  containers.podman.podman_image:
+    name: custom-mira
+    tag: "{{ mira_version }}"
+    path: "{{ stacks_path }}/mira/mira-build"
+    force: "{{ mira_containerfile is changed }}"
+  register: mira_image_build
 
 - name: Deploy Mira
   ansible.builtin.include_role:
@@ -99,19 +116,18 @@
         mode: "0600"
         no_log: true
     podman_service_quadlets: ["mira.container"]
-    podman_service_images: ["{{ mira_python_image }}:{{ mira_python_version }}"]
+    podman_service_changed_extra: "{{ (mira_containerfile is changed) or (mira_image_build is changed) }}"
 
-- name: Find superseded versions
-  ansible.builtin.find:
-    paths: "{{ stacks_path }}/mira/app"
-    file_type: directory
-    excludes: "{{ mira_version }}"
-  register: mira_old_versions
+- name: List local images
+  containers.podman.podman_image_info:
+  register: mira_local_images
+  check_mode: false
 
-- name: Remove superseded versions
-  ansible.builtin.file:
-    path: "{{ item.path }}"
+- name: Remove superseded Mira builds
+  containers.podman.podman_image:
+    name: "{{ item }}"
     state: absent
-  loop: "{{ mira_old_versions.files }}"
-  loop_control:
-    label: "{{ item.path | basename }}"
+  loop: >-
+    {{ mira_local_images.images | map(attribute='RepoTags') | flatten
+       | select('match', '^' ~ (mira_local_image | regex_escape) ~ ':')
+       | reject('eq', mira_local_image ~ ':' ~ mira_version) | list }}
