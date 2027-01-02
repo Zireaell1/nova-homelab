@@ -5,4 +5,4 @@ homepage_memory_limit: "1g"
 homepage_image: "ghcr.io/gethomepage/homepage"
 
 # renovate: datasource=github-releases depName=ghcr.io/gethomepage/homepage packageName=gethomepage/homepage
-homepage_version: "v2.8.0"
+homepage_version: "v2.10.0"
